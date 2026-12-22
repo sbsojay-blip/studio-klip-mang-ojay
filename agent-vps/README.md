@@ -1,61 +1,51 @@
-# Agent VPS Studio Klip — otak analisis + render ffmpeg pemilik
+# Agent VPS Studio Klip — render ffmpeg pemilik tanpa Tailscale
 
-Jembatan agar Studio Klip publik bisa memakai otak agent VPS pemilik
-(LightVela/Hermes memakai Ollama lokal `llama3.2:3b`) dan **rendering
-ffmpeg di VPS, bukan di HP**, **tanpa token/API key di aplikasi publik
-dan tanpa membuka port VPS ke publik**. HP hanya upload file video milik
-sendiri + pilihan, lalu menerima preview hasil MP4 + download.
+Jalur utama (keputusan pemilik 2026-12-22, tanpa Tailscale):
+**Cloudflare Quick Tunnel gratis** + **token pemilik pairing**.
 
-## Cara aman (jalur privat pemilik)
+- Quick Tunnel: gratis, tanpa domain, tanpa akun Cloudflare, tanpa port
+  publik. `cloudflared` di VPS membuka koneksi keluar dan memberi alamat
+  acak `https://*.trycloudflare.com`. Alamat berubah tiap tunnel restart.
+- Domain pemilik di Cloudflare: tidak ada (cek 2026-12-22, zones kosong),
+  jadi named tunnel beralamat tetap belum bisa; Quick Tunnel penggantinya.
+- Keamanan bukan alamat acak: agent mewajibkan token pemilik untuk semua
+  akses lewat tunnel (`/clip`, `/render`, status, file, cancel, health).
+  Token dibuat acak di HP pemilik saat pairing, tersimpan hanya di browser
+  HP itu; VPS menyimpan hash SHA-256 (`token-hash.txt`, chmod 600).
+  Tidak ada secret di kode aplikasi publik/repo.
+- File hasil preview/download memakai tanda tangan HMAC singkat (2 jam)
+  dari status terautentikasi, jadi token pemilik tidak masuk URL.
+- Agent tetap bind hanya `127.0.0.1:8791`; jangan port-forward.
 
-1. Di VPS, taruh folder ini di `/workspace/studio-klip-agent/`.
-2. Jalankan bridge (bind hanya `127.0.0.1:8791`):
+## Pasang di VPS (HQ bot yang menjalankan)
 
-   ```bash
-   cd /workspace/studio-klip-agent
-   python3 studio_klip_agent.py
-   ```
+1. Taruh folder ini di `/workspace/studio-klip-agent/`.
+2. Jalankan `bash pasang-tunnel.sh` — memasang cloudflared resmi bila
+   belum ada, membuka jendela pairing 10 menit, memasang systemd
+   `studio-klip-agent` + `studio-klip-tunnel`, mencetak `TUNNEL_URL=.../clip`.
+3. Laporkan TUNNEL_URL ke pemilik (alamat bukan secret; token gerbangnya).
+4. Pemilik: Studio Klip → Dapur AI → Agent + Render VPS → isi TUNNEL_URL
+   → ketuk **Buat & pasangkan token** (sekali, dalam 10 menit).
+5. Sesudah itu AI Buat Clip render di VPS lewat tunnel. Bila tunnel
+   restart dan alamat berubah, ulangi langkah 3–4 alamat saja; token di
+   HP tetap sama, pairing tidak perlu diulang kecuali token direset
+   (hapus `token-hash.txt` di VPS + buka pairing lagi).
 
-   Atau pasang `studio-klip-agent.service` sebagai systemd service.
-3. Cek lokal di VPS: `curl http://127.0.0.1:8791/health`
-   harus membalas `{"ok": true, ..., "ollama": true, "renderVps": true, ...}`.
-   Bila `renderVps: false`, pasang ffmpeg di VPS dulu.
-   Bila `ollama: false`, jalankan Ollama dulu; bila model belum ada,
-   `ollama pull llama3.2:3b` (gratis, sekali unduh).
-4. **Gerbang pemilik:** login Tailscale di VPS sebagai node `hermes-wb`
-   (hanya pemilik yang bisa), HP pemilik juga masuk tailnet yang sama.
-5. Terbitkan hanya ke tailnet pemilik dengan Tailscale **Serve**
-   (bukan Funnel, bukan port-forward):
+Buka pairing ulang tanpa pasang ulang:
+`python3 -c "import time;open('/workspace/studio-klip-agent/pairing-sampai.txt','w').write(str(time.time()+600))"`
 
-   ```bash
-   tailscale serve --bg http://127.0.0.1:8791
-   tailscale serve status
-   ```
+## Batas jujur
 
-6. Di Studio Klip → Dapur AI → **Agent + Render VPS pemilik**, isi alamat
-   hasil Serve, mis. `https://hermes-wb.<nama-tailnet>.ts.net/clip`.
-   Alamat tersimpan hanya di browser HP pemilik. Sesudah itu AI Buat Clip
-   meng-upload file milik ke VPS, progress upload+render tampil persen,
-   hasil MP4 balik untuk preview lalu download. HP tidak render berat.
-
-## Batas keamanan
-
-- Script mengunci bind `127.0.0.1`; satu-satunya jalan masuk dari HP adalah
-  Tailscale Serve milik pemilik (ACL tailnet = gerbangnya, bukan token).
-- **Jangan** `tailscale funnel`, jangan port-forward, jangan taruh
-  token/API key/password di alamat atau di aplikasi publik.
-- Analisis hanya JSON ≤64 KB dari origin `studio-klip.pages.dev`
-  (atau localhost untuk tes). Render menerima file video milik pemilik
-  (maks 300 MB, bisa diubah `STUDIO_KLIP_MAX_UPLOAD_MB`) hanya saat
-  AI Buat Clip/render ditekan dan kepemilikan dicentang.
-- Render ffmpeg tanpa shell (argumen tetap, teks lewat textfile), satu
-  render sekali jalan, sumber dihapus sesudah render, hasil MP4
-  kedaluwarsa 2 jam (`STUDIO_KLIP_HASIL_TTL_DETIK`), bisa dibatalkan.
-- Endpoint: `POST /clip` analisis, `POST /render` upload+antre,
-  `GET /render/<id>` status/persen, `GET /render/<id>/file` hasil
-  (Range untuk preview), `POST /render/<id>/cancel` batal.
-- Hermes tetap operatornya: Hermes/HQ bot yang memasang, menjalankan, dan
-  memantau bridge ini di VPS; bridge memakai Ollama yang sama sebagai otak.
+- Quick Tunnel untuk pemakaian pribadi/testing: tanpa jaminan uptime,
+  alamat berubah saat restart, maks 200 request bersamaan (cukup 1 pemilik).
+- Upload tetap maks 300 MB di agent; koneksi tunnel bisa lebih lambat
+  dari jalur privat. Render tetap ffmpeg VPS, HP tidak render berat.
+- CORS hanya `studio-klip.pages.dev`/localhost; origin bukan gerbang
+  utama (bisa dipalsukan non-browser), token pemilik gerbangnya.
+- Satu render sekali jalan, sumber dihapus sesudah render, hasil
+  kedaluwarsa 2 jam, bisa dibatalkan. Endpoint: `POST /pair`,
+  `POST /clip`, `POST /render`, `GET /render/<id>`,
+  `GET /render/<id>/file?sig=...&exp=...`, `POST /render/<id>/cancel`.
 
 ## Tes
 
@@ -63,6 +53,6 @@ sendiri + pilihan, lalu menerima preview hasil MP4 + download.
 python3 tes_agent.py
 ```
 
-Tes memakai Ollama tiruan lokal + ffmpeg nyata: health/renderVps, analisis,
-CORS izin/tolak, tugas salah ditolak, upload video bergerak, progress
-100%, hasil MP4 720×1280 terverifikasi ffprobe.
+13/13: pairing tertutup/terbuka, tunnel tanpa token 401, token benar
+diterima, file tanpa tanda tangan 401, analisis Ollama tiruan, render
+ffmpeg nyata 720×1280, download attachment.

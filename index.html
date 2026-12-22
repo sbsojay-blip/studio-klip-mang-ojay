@@ -67,7 +67,7 @@ label.ikonMasuk{margin:0}
 .barMasuk.serret{border-color:#22c55e;background:#12241a}
 </style></head><body><main>
 <h1>🎬 Studio Klip Mang Ojay</h1>
-<p class="sub">Agent AI mendeteksi sorotan dan memilih clip terbaik; rendering dikerjakan VPS pemilik, bukan HP. Tanpa login publik, file milik hanya dikirim ke VPS privat pemilik saat render.</p>
+<p class="sub">Agent AI mendeteksi sorotan dan memilih clip terbaik; rendering dikerjakan VPS pemilik, bukan HP. File milik hanya dikirim ke VPS pemilik lewat tunnel HTTPS + token pemilik saat render.</p>
 <div class="warn">⚠️ Hanya video milik sendiri atau berlisensi memotong/mengunggahnya. Klip orang lain tanpa izin bisa kena hak cipta.</div>
 
 <div class="masuk" id="satuTempatMasuk">
@@ -137,15 +137,18 @@ label.ikonMasuk{margin:0}
 <pre id="statusTranskripsi" aria-live="polite">Bila browser mendukung pengenalan suara, tombol ini memutar video yang di-insert dan mendengarkan lewat mikrofon HP — dekatkan suara video ke mikrofon, ruangan sepi lebih akurat. Di Chrome pengenalan suara bisa diproses layanan Google, jadi jangan pakai untuk video rahasia. Bila tidak tersedia, tempel transkrip atau pakai agent sendiri di bawah.</pre>
 </details>
 <details id="agentSendiri"><summary>🤖 Agent + Render VPS pemilik — rendering di VPS, bukan di HP</summary>
-<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela pemilik</b>, bukan di HP. HP hanya mengirim file video milik sendiri + pilihan style/rentang saat AI Buat Clip ditekan, lalu menerima preview hasil + download. Aplikasi publik ini <b>tidak meminta dan tidak menyimpan API key</b> — alamat hanya tersimpan di browser HP ini. Alamat harus HTTPS jalur privat pemilik (Tailscale Serve), atau HTTP khusus localhost untuk tes; jangan taruh token/kunci di alamat dan jangan buka port VPS ke publik.</p>
+<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela pemilik</b>, bukan di HP. HP hanya mengirim file video milik sendiri + pilihan style/rentang saat AI Buat Clip ditekan, lalu menerima preview hasil + download. Jalur tanpa Tailscale: <b>Cloudflare Quick Tunnel gratis</b> dari VPS (alamat <i>trycloudflare.com</i>, tanpa domain, tanpa port publik) + <b>token pemilik</b> yang dibuat di HP ini saat pairing. Token hanya tersimpan di browser HP ini, tidak ada di kode aplikasi publik, dan VPS hanya menyimpan hash-nya. Jangan taruh token di alamat.</p>
 <label for="alamatAgent">Alamat agent + render VPS (wajib untuk render)</label>
-<input id="alamatAgent" inputmode="url" autocomplete="off" placeholder="https://hermes-wb.nama-tailnet.ts.net/clip">
+<input id="alamatAgent" inputmode="url" autocomplete="off" placeholder="https://nama-acak.trycloudflare.com/clip">
+<label for="tokenAgent">Token pemilik (dibuat di HP ini, tersimpan hanya di HP ini)</label>
+<input id="tokenAgent" type="password" autocomplete="off" placeholder="Ketuk Buat &amp; pasangkan token saat pairing dibuka">
+<button type="button" id="btnPairAgent" class="salin">🔐 Buat &amp; pasangkan token</button>
 <button type="button" id="btnSalinTugasAgent" class="salin">📋 Salin tugas untuk agent sendiri</button>
 <button type="button" id="btnKirimAgent" class="salin">📡 Kirim ke agent sendiri</button>
 <label for="jawabanAgent">Jawaban agent sendiri (JSON: mulai, selesai, hook, alasan)</label>
 <textarea id="jawabanAgent" placeholder="{&quot;mulai&quot;:70,&quot;selesai&quot;:130,&quot;hook&quot;:&quot;Rahasia terbesar...&quot;,&quot;alasan&quot;:&quot;hook kuat + suara hidup&quot;}"></textarea>
 <button type="button" id="btnPakaiJawabanAgent" class="salin">✅ Pakai jawaban agent</button>
-<pre id="statusAgentSendiri" aria-live="polite">Render VPS belum disambung. Isi alamat Tailscale Serve agent VPS pemilik agar AI Buat Clip bisa render di VPS.</pre>
+<pre id="statusAgentSendiri" aria-live="polite">Render VPS belum disambung. Isi alamat Quick Tunnel VPS, lalu ketuk Buat & pasangkan token saat jendela pairing dibuka.</pre>
 </details>
 <details id="styleDnaBrand"><summary>🧬 Style DNA + Brand (opsional) — ciri khas dari 3 video referensi, diingat di HP ini</summary>
 <p class="sub">Pola dari tutorial AI video editor: satu video bisa kebetulan, <b>tiga video dari channel yang sama</b> baru pola style. Tempel 3 link referensi milik/berizin dipelajari gayanya (yang diambil polanya, bukan logo/produk/kontennya), isi brand sekali — tersimpan di browser HP ini saja, tidak dikirim ke server, besok tidak ditanya ulang.</p>
@@ -219,8 +222,8 @@ label.ikonMasuk{margin:0}
 <li data-agent="jadwal">✅ Agent Jadwal &amp; Jasa — siap di belakang layar</li>
 <li data-agent="render">✅ Agent Pembuat Clip — siap membuat clip</li>
 </ol>
-<small>Analisis sorotan ringan berjalan di perangkat ini; <b>rendering berat di VPS LightVela pemilik</b> lewat jalur privat Tailscale, tanpa secret di aplikasi ini. Link platform tidak bisa diekstrak browser (CORS/login/DRM); render memakai file video milik sendiri yang di-insert lewat 📎 lalu dikirim ke VPS pemilik.</small>
-<pre id="statusRender" aria-live="polite">Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS privat pemilik dan menerima hasil.</pre>
+<small>Analisis sorotan ringan berjalan di perangkat ini; <b>rendering berat di VPS LightVela pemilik</b> lewat Cloudflare Quick Tunnel + token pemilik di HP ini, tanpa secret di kode aplikasi ini. Link platform tidak bisa diekstrak browser (CORS/login/DRM); render memakai file video milik sendiri yang di-insert lewat 📎 lalu dikirim ke VPS pemilik.</small>
+<pre id="statusRender" aria-live="polite">Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS pemilik lewat tunnel dan menerima hasil.</pre>
 <div id="kotakHasil" hidden>
 <h3 style="margin:20px 0 4px">✅ Preview hasil — putar dulu sebelum unduh</h3>
 <video id="videoHasil" controls playsinline preload="auto"></video>
@@ -612,15 +615,15 @@ function validasiAlamatAgent(alamat){
  alamat=String(alamat||'').trim();
  if(!alamat)return {ok:false,error:'Isi alamat agent sendiri dulu, atau salin tugasnya ke agent pemilik.'};
  var u;
- try{u=new URL(alamat);}catch(e){return {ok:false,error:'Alamat agent tidak valid. Contoh: https://hermes-wb.nama-tailnet.ts.net/clip'};}
- if(u.username||u.password)return {ok:false,error:'Jangan taruh nama pengguna/password/token di alamat agent. Pakai jalur privat pemilik (mis. Tailscale), bukan secret di aplikasi publik.'};
+ try{u=new URL(alamat);}catch(e){return {ok:false,error:'Alamat agent tidak valid. Contoh: https://nama-acak.trycloudflare.com/clip'};}
+ if(u.username||u.password)return {ok:false,error:'Jangan taruh nama pengguna/password/token di alamat agent. Token dipasang lewat kolom token, bukan di alamat.'};
  var kunciTerlarang=['api_key','apikey','key','token','access_token','secret','password'];
  for(var i=0;i<kunciTerlarang.length;i++)
   if(u.searchParams.has(kunciTerlarang[i]))return {ok:false,error:'Jangan taruh API key/token di alamat agent. Aplikasi publik ini tidak menyimpan secret.'};
  var lokal=(u.hostname==='localhost'||u.hostname==='127.0.0.1'||u.hostname==='[::1]'||u.hostname==='::1');
- if(u.protocol==='http:'&&!lokal)return {ok:false,error:'Alamat HTTP publik ditolak. Pakai HTTPS (mis. Tailscale Serve https://hermes-wb....ts.net/clip) atau http://localhost untuk agent di perangkat yang sama. Jangan buka port VPS ke publik.'};
+ if(u.protocol==='http:'&&!lokal)return {ok:false,error:'Alamat HTTP publik ditolak. Pakai HTTPS Quick Tunnel trycloudflare.com atau http://localhost untuk tes. Jangan buka port VPS ke publik.'};
  if(u.protocol!=='https:'&&u.protocol!=='http:')return {ok:false,error:'Alamat agent harus HTTPS, atau HTTP khusus localhost.'};
- return {ok:true,url:u.href,lokal:lokal,tailnet:/\.ts\.net$/i.test(u.hostname)};
+ return {ok:true,url:u.href,lokal:lokal,tailnet:/\.ts\.net$/i.test(u.hostname),tunnel:/\.trycloudflare\.com$/i.test(u.hostname)};
 }
 function buatPayloadAgent(o){
  o=o||{};
@@ -1981,6 +1984,26 @@ if(typeof document!=='undefined'&&document.getElementById){
   $('hasilAiKlip').textContent='Agent sendiri memilih clip '+fmt(data.mulai)+'–'+fmt(data.selesai)+'. Alasan: '+data.alasan;
  }
  try{$('alamatAgent').value=localStorage.getItem('studioKlipAlamatAgent')||'';}catch(e){}
+ try{$('tokenAgent').value=localStorage.getItem('studioKlipTokenAgent')||'';}catch(e){}
+ $('tokenAgent').addEventListener('change',function(){try{localStorage.setItem('studioKlipTokenAgent',this.value.trim());}catch(e){}});
+ function headerTokenAgent(){var t=$('tokenAgent').value.trim();return t?{'Authorization':'Bearer '+t}:{};}
+ $('btnPairAgent').onclick=async function(){
+  var cek=validasiAlamatAgent($('alamatAgent').value);
+  if(!cek.ok){$('statusAgentSendiri').textContent='🛑 '+cek.error;return;}
+  var u=new URL(cek.url);u.pathname=u.pathname.replace(/\/clip\/?$/,'').replace(/\/$/,'');u.search='';u.hash='';
+  var acak=new Uint8Array(32);crypto.getRandomValues(acak);
+  var token=Array.from(acak).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  $('statusAgentSendiri').textContent='🔐 Memasangkan token pemilik ke VPS…';
+  try{
+   var resp=await fetch(u.href.replace(/\/$/,'')+'/pair',{method:'POST',mode:'cors',credentials:'omit',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({token:token})});
+   var data=await resp.json().catch(function(){return {};});
+   if(!resp.ok)throw new Error(data.error||('HTTP '+resp.status));
+   $('tokenAgent').value=token;
+   try{localStorage.setItem('studioKlipTokenAgent',token);localStorage.setItem('studioKlipAlamatAgent',cek.url);}catch(e){}
+   $('statusAgentSendiri').textContent='✅ Token pemilik terpasang di HP ini dan hash-nya di VPS. Sekarang AI Buat Clip bisa render lewat tunnel, tanpa Tailscale.';
+  }catch(err){$('statusAgentSendiri').textContent='🛑 Pairing gagal: '+(err&&err.message?err.message:err);}
+ };
  $('alamatAgent').addEventListener('change',function(){
   try{localStorage.setItem('studioKlipAlamatAgent',this.value.trim());}catch(e){}
  });
@@ -1997,7 +2020,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   $('statusAgentSendiri').textContent='📡 Mengirim tugas analisis ke agent sendiri di '+cek.url+' … (file video tidak dikirim)';
   try{
    var resp=await fetch(cek.url,{method:'POST',mode:'cors',credentials:'omit',
-    headers:{'Content-Type':'application/json'},body:JSON.stringify(payloadAgentDariLayar())});
+    headers:Object.assign({'Content-Type':'application/json'},headerTokenAgent()),body:JSON.stringify(payloadAgentDariLayar())});
    var teksJawaban=await resp.text();
    if(!resp.ok)throw new Error('agent membalas HTTP '+resp.status);
    $('jawabanAgent').value=teksJawaban;
@@ -2006,8 +2029,8 @@ if(typeof document!=='undefined'&&document.getElementById){
    pakaiJawabanAgent(data);
   }catch(err){
    $('statusAgentSendiri').textContent='🛑 Tidak bisa menghubungi agent sendiri ('+(err&&err.message?err.message:err)+'). '
-    +'Pastikan HP dan VPS sama-sama di Tailscale pemilik, alamatnya HTTPS Tailscale Serve, dan agent mengizinkan CORS dari studio-klip.pages.dev. '
-    +'Jangan buka port VPS ke publik dan jangan taruh token di aplikasi ini. Jalur aman lain: Salin tugas → tempel ke agent pemilik → tempel jawaban JSON di sini.';
+    +'Pastikan alamat Quick Tunnel masih hidup, token sudah dipasangkan, dan agent mengizinkan CORS dari studio-klip.pages.dev. '
+    +'Jangan buka port VPS ke publik; token hanya di kolom token HP ini. Jalur aman lain: Salin tugas → tempel ke agent pemilik → tempel jawaban JSON di sini.';
   }
  };
  $('btnPakaiJawabanAgent').onclick=function(){
@@ -2091,12 +2114,12 @@ if(typeof document!=='undefined'&&document.getElementById){
   if(urlSubtitleHp){URL.revokeObjectURL(urlSubtitleHp);urlSubtitleHp='';}
   mimeHasilHp='';klipTerpilih=[];segmenTerjemahanTerakhir=[];bahasaTerjemahanTerakhir='';caraTerjemahanTerakhir='';voTerakhirInfo='';
   $('transkripCepat').value='';dapur.transkrip='';dapur.judul='';dapur.brief='';
-  $('jawabanAgent').value='';$('statusAgentSendiri').textContent='Render VPS belum disambung. Isi alamat Tailscale Serve agent VPS pemilik agar AI Buat Clip bisa render di VPS.';
+  $('jawabanAgent').value='';$('statusAgentSendiri').textContent='Render VPS belum disambung. Isi alamat Quick Tunnel VPS, lalu ketuk Buat & pasangkan token saat jendela pairing dibuka.';
   $('potongMulai').value=0;$('potongSelesai').value=30;$('geserMulai').value=0;$('geserSelesai').value=30;$('teksHasil').value='';
   tampilBahasaTerdeteksi(null);
   statusTerjemahan(bahasaTujuanVo()?('Bahasa tujuan voice + subtitle: '+namaBahasa(bahasaTujuanVo())+'. Tempel/insert video baru untuk mulai dari awal.'):'Bahasa tujuan: asli, tanpa terjemah.');
   resetProgresKerja('Bar dikosongkan. Tempel link atau insert video baru untuk mulai dari awal.');
-  statusHp('Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS privat pemilik dan menerima hasil.');
+  statusHp('Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS pemilik lewat tunnel dan menerima hasil.');
   setAgent('deteksi','✅','Agent Pendeteksi — siap, tempel link atau insert video');
   setAgent('momen','✅','Agent Momen — siap menganalisis sorotan');
   setAgent('motion','✅','Agent Motion & Gaya — siap mengikuti style pilihan');
@@ -2384,6 +2407,11 @@ if(typeof document!=='undefined'&&document.getElementById){
  }
  $('btnPreviewPotongan').onclick=function(){
   if(!videoSumber.src){$('infoVideo').hidden=false;$('infoVideo').textContent='Insert video dulu lewat 📎 di bar atas.';return;}
+  if(alamat.tunnel&&!$('tokenAgent').value.trim()){
+   $('pengaturanLanjutan').open=true;$('agentSendiri').open=true;
+   statusHp('🛑 Token pemilik belum dipasangkan. Ketuk Buat & pasangkan token di Dapur AI saat jendela pairing dibuka, lalu ulangi AI Buat Clip.');
+   $('btnPairAgent').focus();return false;
+  }
   var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
   if(r.error){statusHp(r.error);return;}
   renderBatal=false;
@@ -2430,7 +2458,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   var u=new URL(cek.url);
   u.pathname=u.pathname.replace(/\/clip\/?$/,'').replace(/\/$/,'');
   u.search='';u.hash='';
-  return {ok:true,url:u.href.replace(/\/$/,''),tailnet:cek.tailnet,lokal:cek.lokal};
+  return {ok:true,url:u.href.replace(/\/$/,''),tailnet:cek.tailnet,tunnel:cek.tunnel,lokal:cek.lokal};
  }
  function b64Opsi(o){
   var b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -2441,7 +2469,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   if(xhrUploadVps){try{xhrUploadVps.abort();}catch(e){}}
   var a=alamatRenderVps();
   if(a.ok&&jobRenderVps){
-   try{await fetch(a.url+'/render/'+jobRenderVps+'/cancel',{method:'POST',mode:'cors',credentials:'omit'});}catch(e){}
+   try{await fetch(a.url+'/render/'+jobRenderVps+'/cancel',{method:'POST',mode:'cors',credentials:'omit',headers:headerTokenAgent()});}catch(e){}
   }
   statusHp('Render VPS dibatalkan…');
  };
@@ -2453,8 +2481,13 @@ if(typeof document!=='undefined'&&document.getElementById){
   if(!alamat.ok){
    $('pengaturanLanjutan').open=true;$('agentSendiri').open=true;
    setProgresRender(0,'render VPS belum tersambung — isi alamat agent VPS di Dapur AI.');
-   statusHp('🛑 Render tidak dikerjakan di HP. Sambungkan dulu agent render VPS pemilik: isi alamat Tailscale Serve (mis. https://hermes-wb.nama-tailnet.ts.net/clip) di Dapur AI → Agent + Render VPS. Gerbang pemilik: login Tailscale di VPS node hermes-wb dan HP satu tailnet, lalu tailscale serve ke 127.0.0.1:8791. Jangan buka port publik, jangan taruh token di alamat.');
+   statusHp('🛑 Render tidak dikerjakan di HP. Sambungkan dulu agent render VPS pemilik: isi alamat Cloudflare Quick Tunnel (trycloudflare.com/clip) di Dapur AI → Agent + Render VPS, lalu pasangkan token pemilik. Tanpa Tailscale, tanpa port publik.');
    $('alamatAgent').focus();return false;
+  }
+  if(alamat.tunnel&&!$('tokenAgent').value.trim()){
+   $('pengaturanLanjutan').open=true;$('agentSendiri').open=true;
+   statusHp('🛑 Token pemilik belum dipasangkan. Ketuk Buat & pasangkan token di Dapur AI saat jendela pairing dibuka, lalu ulangi AI Buat Clip.');
+   $('btnPairAgent').focus();return false;
   }
   var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
   if(r.error){statusHp(r.error);return false;}
@@ -2483,12 +2516,13 @@ if(typeof document!=='undefined'&&document.getElementById){
    var opsi={milik:true,mulai:r.mulai,selesai:r.selesai,mode:mode,lebar:lebar,tinggi:tinggi,
     teks:teks,bar:bar,style:dapur.gayaKlip,segmenSubtitle:segmenSubtitleHasil};
    setProgresRender(2,'mengirim file milik ke VPS pemilik ('+(fileTerpilihHp.size/1048576).toFixed(1)+' MB)… HP tidak merender.');
-   statusHp('Mengirim file ke VPS privat pemilik untuk render ffmpeg. HP hanya menunggu hasil.');
+   statusHp('Mengirim file ke VPS pemilik lewat tunnel untuk render ffmpeg. HP hanya menunggu hasil.');
    var job=await new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();xhrUploadVps=xhr;
     xhr.open('POST',alamat.url+'/render',true);
     xhr.setRequestHeader('Content-Type',fileTerpilihHp.type||'video/mp4');
     xhr.setRequestHeader('X-Studio-Opsi',b64Opsi(opsi));
+    var tk=$('tokenAgent').value.trim();if(tk)xhr.setRequestHeader('Authorization','Bearer '+tk);
     xhr.upload.onprogress=function(e){
      if(e.lengthComputable)setProgresRender(2+Math.round(e.loaded/e.total*28),
       'upload ke VPS '+Math.round(e.loaded/e.total*100)+'% — HP tidak merender…');
@@ -2498,14 +2532,14 @@ if(typeof document!=='undefined'&&document.getElementById){
      if(xhr.status>=200&&xhr.status<300&&data.id)resolve(data);
      else reject(new Error(data.error||('VPS membalas HTTP '+xhr.status)));
     };
-    xhr.onerror=function(){reject(new Error('tidak bisa menghubungi agent render VPS. Pastikan HP dan VPS satu Tailscale, alamat Serve benar, dan service studio-klip-agent jalan di VPS.'));};
+    xhr.onerror=function(){reject(new Error('tidak bisa menghubungi agent render VPS. Pastikan alamat Quick Tunnel masih hidup, token terpasang, dan service studio-klip-agent + cloudflared jalan di VPS.'));};
     xhr.onabort=function(){reject(new Error('upload dibatalkan'));};
     xhr.send(fileTerpilihHp);
    });
    jobRenderVps=job.id;
    var status={status:job.status,persen:0,detail:job.detail||''};
    while(!renderBatal){
-    var resp=await fetch(alamat.url+'/render/'+jobRenderVps,{mode:'cors',credentials:'omit',cache:'no-store'});
+    var resp=await fetch(alamat.url+'/render/'+jobRenderVps,{mode:'cors',credentials:'omit',cache:'no-store',headers:headerTokenAgent()});
     status=await resp.json().catch(function(){return {};});
     if(!resp.ok)throw new Error(status.error||('cek status VPS HTTP '+resp.status));
     var pRender=30+Math.round((+status.persen||0)*0.62);
@@ -2517,7 +2551,7 @@ if(typeof document!=='undefined'&&document.getElementById){
    }
    if(renderBatal)throw new Error('render dibatalkan');
    setProgresRender(94,'render VPS selesai, menyiapkan preview hasil (streaming, durasi panjang tidak membebani HP)…');
-   var urlFileHasil=alamat.url+'/render/'+jobRenderVps+'/file';
+   var urlFileHasil=alamat.url+'/render/'+jobRenderVps+'/file'+(status.fileSig?('?sig='+encodeURIComponent(status.fileSig)+'&exp='+encodeURIComponent(status.fileExp)):'');
    var ukuranHasil=+status.ukuran||0;
    if(urlHasilHp&&/^blob:/.test(urlHasilHp))URL.revokeObjectURL(urlHasilHp);
    mimeHasilHp='video/mp4';urlHasilHp=urlFileHasil;
@@ -2535,7 +2569,7 @@ if(typeof document!=='undefined'&&document.getElementById){
     vHasil.onerror=function(){
      clearTimeout(batas);
      // Cadangan: ambil sebagai blob bertipe MP4 tegas bila streaming Range ditolak browser/proxy.
-     fetch(urlFileHasil,{mode:'cors',credentials:'omit'}).then(function(rf){
+     fetch(urlFileHasil,{mode:'cors',credentials:'omit',headers:headerTokenAgent()}).then(function(rf){
       if(!rf.ok)throw new Error('HTTP '+rf.status);
       return rf.blob();
      }).then(function(blob){
@@ -2557,7 +2591,7 @@ if(typeof document!=='undefined'&&document.getElementById){
    // Download lintas-origin (pages.dev -> VPS/Tailscale): atribut download
    // diabaikan browser, jadi minta agent mengirim Content-Disposition
    // attachment lewat ?unduh=1. Preview tetap streaming tanpa parameter.
-   $('btnUnduhHasil').href=/^https?:/.test(urlHasilHp)?urlHasilHp+'?unduh=1&nama='+encodeURIComponent(namaFileHasil($('namaHasil').value,mimeHasilHp)):urlHasilHp;
+   $('btnUnduhHasil').href=/^https?:/.test(urlHasilHp)?urlHasilHp+(urlHasilHp.indexOf('?')>=0?'&':'?')+'unduh=1&nama='+encodeURIComponent(namaFileHasil($('namaHasil').value,mimeHasilHp)):urlHasilHp;
    $('btnUnduhHasil').download=namaFileHasil($('namaHasil').value,mimeHasilHp);
    var unduhSubtitle=$('btnUnduhSubtitle');
    if(segmenSubtitleHasil.length){
@@ -2583,7 +2617,7 @@ if(typeof document!=='undefined'&&document.getElementById){
  $('namaHasil').addEventListener('input',function(){
   if(!urlHasilHp)return;
   $('btnUnduhHasil').download=namaFileHasil(this.value,mimeHasilHp);
-  if(/^https?:/.test(urlHasilHp))$('btnUnduhHasil').href=urlHasilHp+'?unduh=1&nama='+encodeURIComponent(namaFileHasil(this.value,mimeHasilHp));
+  if(/^https?:/.test(urlHasilHp))$('btnUnduhHasil').href=urlHasilHp+(urlHasilHp.indexOf('?')>=0?'&':'?')+'unduh=1&nama='+encodeURIComponent(namaFileHasil(this.value,mimeHasilHp));
  });
 }
 /* ===== Style DNA + Brand (pola tutorial AI video editor, ditulis ulang orisinal) ===== */

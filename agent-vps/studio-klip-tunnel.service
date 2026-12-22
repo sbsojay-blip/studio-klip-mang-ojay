@@ -1,0 +1,15 @@
+[Unit]
+Description=Studio Klip Cloudflare Quick Tunnel gratis (tanpa domain/port publik)
+After=network-online.target studio-klip-agent.service
+Wants=network-online.target
+Requires=studio-klip-agent.service
+
+[Service]
+WorkingDirectory=/workspace/studio-klip-agent
+ExecStart=/usr/bin/python3 /workspace/studio-klip-agent/jalankan-tunnel.py
+Restart=on-failure
+RestartSec=5
+Environment=STUDIO_KLIP_AGENT_PORT=8791
+
+[Install]
+WantedBy=multi-user.target

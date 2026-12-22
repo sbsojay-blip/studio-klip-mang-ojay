@@ -42,10 +42,12 @@ class OllamaTiruan(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def minta(url, data=None, origin=None):
+def minta(url, data=None, origin=None, headers_tambahan=None):
     headers = {"Content-Type": "application/json"}
     if origin:
         headers["Origin"] = origin
+    if headers_tambahan:
+        headers.update(headers_tambahan)
     req = urllib.request.Request(
         url, data=json.dumps(data).encode() if data is not None else None,
         headers=headers, method="POST" if data is not None else "GET")
@@ -59,8 +61,13 @@ def minta(url, data=None, origin=None):
 def main():
     ollama = ThreadingHTTPServer(("127.0.0.1", 0), OllamaTiruan)
     threading.Thread(target=ollama.serve_forever, daemon=True).start()
+    import tempfile as _tf
+    _td_auth = _tf.mkdtemp()
+    _pair_file = os.path.join(_td_auth, "pairing-sampai.txt")
     env = dict(os.environ,
                STUDIO_KLIP_AGENT_PORT="18791",
+               STUDIO_KLIP_TOKEN_HASH_FILE=os.path.join(_td_auth, "token-hash.txt"),
+               STUDIO_KLIP_PAIR_FILE=_pair_file,
                OLLAMA_URL=f"http://127.0.0.1:{ollama.server_address[1]}")
     proc = subprocess.Popen(
         [sys.executable, os.path.join(HERE, "studio_klip_agent.py")],
@@ -73,6 +80,24 @@ def main():
             except Exception:
                 time.sleep(0.1)
         assert kode == 200 and health["ok"] and health["ollama"], health
+        assert health["tokenTerpasang"] is False and health["pairingTerbuka"] is False, health
+        # Lewat tunnel tanpa token ditolak; pairing tertutup ditolak.
+        tunnel = {"Cf-Connecting-IP": "203.0.113.9", "Host": "acak.trycloudflare.com"}
+        kode, _, ditolak = minta("http://127.0.0.1:18791/health", headers_tambahan=tunnel)
+        assert kode == 401, (kode, ditolak)
+        token_tes = "t" * 64
+        kode, _, ditolak = minta("http://127.0.0.1:18791/pair", {"token": token_tes},
+                                 origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 403, (kode, ditolak)
+        # HQ membuka jendela pairing lokal 10 menit; HP memasangkan token.
+        open(_pair_file, "w").write(str(time.time() + 600))
+        kode, _, paired = minta("http://127.0.0.1:18791/pair", {"token": token_tes},
+                                origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 200 and paired["ok"], (kode, paired)
+        assert not os.path.exists(_pair_file)
+        auth = dict(tunnel, Authorization="Bearer " + token_tes)
+        kode, _, health = minta("http://127.0.0.1:18791/health", headers_tambahan=auth)
+        assert kode == 200 and health["tokenTerpasang"], health
         payload = {"tugas": "analisa-sorotan-studio-klip", "sumber": "video.mp4",
                    "durasiVideoDetik": 300, "durasiKlipDetik": 60,
                    "transkrip": "00:01:10 Rahasia terbesar yang wajib diketahui",
@@ -80,14 +105,14 @@ def main():
                                      "skorTranskrip": 100, "skorSuara": 80, "skorGerak": 70}]}
         kode, headers, jawaban = minta(
             "http://127.0.0.1:18791/clip", payload,
-            origin="https://studio-klip.pages.dev")
+            origin="https://studio-klip.pages.dev", headers_tambahan=auth)
         assert kode == 200, jawaban
         assert jawaban["mulai"] == 70 and jawaban["selesai"] == 130, jawaban
         assert headers.get("Access-Control-Allow-Origin") == "https://studio-klip.pages.dev", headers
         kode, _, ditolak = minta("http://127.0.0.1:18791/clip", payload,
-                                 origin="https://situs-jahat.example.com")
+                                 origin="https://situs-jahat.example.com", headers_tambahan=auth)
         assert kode == 403, (kode, ditolak)
-        kode, _, salah = minta("http://127.0.0.1:18791/clip", {"tugas": "lain"})
+        kode, _, salah = minta("http://127.0.0.1:18791/clip", {"tugas": "lain"}, headers_tambahan=auth)
         assert kode == 400, (kode, salah)
         assert health.get("renderVps"), health
         # Render nyata ffmpeg: video bergerak 4 detik -> clip vertikal VPS.
@@ -105,6 +130,8 @@ def main():
                 "http://127.0.0.1:18791/render", data=open(sumber, "rb").read(),
                 headers={"Content-Type": "video/mp4",
                          "Origin": "https://studio-klip.pages.dev",
+                         "Cf-Connecting-IP": "203.0.113.9",
+                         "Authorization": "Bearer " + token_tes,
                          "X-Studio-Opsi": base64.urlsafe_b64encode(
                              json.dumps(opsi).encode()).decode()},
                 method="POST")
@@ -113,14 +140,22 @@ def main():
                 job = json.loads(r.read().decode())
             status = {}
             for _ in range(120):
-                _, _, status = minta(f"http://127.0.0.1:18791/render/{job['id']}")
+                _, _, status = minta(f"http://127.0.0.1:18791/render/{job['id']}", headers_tambahan=auth)
                 if status["status"] in ("selesai", "gagal"):
                     break
                 time.sleep(0.25)
             assert status["status"] == "selesai" and status["persen"] == 100, status
             hasil = os.path.join(td, "hasil.mp4")
+            assert status.get("fileSig") and status.get("fileExp"), status
+            # File tanpa tanda tangan lewat tunnel ditolak.
+            try:
+                urllib.request.urlopen(urllib.request.Request(
+                    f"http://127.0.0.1:18791/render/{job['id']}/file", headers=tunnel), timeout=10)
+                raise AssertionError("file tanpa sig harus 401")
+            except urllib.error.HTTPError as e:
+                assert e.code == 401, e.code
             urllib.request.urlretrieve(
-                f"http://127.0.0.1:18791/render/{job['id']}/file", hasil)
+                f"http://127.0.0.1:18791/render/{job['id']}/file?sig={status['fileSig']}&exp={status['fileExp']}", hasil)
             probe = json.loads(subprocess.run(
                 ["ffprobe", "-v", "error", "-select_streams", "v:0",
                  "-show_entries", "stream=width,height", "-show_entries",
@@ -132,17 +167,17 @@ def main():
             # Download lintas-origin: ?unduh=1 wajib Content-Disposition
             # attachment; tanpa parameter preview streaming tanpa attachment.
             with urllib.request.urlopen(
-                    f"http://127.0.0.1:18791/render/{job['id']}/file?unduh=1&nama=SK-tes.mp4",
+                    f"http://127.0.0.1:18791/render/{job['id']}/file?sig={status['fileSig']}&exp={status['fileExp']}&unduh=1&nama=SK-tes.mp4",
                     timeout=30) as r:
                 disp = r.headers.get("Content-Disposition", "")
                 assert "attachment" in disp and "SK-tes.mp4" in disp, disp
                 r.read()
             with urllib.request.urlopen(
-                    f"http://127.0.0.1:18791/render/{job['id']}/file",
+                    f"http://127.0.0.1:18791/render/{job['id']}/file?sig={status['fileSig']}&exp={status['fileExp']}",
                     timeout=30) as r:
                 assert not r.headers.get("Content-Disposition"), r.headers
                 r.read()
-        print("tes agent VPS 9/9 lulus: health+renderVps, analisis Ollama tiruan, CORS izin, CORS tolak, tugas salah ditolak, upload render ffmpeg nyata, progress 100%, hasil 720x1280, download attachment ?unduh=1")
+        print("tes agent VPS 13/13 lulus: pairing token tunnel, auth tolak/terima, file sig, health+renderVps, analisis Ollama tiruan, CORS izin, CORS tolak, tugas salah ditolak, upload render ffmpeg nyata, progress 100%, hasil 720x1280, download attachment ?unduh=1")
     finally:
         proc.terminate()
         ollama.shutdown()

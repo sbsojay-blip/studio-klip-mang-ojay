@@ -4,14 +4,19 @@
 Keamanan:
 - Hanya bind 127.0.0.1 (tidak pernah port publik dari script ini).
 - Tidak ada token/API key/secret di script maupun aplikasi publik.
-- Akses dari HP hanya lewat jalur privat pemilik, mis. Tailscale Serve
-  (BUKAN Tailscale Funnel / port-forward publik).
+  Token pemilik dibuat di HP saat pairing, tersimpan hanya di HP itu;
+  VPS menyimpan hash SHA-256-nya saja.
+- Akses dari HP lewat Cloudflare Quick Tunnel (trycloudflare, gratis,
+  tanpa domain, tanpa port publik) dengan token pemilik, atau jalur
+  privat lain milik pemilik. Bukan port-forward publik.
 - Analisis hanya JSON kecil. Render menerima file video milik pemilik yang
   dikirim eksplisit dari aplikasi, dirender ffmpeg di VPS (tanpa shell),
   sumber dihapus sesudah render, hasil kedaluwarsa otomatis.
 - Otak: Ollama lokal VPS (mis. model yang dipakai Hermes), gratis.
 """
 import base64
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -38,6 +43,30 @@ JOBS = {}
 JOBS_LOCK = threading.Lock()
 RENDER_SEMAPHORE = threading.BoundedSemaphore(1)
 ORIGIN_IZIN = {"https://studio-klip.pages.dev"}
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+TOKEN_HASH_FILE = os.environ.get("STUDIO_KLIP_TOKEN_HASH_FILE", os.path.join(BASE_DIR, "token-hash.txt"))
+PAIR_FILE = os.environ.get("STUDIO_KLIP_PAIR_FILE", os.path.join(BASE_DIR, "pairing-sampai.txt"))
+WAJIB_TOKEN = os.environ.get("STUDIO_KLIP_WAJIB_TOKEN", "1") == "1"
+AUTH_GAGAL = {}
+AUTH_LOCK = threading.Lock()
+
+
+def token_hash():
+    h = os.environ.get("STUDIO_KLIP_TOKEN_HASH", "").strip().lower()
+    if re.fullmatch(r"[0-9a-f]{64}", h):
+        return h
+    try:
+        h = open(TOKEN_HASH_FILE).read().strip().lower()
+    except OSError:
+        return ""
+    return h if re.fullmatch(r"[0-9a-f]{64}", h) else ""
+
+
+def pairing_terbuka():
+    try:
+        return float(open(PAIR_FILE).read().strip()) > time.time()
+    except Exception:
+        return False
 
 
 def origin_diizinkan(origin):
@@ -256,6 +285,37 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # jangan log isi payload
         pass
 
+    def lewat_tunnel(self):
+        return bool(self.headers.get("Cf-Connecting-IP") or
+                    self.headers.get("X-Forwarded-For") or
+                    "trycloudflare.com" in (self.headers.get("Host") or ""))
+
+    def auth_ok(self):
+        h = token_hash()
+        if not h:
+            # Belum pairing: hanya boleh dari loopback langsung (tes/HQ),
+            # tidak pernah lewat tunnel publik.
+            return not (WAJIB_TOKEN and self.lewat_tunnel())
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+        if token and hmac.compare_digest(hashlib.sha256(token.encode()).hexdigest(), h):
+            return True
+        # Tes lokal HQ di loopback tanpa header tunnel tetap bisa health.
+        return not self.lewat_tunnel() and self.path.rstrip("/") in ("", "/health")
+
+    def tolak_auth(self):
+        ip = self.headers.get("Cf-Connecting-IP") or self.client_address[0]
+        kini = time.time()
+        with AUTH_LOCK:
+            daftar = [t for t in AUTH_GAGAL.get(ip, []) if kini - t < 600]
+            daftar.append(kini); AUTH_GAGAL[ip] = daftar
+            if len(daftar) > 30:
+                self.kirim_json(429, {"error": "terlalu banyak percobaan token, coba lagi nanti"}); return
+        self.kirim_json(401, {"error": "token pemilik belum dipasangkan/salah. Di Dapur AI ketuk Buat & pasangkan token saat jendela pairing dibuka."})
+
+    def sig_file(self, job_id, exp):
+        return hmac.new(token_hash().encode(), f"{job_id}:{exp}".encode(), hashlib.sha256).hexdigest()
+
     def kirim_json(self, kode, obj):
         body = json.dumps(obj, ensure_ascii=False).encode()
         self.send_response(kode)
@@ -276,7 +336,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Studio-Opsi, X-Studio-Nama")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
@@ -286,7 +346,22 @@ class Handler(BaseHTTPRequestHandler):
         self.do_GET()
 
     def do_GET(self):
-        if self.path.rstrip("/") in ("", "/health"):
+        jalur = self.path.split("?")[0].rstrip("/")
+        # File hasil boleh memakai tanda tangan singkat dari status
+        # terautentikasi, agar preview/download streaming tetap jalan
+        # tanpa menaruh token pemilik di URL.
+        sig_ok = False
+        mfile = re.fullmatch(r"/render/([0-9a-f]{32})/file", jalur)
+        if mfile and token_hash():
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try:
+                exp = int(q.get("exp", ["0"])[0])
+                sig_ok = exp > time.time() and hmac.compare_digest(q.get("sig", [""])[0], self.sig_file(mfile.group(1), exp))
+            except Exception:
+                sig_ok = False
+        if not sig_ok and not self.auth_ok():
+            self.tolak_auth(); return
+        if jalur in ("", "/health"):
             ollama_ok = False
             try:
                 with urllib.request.urlopen(OLLAMA_URL + "/api/tags", timeout=3) as r:
@@ -296,7 +371,9 @@ class Handler(BaseHTTPRequestHandler):
             self.kirim_json(200, {"ok": True, "layanan": "studio-klip-agent",
                                   "ollama": ollama_ok, "model": MODEL,
                                   "renderVps": bool(shutil.which("ffmpeg")),
-                                  "maksUploadMB": MAX_UPLOAD // 1048576})
+                                  "maksUploadMB": MAX_UPLOAD // 1048576,
+                                  "tokenTerpasang": bool(token_hash()),
+                                  "pairingTerbuka": pairing_terbuka()})
         elif self.path.startswith("/render/"):
             self.tangani_render_get()
         else:
@@ -316,10 +393,15 @@ class Handler(BaseHTTPRequestHandler):
         if not job:
             self.kirim_json(404, {"error": "job render tidak ditemukan/kedaluwarsa"}); return
         if len(bagian) == 2:
-            self.kirim_json(200, {"id": job_id, "status": job.get("status"),
-                                  "persen": job.get("persen", 0),
-                                  "detail": job.get("detail", ""),
-                                  "ukuran": job.get("ukuran")}); return
+            balasan = {"id": job_id, "status": job.get("status"),
+                       "persen": job.get("persen", 0),
+                       "detail": job.get("detail", ""),
+                       "ukuran": job.get("ukuran")}
+            if job.get("status") == "selesai" and token_hash():
+                exp = int(time.time()) + 7200
+                balasan["fileExp"] = exp
+                balasan["fileSig"] = self.sig_file(job_id, exp)
+            self.kirim_json(200, balasan); return
         if bagian[2] != "file" or job.get("status") != "selesai" or not job.get("hasil") or not os.path.exists(job["hasil"]):
             self.kirim_json(404, {"error": "hasil render belum siap"}); return
         path = job["hasil"]; ukuran = os.path.getsize(path)
@@ -409,6 +491,29 @@ class Handler(BaseHTTPRequestHandler):
                               "detail": "file diterima VPS, antre render ffmpeg"})
 
     def do_POST(self):
+        if self.path.rstrip("/") == "/pair":
+            if self.headers.get("Origin") and not origin_diizinkan(self.headers["Origin"]):
+                self.kirim_json(403, {"error": "origin tidak diizinkan"}); return
+            if not pairing_terbuka():
+                self.kirim_json(403, {"error": "jendela pairing tertutup. Minta HQ membuka pairing 10 menit, lalu ketuk lagi."}); return
+            try:
+                panjang = int(self.headers.get("Content-Length") or 0)
+                data = json.loads(self.rfile.read(min(panjang, 4096)).decode())
+                token = str(data.get("token") or "")
+            except Exception:
+                token = ""
+            if len(token) < 32:
+                self.kirim_json(400, {"error": "token pairing tidak valid"}); return
+            tmp = TOKEN_HASH_FILE + ".tmp"
+            with open(tmp, "w") as f:
+                f.write(hashlib.sha256(token.encode()).hexdigest() + "\n")
+            os.chmod(tmp, 0o600); os.replace(tmp, TOKEN_HASH_FILE)
+            try: os.unlink(PAIR_FILE)
+            except OSError: pass
+            self.kirim_json(200, {"ok": True, "detail": "token pemilik terpasang; VPS hanya menyimpan hash-nya"})
+            return
+        if not self.auth_ok():
+            self.tolak_auth(); return
         if self.path.rstrip("/") == "/render":
             self.tangani_render_post(); return
         m = re.fullmatch(r"/render/([0-9a-f]{32})/cancel", self.path.rstrip("/"))
