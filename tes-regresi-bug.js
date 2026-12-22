@@ -95,5 +95,59 @@ cek('alamat lama non-tunnel tidak menimpa tunnel bawaan',
 cek('render 401 403 token dijelaskan agent lama',
   html.includes('token pemilik tidak cocok')&&html.includes('mode publik 5x/hari'));
 
+// Teks Dapur AI lama (2026-12-22): tidak boleh ada lagi jalur privat lama,
+// placeholder lama, atau tombol salin/kirim agent yang membingungkan.
+cek('Dapur AI tanpa teks jalur privat lama',
+  !/Tailscale|hermes-wb|nama-tailnet|tailnet/i.test(html));
+cek('Dapur AI tunnel amal terisi + token pemilik opsional',
+  html.includes('value="https://injection-connector-switched-observe.trycloudflare.com/clip"') &&
+  html.includes('gratis untuk umum (amal) tanpa token') &&
+  html.includes('Token pemilik (opsional, 1 token untuk selamanya'));
+cek('tunnel lama tersimpan dimigrasikan ke tunnel baru',
+  html.includes("_alamatTersimpan==='https://heel-insurance-scored-relaxation.trycloudflare.com/clip'") &&
+  html.includes("localStorage.setItem('studioKlipAlamatAgent','https://injection-connector-switched-observe.trycloudflare.com/clip')"));
+cek('tombol salin/kirim agent yang tidak kepakai sudah dihapus',
+  !html.includes('btnSalinTugasAgent') && !html.includes('btnKirimAgent') &&
+  !html.includes('jawabanAgent') && !html.includes('btnPakaiJawabanAgent'));
+
+// Perbaikan zip pemilik digabung 2026-12-22 tanpa regresi amal/tunnel:
+// VO VPS, ASS 200 segmen, cancel semua tahap, polling/resume, anti-XSS,
+// CSP, file HMAC; yang ditolak: jalur privat lama, token agent di URL,
+// panel salin/kirim agent, antrean lebih dari satu, batas amal longgar.
+const headers = fs.readFileSync(__dirname + '/_headers', 'utf8');
+cek('merge VO disintesis VPS masuk file',
+  html.includes('suaraMode:modeSuaraHasil') && html.includes('segmenVo:segmenSubtitleHasil') &&
+  agent.includes('_sintesis_vo') && agent.includes('espeak-ng') && agent.includes('flite'));
+cek('merge audio terkeras dan peringatan bisu',
+  agent.includes('_pilih_audio') && agent.includes('volumedetect') &&
+  agent.includes('tidak punya stream audio') && html.includes('status.peringatan'));
+cek('merge subtitle ASS maks 200 tidak tumpang tindih',
+  agent.includes('_tulis_ass') && agent.includes('[:200]') &&
+  html.includes('segmenMentah[i+1].mulai'));
+cek('merge cancel semua tahap dan abort upload reset bar',
+  agent.includes('_job_update_aktif') && agent.includes('_job_dibatalkan(job_id)') &&
+  html.includes('xhrUploadVps.abort()'));
+cek('merge polling retry resume job sesudah reload',
+  html.includes('gagalJaringan>20') && html.includes('lanjutkanJobRenderTersimpan'));
+cek('merge anti-XSS dan CSP security headers',
+  html.includes('function escapeHtml') &&
+  headers.includes('Content-Security-Policy') &&
+  headers.includes('X-Content-Type-Options: nosniff') &&
+  headers.includes('Referrer-Policy'));
+cek('merge suara semua kanal dan gerak timeout jujur',
+  html.includes('buf.numberOfChannels') && html.includes('gagalBaca=true;resolve()'));
+cek('merge style manual menang atas saran link',
+  html.includes('diubahManual.gayaKlip?dapur.gayaKlip'));
+cek('merge file hasil HMAC dan token pemilik Bearer saja',
+  agent.includes('def tanda_file(') && agent.includes('fileSig') &&
+  html.includes('status.fileSig') && !html.includes('X-Studio-Token') &&
+  !agent.includes('X-Studio-Token') && !html.includes('tokenQueryAgent'));
+cek('merge batas amal tetap satu antrean 100MB 3menit 5hari',
+  agent.includes('satu antrean render sedang jalan') &&
+  agent.includes('"STUDIO_KLIP_MAX_UPLOAD_MB", "100"') &&
+  agent.includes('"STUDIO_KLIP_MAX_DURASI_CLIP_DETIK", "180"') &&
+  agent.includes('"STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"') &&
+  !agent.includes('MAKS_ANTRE'));
+
 console.log(lulus + '/' + (lulus + gagal) + ' lulus');
 process.exit(gagal ? 1 : 0);

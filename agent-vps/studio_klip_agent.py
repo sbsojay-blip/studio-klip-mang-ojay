@@ -14,6 +14,18 @@ Keamanan mode amal publik (keputusan pemilik 2026-12-22):
 - Analisis hanya JSON kecil. Render menerima file video milik pemilik yang
   dikirim eksplisit dari aplikasi, dirender ffmpeg di VPS (tanpa shell),
   sumber dihapus sesudah render, hasil kedaluwarsa otomatis.
+- Suara: stream audio terkeras dipilih (bukan asal stream pertama),
+  hasil selalu punya stream audio AAC 48 kHz, sumber bisu/pelan
+  dilaporkan jujur (peringatan di status job). Voice over mode
+  ducking/vo disintesis di VPS (espeak-ng untuk Indonesia/Jawa/
+  Mandarin/dll, ffmpeg flite khusus Inggris); bila mesin TTS bahasa
+  itu tidak ada, render ditolak dengan pesan jelas, bukan diam-diam
+  menghasilkan file tanpa VO.
+- Subtitle dibakar sebagai ASS (libass, maks 200 segmen): bungkus
+  baris otomatis, font Noto Sans CJK SC, karakter % aman.
+- File hasil wajib tanda tangan HMAC (sig+exp dari status job);
+  tanpa tanda tangan sah file ditolak 403. Kunci tanda tangan hanya
+  di VPS (kunci-tanda-file.txt chmod 600, dibuat installer sekali).
 - Otak: Ollama lokal VPS (mis. model yang dipakai Hermes), gratis.
 """
 import base64
@@ -22,6 +34,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import tempfile
@@ -53,6 +66,18 @@ ORIGIN_IZIN = {"https://studio-klip.pages.dev"}
 RATE = {}
 RATE_LOCK = threading.Lock()
 ANALISIS_SEMAPHORE = threading.BoundedSemaphore(1)
+FILE_SIGN_KEY_FILE = os.environ.get("STUDIO_KLIP_FILE_SIGN_KEY_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "kunci-tanda-file.txt"))
+_KUNCI_TANDA_CACHE = None
+
+# Bahasa VO -> suara espeak-ng. Jawa memakai suara Indonesia sebagai
+# pendekatan terdekat bila suara jv tidak tersedia di paket espeak-ng.
+SUARA_ESPEAK = {
+    "id": "id", "jv": "id", "su": "id", "ms": "ms", "en": "en",
+    "zh": "cmn", "ja": "ja", "ko": "ko", "ar": "ar", "hi": "hi",
+    "es": "es", "fr": "fr", "de": "de", "pt": "pt", "ru": "ru",
+    "th": "th", "vi": "vi", "tr": "tr", "it": "it", "nl": "nl",
+}
+
 
 
 
@@ -64,6 +89,22 @@ def origin_diizinkan(origin):
     if re.match(r"^http://(localhost|127\.0\.0\.1)(:\d+)?$", origin):
         return origin
     return None
+
+
+def mesin_tts():
+    mesin = []
+    if shutil.which("espeak-ng"):
+        mesin.append("espeak-ng")
+    if shutil.which("ffmpeg"):
+        try:
+            out = subprocess.run(["ffmpeg", "-hide_banner", "-filters"],
+                                 capture_output=True, text=True, timeout=10)
+            if re.search(r"\bflite\b", out.stdout):
+                mesin.append("flite-ffmpeg (Inggris)")
+        except Exception:
+            pass
+    return mesin
+
 
 
 def panggil_ollama(payload):
@@ -133,10 +174,27 @@ def _job_update(job_id, **kw):
             JOBS[job_id].update(kw)
 
 
+def _job_dibatalkan(job_id):
+    with JOBS_LOCK:
+        return JOBS.get(job_id, {}).get("status") == "dibatalkan"
+
+
+def _job_update_aktif(job_id, **kw):
+    """Update status hanya bila job belum dibatalkan. True bila diterapkan."""
+    with JOBS_LOCK:
+        job = JOBS.get(job_id)
+        if not job or job.get("status") == "dibatalkan":
+            return False
+        job.update(kw)
+        return True
+
+
+
 def _ffprobe(path):
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-show_entries", "stream=codec_type,width,height", "-of", "json", path],
+         "-show_entries", "stream=index,codec_type,codec_name,width,height,channels",
+         "-of", "json", path],
         capture_output=True, text=True, timeout=30)
     if out.returncode != 0:
         raise ValueError("file bukan video yang bisa dibaca ffmpeg")
@@ -144,39 +202,114 @@ def _ffprobe(path):
     streams = data.get("streams") or []
     if not any(x.get("codec_type") == "video" for x in streams):
         raise ValueError("file tidak punya aliran video")
-    return float((data.get("format") or {}).get("duration") or 0), any(
-        x.get("codec_type") == "audio" for x in streams)
+    audio = [x for x in streams if x.get("codec_type") == "audio"]
+    return float((data.get("format") or {}).get("duration") or 0), audio
 
 
-def _filter_render(opsi, teksfile, subfiles=None):
+def _volume_rata(path, indeks_audio, mulai, durasi):
+    """Mean volume (dB) satu stream audio pada rentang klip; -inf bila bisu."""
+    try:
+        out = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostdin", "-ss", f"{mulai:.3f}",
+             "-t", f"{max(0.1, durasi):.3f}", "-i", path,
+             "-map", f"0:a:{indeks_audio}", "-af", "volumedetect",
+             "-f", "null", "-"],
+            capture_output=True, text=True, timeout=120)
+        m = re.search(r"mean_volume:\s*(-?[\d.]+|-inf) dB", out.stderr)
+        if not m:
+            return float("-inf")
+        return float("-inf") if m.group(1) == "-inf" else float(m.group(1))
+    except Exception:
+        return float("-inf")
+
+
+def _pilih_audio(path, daftar_audio, mulai, durasi):
+    """Pilih stream audio terkeras. Kembalikan (indeks, mean_db) atau (None, -inf)."""
+    if not daftar_audio:
+        return None, float("-inf")
+    if len(daftar_audio) == 1:
+        return 0, _volume_rata(path, 0, mulai, durasi)
+    terbaik, db_terbaik = 0, float("-inf")
+    for i in range(len(daftar_audio)):
+        db = _volume_rata(path, i, mulai, durasi)
+        if db > db_terbaik:
+            terbaik, db_terbaik = i, db
+    return terbaik, db_terbaik
+
+
+def _ass_waktu(detik):
+    detik = max(0.0, float(detik))
+    j = int(detik // 3600)
+    m = int((detik % 3600) // 60)
+    d = detik % 60
+    return f"{j}:{m:02d}:{d:05.2f}"
+
+
+def _ass_teks(teks):
+    # ASS: kurung kurawal adalah tag override, backslash escape; % aman.
+    t = str(teks or "").replace("\\", "\\\\").replace("{", "(").replace("}", ")")
+    return t.replace("\r", " ").replace("\n", "\\N").strip()
+
+
+def _tulis_ass(path_ass, lebar, tinggi, teks_judul, segmen):
+    """Tulis subtitle ASS: libass membungkus baris + fallback font CJK."""
+    ukuran_sub = max(28, round(lebar / 16))
+    ukuran_judul = max(34, round(lebar / 13))
+    baris = [
+        "[Script Info]",
+        "ScriptType: v4.00+",
+        f"PlayResX: {lebar}",
+        f"PlayResY: {tinggi}",
+        "WrapStyle: 0",
+        "ScaledBorderAndShadow: yes",
+        "",
+        "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, "
+        "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
+        "ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, "
+        "Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: Subtitle,Noto Sans CJK SC,{ukuran_sub},&H00FFFFFF,&H0000FFFF,"
+        f"&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,3,1,2,36,36,"
+        f"{max(90, tinggi // 9)},1",
+        f"Style: Judul,Noto Sans CJK SC,{ukuran_judul},&H0000D7FF,&H0000FFFF,"
+        f"&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,3,1,8,36,36,"
+        f"{max(48, tinggi // 18)},1",
+        "",
+        "[Events]",
+        "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
+    ]
+    if teks_judul:
+        akhir_judul = segmen[-1]["selesai"] if segmen else 3.0
+        baris.append(
+            f"Dialogue: 0,{_ass_waktu(0)},{_ass_waktu(max(3.0, akhir_judul))},"
+            f"Judul,,0,0,0,,{_ass_teks(teks_judul)}")
+    for seg in segmen:
+        baris.append(
+            f"Dialogue: 1,{_ass_waktu(seg['mulai'])},{_ass_waktu(seg['selesai'])},"
+            f"Subtitle,,0,0,0,,{_ass_teks(seg['teks'])}")
+    with open(path_ass, "w", encoding="utf-8") as f:
+        f.write("\n".join(baris) + "\n")
+
+
+def _filter_video(opsi, path_ass):
     lebar = int(opsi.get("lebar") or 720); tinggi = int(opsi.get("tinggi") or 1280)
     if (lebar, tinggi) not in ((540, 960), (720, 1280), (1080, 1920)):
         lebar, tinggi = 720, 1280
     mode = opsi.get("mode") if opsi.get("mode") in ("blur", "crop", "fit") else "blur"
     if mode == "crop":
-        rantai = f"[0:v]scale={lebar}:{tinggi}:force_original_aspect_ratio=increase,crop={lebar}:{tinggi}[v0]"
+        rantai = f"[0:v]scale={lebar}:{tinggi}:force_original_aspect_ratio=increase,crop={lebar}:{tinggi},setsar=1[v0]"
     elif mode == "fit":
-        rantai = f"[0:v]scale={lebar}:{tinggi}:force_original_aspect_ratio=decrease,pad={lebar}:{tinggi}:(ow-iw)/2:(oh-ih)/2:black[v0]"
+        rantai = f"[0:v]scale={lebar}:{tinggi}:force_original_aspect_ratio=decrease,pad={lebar}:{tinggi}:(ow-iw)/2:(oh-ih)/2:black,setsar=1[v0]"
     else:
         rantai = (f"[0:v]split=2[a][b];"
                   f"[a]scale={lebar}:{tinggi}:force_original_aspect_ratio=increase,crop={lebar}:{tinggi},gblur=sigma=24[bg];"
                   f"[b]scale={lebar}:{tinggi}:force_original_aspect_ratio=decrease[fg];"
-                  f"[bg][fg]overlay=(W-w)/2:(H-h)/2[v0]")
+                  f"[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v0]")
     durasi = max(0.1, float(opsi["selesai"]) - float(opsi["mulai"]))
     langkah = []
-    if teksfile:
-        font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        font_arg = f":fontfile={font}" if os.path.exists(font) else ""
-        langkah.append(
-            f"drawtext=textfile={teksfile}{font_arg}:fontsize={max(28, lebar//16)}:"
-            f"fontcolor=yellow:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h-text_h-{max(48, tinggi//18)}")
-    for sub in (subfiles or [])[:40]:
-        font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-        font_arg = f":fontfile={font}" if os.path.exists(font) else ""
-        langkah.append(
-            f"drawtext=textfile={sub['file']}{font_arg}:fontsize={max(26, lebar//18)}:"
-            f"fontcolor=white:borderw=3:bordercolor=black:x=(w-text_w)/2:y=h-text_h-{max(90, tinggi//9)}:"
-            f"enable='between(t,{sub['mulai']:.3f},{sub['selesai']:.3f})'")
+    if path_ass:
+        # Path dibuat agent sendiri (job id hex) sehingga aman di filter.
+        langkah.append(f"subtitles=filename='{path_ass}'")
     if opsi.get("bar", True):
         langkah.append(f"drawbox=x=0:y=ih-10:w='iw*min(1\\,t/{durasi:.3f})':h=10:color=yellow@0.95:t=fill")
     if langkah:
@@ -186,18 +319,65 @@ def _filter_render(opsi, teksfile, subfiles=None):
     return rantai
 
 
+def _sintesis_vo(segmen, bahasa, folder, job_id):
+    """Sintesis WAV per segmen VO. Kembalikan daftar (path, offset, durasi)."""
+    kode = str(bahasa or "id").lower().split("-")[0]
+    suara = SUARA_ESPEAK.get(kode)
+    pakai_espeak = bool(shutil.which("espeak-ng")) and suara
+    pakai_flite = (not pakai_espeak) and kode == "en" and bool(shutil.which("ffmpeg"))
+    if not pakai_espeak and not pakai_flite:
+        raise ValueError(
+            "Voice over ke file butuh mesin TTS di VPS untuk bahasa "
+            f"'{kode}'. Pasang espeak-ng di VPS (mis. apt install espeak-ng), "
+            "atau pilih mode suara asli. Render tidak diteruskan agar hasil "
+            "tidak diam-diam tanpa VO.")
+    hasil = []
+    for i, seg in enumerate(segmen):
+        if _job_dibatalkan(job_id):
+            raise ValueError("render dibatalkan")
+        teks = str(seg.get("teks") or "").strip()[:600]
+        if not teks:
+            continue
+        wav = os.path.join(folder, f"{job_id}-vo{i}.wav")
+        if pakai_espeak:
+            cmd = ["espeak-ng", "-v", suara, "-s", "155", "-w", wav, teks]
+        else:
+            teks_aman = teks.replace("\\", " ").replace("'", " ").replace(":", " ")
+            cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y", "-f", "lavfi",
+                   "-i", f"flite=text='{teks_aman}':voice=slt",
+                   "-ar", "48000", "-ac", "2", wav]
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=120)
+        if out.returncode != 0 or not os.path.exists(wav) or os.path.getsize(wav) == 0:
+            raise ValueError("sintesis voice over gagal di VPS: " +
+                             (out.stderr or "")[-200:])
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", wav], capture_output=True, text=True, timeout=30)
+        try:
+            dur = float(probe.stdout.strip())
+        except Exception:
+            dur = 0.0
+        hasil.append((wav, max(0.0, float(seg.get("mulai") or 0)), dur))
+    if not hasil:
+        raise ValueError("segmen voice over kosong; isi transkrip dulu atau pilih suara asli.")
+    return hasil
+
+
 def _render_job(job_id, sumber, opsi):
     hasil = os.path.join(RENDER_DIR, job_id + "-hasil.mp4")
-    teksfile = None
-    subfiles = []
+    path_ass = None
+    berkas_vo = []
     proc = None
     try:
         with RENDER_SEMAPHORE:
-            with JOBS_LOCK:
-                if JOBS.get(job_id, {}).get("status") == "dibatalkan":
-                    return
-            _job_update(job_id, status="rendering", persen=1, detail="ffmpeg VPS mulai merender")
-            durasi_total, ada_audio = _ffprobe(sumber)
+            if _job_dibatalkan(job_id):
+                return
+            if not _job_update_aktif(job_id, status="rendering", persen=1,
+                                     detail="ffmpeg VPS mulai merender"):
+                return
+            durasi_total, daftar_audio = _ffprobe(sumber)
+            if _job_dibatalkan(job_id):
+                return
             if durasi_total > MAX_DURASI_SUMBER:
                 raise ValueError(f"video sumber terlalu panjang (maks {MAX_DURASI_SUMBER//60} menit)")
             mulai = max(0.0, float(opsi.get("mulai") or 0))
@@ -207,67 +387,188 @@ def _render_job(job_id, sumber, opsi):
             if selesai <= mulai or selesai - mulai > MAX_DURASI_CLIP:
                 raise ValueError(f"rentang render tidak valid (maks {MAX_DURASI_CLIP} detik)")
             opsi["mulai"], opsi["selesai"] = mulai, selesai
-            teks = str(opsi.get("teks") or "").strip()[:160]
-            if teks:
-                teksfile = os.path.join(RENDER_DIR, job_id + "-teks.txt")
-                with open(teksfile, "w", encoding="utf-8") as f:
-                    f.write(teks)
-            for i, seg in enumerate((opsi.get("segmenSubtitle") or [])[:40]):
+            durasi_klip = selesai - mulai
+
+            indeks_audio, db_audio = _pilih_audio(sumber, daftar_audio, mulai, durasi_klip)
+            peringatan = ""
+            if indeks_audio is None:
+                peringatan = "video sumber tidak punya stream audio; hasil diberi audio senyap"
+            elif db_audio == float("-inf") or db_audio < -55:
+                peringatan = ("stream audio sumber senyap/sangat pelan "
+                              f"(mean {db_audio if db_audio != float('-inf') else '-inf'} dB); "
+                              "hasil mengikuti sumber")
+
+            # Subtitle: semua segmen (maks 200), akhir = segmen berikut
+            # atau +3 detik, tidak tumpang tindih.
+            mentah = []
+            for seg in (opsi.get("segmenSubtitle") or [])[:200]:
                 try:
                     sm = max(0.0, float(seg.get("mulai") or 0))
-                    ss = min(selesai - mulai, float(seg.get("selesai") or sm + 2))
-                    st = str(seg.get("teks") or "").strip()[:160]
+                    ss = float(seg.get("selesai") or 0)
+                    st = str(seg.get("teks") or "").strip()[:600]
                 except Exception:
                     continue
-                if st and ss > sm:
-                    sf = os.path.join(RENDER_DIR, f"{job_id}-sub{i}.txt")
-                    with open(sf, "w", encoding="utf-8") as f:
-                        f.write(st)
-                    subfiles.append({"file": sf, "mulai": sm, "selesai": ss})
+                if st and sm < durasi_klip:
+                    mentah.append({"mulai": sm, "selesai": ss, "teks": st})
+            mentah.sort(key=lambda s: s["mulai"])
+            segmen = []
+            for i, seg in enumerate(mentah):
+                batas = mentah[i + 1]["mulai"] if i + 1 < len(mentah) else durasi_klip
+                akhir = seg["selesai"] if seg["selesai"] > seg["mulai"] else seg["mulai"] + 3
+                akhir = min(akhir, batas, durasi_klip)
+                if akhir <= seg["mulai"]:
+                    akhir = min(batas, seg["mulai"] + 0.8)
+                if akhir > seg["mulai"]:
+                    segmen.append({"mulai": seg["mulai"], "selesai": akhir, "teks": seg["teks"]})
+            teks = str(opsi.get("teks") or "").strip()[:300]
+            if teks or segmen:
+                path_ass = os.path.join(RENDER_DIR, job_id + "-subtitle.ass")
+                lebar = int(opsi.get("lebar") or 720); tinggi = int(opsi.get("tinggi") or 1280)
+                if (lebar, tinggi) not in ((540, 960), (720, 1280), (1080, 1920)):
+                    lebar, tinggi = 720, 1280
+                _tulis_ass(path_ass, lebar, tinggi, teks, segmen)
+
+            # Voice over ke file (mode ducking/vo).
+            mode_suara = str(opsi.get("suaraMode") or "asli").lower()
+            if mode_suara not in ("asli", "ducking", "vo"):
+                mode_suara = "asli"
+            vo = []
+            if mode_suara in ("ducking", "vo"):
+                seg_vo = opsi.get("segmenVo") or segmen
+                vo = _sintesis_vo(seg_vo, opsi.get("bahasaVo") or "id",
+                                  RENDER_DIR, job_id)
+                berkas_vo = [v[0] for v in vo]
+            if _job_dibatalkan(job_id):
+                return
+
+            # Semua input dinyatakan dulu, baru opsi output (aturan ffmpeg).
             cmd = ["ffmpeg", "-hide_banner", "-nostdin", "-y",
-                   "-ss", f"{mulai:.3f}", "-i", sumber, "-t", f"{selesai-mulai:.3f}",
-                   "-filter_complex", _filter_render(opsi, teksfile, subfiles),
-                   "-map", "[v]"]
-            if ada_audio:
-                cmd += ["-map", "0:a:0", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
-                        "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2"]
+                   "-ss", f"{mulai:.3f}", "-i", sumber]
+            indeks_senyap = None
+            if indeks_audio is None and mode_suara != "vo":
+                indeks_senyap = 1
+                cmd += ["-f", "lavfi", "-t", f"{durasi_klip:.3f}",
+                        "-i", "anullsrc=channel_layout=stereo:sample_rate=48000"]
+            indeks_vo_awal = 1 + (1 if indeks_senyap is not None else 0)
+            for wav, _offset, _dur in vo:
+                cmd += ["-i", wav]
+
+            filter_grafik = _filter_video(opsi, path_ass)
+            # Rantai audio.
+            if mode_suara == "vo":
+                label_vo = []
+                for i, (_wav, offset, dur_vo) in enumerate(vo):
+                    batas = vo[i + 1][1] if i + 1 < len(vo) else durasi_klip
+                    jendela = max(0.5, batas - offset)
+                    tempo = 1.0
+                    if dur_vo > jendela:
+                        tempo = min(1.8, dur_vo / jendela)
+                    rantai = (f"[{indeks_vo_awal + i}:a]aresample=48000,"
+                              f"atempo={tempo:.3f},adelay={int(offset * 1000)}:all=1[vo{i}]")
+                    filter_grafik += ";" + rantai
+                    label_vo.append(f"[vo{i}]")
+                if len(label_vo) == 1:
+                    filter_grafik += f";{label_vo[0]}apad,atrim=0:{durasi_klip:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+                else:
+                    filter_grafik += (";" + "".join(label_vo) +
+                                      f"amix=inputs={len(label_vo)}:duration=longest:normalize=0,"
+                                      f"apad,atrim=0:{durasi_klip:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+            elif mode_suara == "ducking":
+                sumber_audio = (f"[0:a:{indeks_audio}]" if indeks_audio is not None
+                                else f"[{indeks_senyap}:a]")
+                filter_grafik += (f";{sumber_audio}aresample=48000,volume=0.15[asli]")
+                label_vo = []
+                for i, (_wav, offset, dur_vo) in enumerate(vo):
+                    batas = vo[i + 1][1] if i + 1 < len(vo) else durasi_klip
+                    jendela = max(0.5, batas - offset)
+                    tempo = min(1.8, dur_vo / jendela) if dur_vo > jendela else 1.0
+                    filter_grafik += (f";[{indeks_vo_awal + i}:a]aresample=48000,"
+                                      f"atempo={tempo:.3f},adelay={int(offset * 1000)}:all=1[vo{i}]")
+                    label_vo.append(f"[vo{i}]")
+                semua = "[asli]" + "".join(label_vo)
+                filter_grafik += (f";{semua}amix=inputs={1 + len(label_vo)}:duration=first:normalize=0,"
+                                  f"apad,atrim=0:{durasi_klip:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
             else:
-                cmd += ["-f", "lavfi", "-t", f"{selesai-mulai:.3f}",
-                        "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
-                        "-map", "1:a:0", "-c:a", "aac", "-b:a", "64k"]
-            cmd += ["-c:v", "libx264", "-profile:v", "high", "-level", "4.2",
+                sumber_audio = (f"[0:a:{indeks_audio}]" if indeks_audio is not None
+                                else f"[{indeks_senyap}:a]")
+                filter_grafik += (f";{sumber_audio}aresample=48000,apad,"
+                                  f"atrim=0:{durasi_klip:.3f},loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+
+            cmd += ["-filter_complex", filter_grafik,
+                    "-map", "[v]", "-map", "[aout]",
+                    "-t", f"{durasi_klip:.3f}",
+                    "-c:v", "libx264", "-profile:v", "high", "-level", "4.2",
                     "-preset", "veryfast", "-crf", "21", "-g", "60", "-keyint_min", "60",
-                    "-pix_fmt", "yuv420p", "-r", "30", "-movflags", "+faststart", hasil]
+                    "-pix_fmt", "yuv420p", "-r", "30",
+                    "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-ac", "2",
+                    "-movflags", "+faststart", hasil]
             proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL,
                                     stderr=subprocess.PIPE, text=True)
-            _job_update(job_id, proc=proc, hasil=hasil, teksfile=teksfile)
+            _job_update(job_id, proc=proc, hasil=hasil, peringatan=peringatan)
+            if _job_dibatalkan(job_id):
+                proc.terminate()
             ekor = []
             for baris in proc.stderr:
                 ekor.append(baris.strip())
+                if len(ekor) > 60:
+                    ekor = ekor[-60:]
                 m = re.search(r"time=(\d+):(\d+):(\d+(?:\.\d+)?)", baris)
                 if m:
                     t = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
-                    persen = min(99, max(1, round(t / (selesai - mulai) * 100)))
-                    _job_update(job_id, persen=persen,
-                                detail=f"ffmpeg VPS merender {persen}%")
+                    persen = min(99, max(1, round(t / durasi_klip * 100)))
+                    _job_update_aktif(job_id, persen=persen,
+                                      detail=f"ffmpeg VPS merender {persen}%")
             kode = proc.wait()
-            with JOBS_LOCK:
-                dibatalkan = JOBS.get(job_id, {}).get("status") == "dibatalkan"
-            if dibatalkan:
+            if _job_dibatalkan(job_id):
                 return
             if kode != 0 or not os.path.exists(hasil) or os.path.getsize(hasil) == 0:
                 raise RuntimeError("ffmpeg gagal: " + " | ".join(ekor[-3:])[:300])
-            _job_update(job_id, status="selesai", persen=100,
-                        detail="render VPS selesai, preview hasil siap",
-                        ukuran=os.path.getsize(hasil))
+            _job_update_aktif(job_id, status="selesai", persen=100,
+                              detail="render VPS selesai, preview hasil siap",
+                              ukuran=os.path.getsize(hasil), peringatan=peringatan)
     except Exception as e:
-        _job_update(job_id, status="gagal", detail=str(e)[:300])
+        _job_update_aktif(job_id, status="gagal", detail=str(e)[:300])
     finally:
-        for f in [sumber, teksfile] + [x["file"] for x in subfiles]:
+        for f in [sumber, path_ass] + berkas_vo:
             if f:
                 try: os.unlink(f)
                 except OSError: pass
-        _job_update(job_id, proc=None, sumber=None, teksfile=None)
+        _job_update(job_id, proc=None, sumber=None)
+
+
+def _kunci_tanda_file():
+    """Kunci HMAC file hasil: file kunci installer, else hash token
+    pemilik, else kunci acak seumur proses (tanda tangan kedaluwarsa
+    bersama hasil 1 jam). Kunci tidak pernah keluar dari VPS."""
+    global _KUNCI_TANDA_CACHE
+    if _KUNCI_TANDA_CACHE:
+        return _KUNCI_TANDA_CACHE
+    for path in (FILE_SIGN_KEY_FILE, TOKEN_HASH_FILE):
+        try:
+            with open(path) as f:
+                isi = f.read().strip()
+            if isi:
+                _KUNCI_TANDA_CACHE = isi.encode()
+                return _KUNCI_TANDA_CACHE
+        except OSError:
+            pass
+    _KUNCI_TANDA_CACHE = secrets.token_bytes(32)
+    return _KUNCI_TANDA_CACHE
+
+
+def tanda_file(job_id, exp):
+    return hmac.new(_kunci_tanda_file(), f"{job_id}.{exp}".encode(),
+                    hashlib.sha256).hexdigest()
+
+
+def tanda_file_benar(job_id, sig, exp):
+    try:
+        exp = int(exp)
+    except (TypeError, ValueError):
+        return False
+    if exp < int(time.time()) or not sig:
+        return False
+    return hmac.compare_digest(str(sig), tanda_file(job_id, exp))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -293,7 +594,7 @@ class Handler(BaseHTTPRequestHandler):
         yang dikirim eksplisit -> 'salah' agar pemilik tahu typo, bukan
         diam-diam kena kuota publik. Tanpa header -> False (publik)."""
         auth = self.headers.get("Authorization", "")
-        token = auth[7:].strip() if auth.lower().startswith("bearer ") else (self.headers.get("X-Studio-Token", "") or "").strip()
+        token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
         if not token:
             return False
         if not self.rate_ok("token-salah", 30, 3600):
@@ -324,7 +625,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def do_OPTIONS(self):
         origin = origin_diizinkan(self.headers.get("Origin", ""))
@@ -334,8 +636,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama, Authorization, X-Studio-Token")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama, Authorization")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -355,9 +656,14 @@ class Handler(BaseHTTPRequestHandler):
             pemilik = self.pemilik()
             if pemilik == "salah":
                 self.kirim_json(401, {"error": "token pemilik tidak cocok"}); return
+            with JOBS_LOCK:
+                aktif = sum(1 for j in JOBS.values()
+                            if j.get("status") in ("antre", "rendering"))
             self.kirim_json(200, {"ok": True, "layanan": "studio-klip-agent",
                                   "ollama": ollama_ok, "model": MODEL,
                                   "renderVps": bool(shutil.which("ffmpeg")),
+                                  "tts": mesin_tts(),
+                                  "jobAktif": aktif, "maksAntre": 1,
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
                                   "publikTanpaToken": True,
                                   "pemilik": bool(pemilik),
@@ -397,10 +703,19 @@ class Handler(BaseHTTPRequestHandler):
             balasan = {"id": job_id, "status": job.get("status"),
                        "persen": job.get("persen", 0),
                        "detail": job.get("detail", ""),
+                       "peringatan": job.get("peringatan", ""),
                        "ukuran": job.get("ukuran")}
+            if job.get("status") == "selesai":
+                exp = int(time.time()) + HASIL_TTL
+                balasan["fileExp"] = exp
+                balasan["fileSig"] = tanda_file(job_id, exp)
             self.kirim_json(200, balasan); return
         if bagian[2] != "file" or job.get("status") != "selesai" or not job.get("hasil") or not os.path.exists(job["hasil"]):
             self.kirim_json(404, {"error": "hasil render belum siap"}); return
+        kueri = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if not tanda_file_benar(job_id, kueri.get("sig", [""])[0],
+                                kueri.get("exp", [""])[0]):
+            self.kirim_json(403, {"error": "tanda tangan file hasil tidak sah/kedaluwarsa; cek status job lagi untuk tanda tangan baru"}); return
         path = job["hasil"]; ukuran = os.path.getsize(path)
         awal, akhir = 0, ukuran - 1
         m = re.match(r"bytes=(\d*)-(\d*)$", self.headers.get("Range", ""))
@@ -421,10 +736,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", origin); self.send_header("Vary", "Origin")
         self.send_header("Content-Type", "video/mp4")
         # ?unduh=1 -> paksa unduh (tombol download lintas-origin dari
-        # studio-klip.pages.dev ke VPS/Tailscale; atribut download HTML
+        # studio-klip.pages.dev ke VPS lewat tunnel; atribut download HTML
         # diabaikan browser untuk lintas-origin sehingga tanpa header ini
         # klik download hanya menavigasi/memutar video, bukan mengunduh).
-        kueri = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
         if kueri.get("unduh", [""])[0] == "1":
             nama = re.sub(r"[^A-Za-z0-9._-]", "_", kueri.get("nama", ["SK-hasil.mp4"])[0])[:80] or "SK-hasil.mp4"
             if not nama.lower().endswith(".mp4"):
@@ -513,7 +827,8 @@ class Handler(BaseHTTPRequestHandler):
             with JOBS_LOCK:
                 job = JOBS.get(m.group(1))
                 proc = job.get("proc") if job else None
-                if job: job.update(status="dibatalkan", detail="render dibatalkan pemilik")
+                if job and job.get("status") in ("antre", "rendering"):
+                    job.update(status="dibatalkan", detail="render dibatalkan pemilik")
             if proc:
                 try: proc.terminate()
                 except Exception: pass

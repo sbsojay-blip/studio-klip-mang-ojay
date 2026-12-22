@@ -8,3 +8,8 @@ __pycache__/
 .env.*
 *.pem
 *.key
+agent-vps/token-pemilik.txt
+agent-vps/token-pemilik-hash.txt
+agent-vps/kunci-tanda-file.txt
+agent-vps/tunnel-url.txt
+agent-vps/render/

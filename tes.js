@@ -62,7 +62,7 @@ cek('paket motion memakai rentang klip terkuat',p.teks.includes('klip terkuat '+
 cek('paket judul gaya dari hook terkuat',p.resep.cover===p.terkuat.hook.toUpperCase().slice(0,60));
 cek('paket jadwal memakai jumlah klip tahap1',p.batch.jumlah===3);
 cek('paket tanpa milik ditolak',!!e.buatPaket({milik:false,transkrip:transkrip}).error);
-cek('fetch hanya ke agent sendiri pemilik, tanpa API key tertanam',html.includes('fetch(cek.url')&&html.includes("alamat.url+'/render/")&&html.includes('tanpa secret di kode aplikasi ini'));
+cek('fetch render hanya ke tunnel VPS, tanpa API key tertanam',html.includes("alamat.url+'/render/")&&html.includes('tanpa secret di kode aplikasi ini')&&!html.includes('btnKirimAgent'));
 cek('menu tahap 1-5 tidak tampil di permukaan',!html.includes('data-tahap')&&!html.includes('>1 Momen<')&&!html.includes('Pengaturan lanjutan')&&html.includes('<summary>🍳 Dapur AI (opsional)</summary>'));
 cek('paket berisi pelengkap AutoClip',p.teks.includes('PELENGKAP AUTOCLIP')&&p.teks.includes('Smart reframing'));
 cek('footer MIT + repo studio-klip-mang-ojay',html.includes('lisensi MIT')&&html.includes('https://github.com/sbsojay-blip/studio-klip-mang-ojay"')&&html.includes('>github.com/sbsojay-blip/studio-klip-mang-ojay</a>')&&!html.includes('repo sementara Private'));
@@ -281,10 +281,10 @@ let gab=e.gabungSorotan({transkrip:'00:00 Oke lanjut saja\n00:10 Rahasia terbesa
 cek('gabungan sorotan transkrip+suara+gerak ada skor komponen',!!gab&&gab.terbaik.skorTranskrip!==null&&gab.terbaik.skorSuara!==null&&gab.terbaik.skorGerak!==null&&gab.terbaik.sumberSkor.length===3);
 cek('gabungan sorotan terbaik hook kuat',gab.terbaik.hook.toLowerCase().includes('rahasia'));
 cek('gabungan dilewati alasan kalah skor gabungan',gab.dilewati.every(d=>d.alasan.includes('kalah skor gabungan')));
-cek('alamat agent https tailnet diterima',e.validasiAlamatAgent(H+'hermes-wb.contoh.ts.net/clip').ok&&e.validasiAlamatAgent(H+'hermes-wb.contoh.ts.net/clip').tailnet);
+cek('alamat agent https tunnel diterima',e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').ok&&e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').tunnel);
 cek('alamat agent localhost diterima',e.validasiAlamatAgent('http://localhost:8791/clip').ok);
 cek('alamat agent http publik ditolak',!e.validasiAlamatAgent('http://vps.example.com/clip').ok);
-cek('alamat agent token di alamat ditolak',!e.validasiAlamatAgent(H+'hermes-wb.contoh.ts.net/clip?token=abc').ok&&!e.validasiAlamatAgent(H+'user:pass@hermes-wb.contoh.ts.net/clip').ok);
+cek('alamat agent token di alamat ditolak',!e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip?token=abc').ok&&!e.validasiAlamatAgent(H+'user:pass@nama-acak.trycloudflare.com/clip').ok);
 let payloadAgent=e.buatPayloadAgent({sumber:'video.mp4',transkrip:'00:10 Rahasia',sorotan:gab.sorotan,dilewati:gab.dilewati,style:'podcast'});
 cek('payload agent sendiri tanpa secret',payloadAgent.tugas==='analisa-sorotan-studio-klip'&&!JSON.stringify(payloadAgent).toLowerCase().includes('api_key')&&payloadAgent.sorotanLokal.length>=1);
 let jawabAgent=e.parseJawabanAgent('```json\n{"mulai":70,"selesai":130,"hook":"Rahasia","alasan":"hook+suara+gerak"}\n```');
@@ -292,7 +292,7 @@ cek('jawaban agent JSON dipakai',jawabAgent.mulai===70&&jawabAgent.selesai===130
 cek('jawaban agent rentang rusak ditolak',!!e.parseJawabanAgent('{"mulai":130,"selesai":70}').error&&!!e.parseJawabanAgent('bukan json').error);
 cek('format transkrip suara browser',e.formatTranskripSuara([{t:5,teks:'Halo dunia'},{t:70,teks:'Rahasia besar'}]).includes('00:01:10 Rahasia besar'));
 cek('dukungan transkripsi browser jujur',e.dukunganTranskripsiBrowser({webkitSpeechRecognition:function(){}})&&!e.dukunganTranskripsiBrowser({}));
-cek('UI transkripsi browser + agent sendiri satu tools',html.includes('id="btnTranskripsiBrowser"')&&html.includes('id="agentSendiri"')&&html.includes('id="btnKirimAgent"')&&html.includes('id="btnPakaiJawabanAgent"')&&html.indexOf('id="btnAiKlip"')<html.indexOf('id="kotakHasil"')&&html.indexOf('id="pengaturanLanjutan"')<html.indexOf('id="agentSendiri"')&&html.indexOf('id="agentSendiri"')<html.indexOf('id="btnAiKlip"'));
+cek('UI transkripsi browser + render VPS satu tools, tanpa tombol salin/kirim agent',html.includes('id="btnTranskripsiBrowser"')&&html.includes('id="agentSendiri"')&&!html.includes('btnSalinTugasAgent')&&!html.includes('btnKirimAgent')&&!html.includes('jawabanAgent')&&html.indexOf('id="btnAiKlip"')<html.indexOf('id="kotakHasil"')&&html.indexOf('id="pengaturanLanjutan"')<html.indexOf('id="agentSendiri"')&&html.indexOf('id="agentSendiri"')<html.indexOf('id="btnAiKlip"'));
 cek('UI agent VPS tunnel publik amal + token pemilik selamanya',html.includes('Cloudflare Quick Tunnel')&&html.includes('gratis untuk umum (amal) tanpa token')&&html.includes('5 render per hari per alamat IP')&&html.includes('statusKuotaRender')&&html.includes('tokenPemilik')&&html.includes('1 token untuk selamanya')&&html.includes('studioKlipTokenPemilik')&&html.includes('TANPA BATAS')&&!html.includes('btnPairAgent'));
 cek('alamat agent quick tunnel diterima',e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').ok&&e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').tunnel);
 cek('UI skor gabungan transkrip suara gerak',html.includes('transkrip + suara + gerak')&&html.includes('Skor gabungan')&&html.includes('tampilSorotanGabungan'));
@@ -346,7 +346,7 @@ cek('vo teks subtitle SRT bersih',e.teksVoiceOver('1\n00:00:10,000 --> 00:00:14,
 cek('vo cadangan hook bila transkrip kosong',e.teksVoiceOver('',0,10,'Hook cadangan')==='Hook cadangan');
 cek('vo tempo nyaman dibatasi',e.tempoVoiceOver('satu dua tiga empat lima',10)>=0.82&&e.tempoVoiceOver(Array(100).fill('kata').join(' '),10)<=1.18);
 cek('UI vo padat di setting style bawah preview',html.indexOf('id="videoSumber"')<html.indexOf('id="pilihStyle"')&&html.indexOf('id="pilihStyle"')<html.indexOf('id="kotakVoiceOver"')&&html.indexOf('id="kotakVoiceOver"')<html.indexOf('id="panelSorotan"')&&html.includes('id="voSuara"')&&html.includes('id="btnDengarVo"')&&html.includes('Dengar contoh suara'));
-cek('UI vo jujur natural dan batas file',html.includes('paling natural')&&html.includes('bukan asal robot')&&html.includes('Voice over suara HP hanya untuk preview dengar')&&html.includes('voMasukFile'));
+cek('UI vo jujur natural dan batas file',html.includes('paling natural')&&html.includes('bukan asal robot')&&html.includes('disintesis TTS di VPS')&&html.includes('suaraMode:modeSuaraHasil')&&html.includes('voMasukFile'));
 cek('vo masuk render terjadwal ducking',html.includes('segmenSubtitle:segmenSubtitleHasil')&&html.includes('speechSynthesis'));
 // Progress analisis + rendering persentase terlihat
 cek('UI progress analisis rendering persen',html.includes('id="kotakProgres"')&&html.includes('id="progresAnalisis"')&&html.includes('id="persenAnalisis"')&&html.includes('id="progresRender"')&&html.includes('id="persenRender"')&&html.includes('id="detailProgres"'));
@@ -403,6 +403,17 @@ cek('versi bersih tanpa bekas lama dan anti-cache',html.includes('<title>Studio 
 cek('audit download hasil lintas-origin paksa attachment',html.includes("'unduh=1&nama='")&&html.includes('Content-Disposition'));
 cek('audit insert file bukan video ditolak jujur',html.includes('bukan video, jadi tidak di-insert'));
 cek('audit terjemahan anti-macet batas waktu fallback asli',html.includes('batasWaktuJanji')&&html.includes('belum siap dalam 25 detik')&&html.includes('tidak boleh memblokir AI Buat Clip')||html.includes('batasWaktuJanji')&&html.includes('25 detik'));
-cek('audit subtitle offset segmen tidak hilang NaN',html.includes('s.offset!=null')&&html.includes('subtitle benar-benar dibakar VPS'));
+cek('audit subtitle offset segmen tidak hilang NaN',html.includes('s.offset!=null')&&html.includes('subtitle benar-benar dibakar VPS')&&html.includes('segmenMentah')&&html.includes('slice(0,200)'));
+cek('perbaikan XSS panel sorotan escapeHtml',html.includes('function escapeHtml')&&html.includes('escapeHtml(k.hook)')&&html.includes('escapeHtml(hasil.ringkasan)'));
+cek('perbaikan VO terkirim ke agent',html.includes('suaraMode:modeSuaraHasil')&&html.includes('segmenVo:segmenSubtitleHasil')&&html.includes('bahasaVo:'));
+cek('perbaikan token pemilik Bearer bukan token agent URL',html.includes("'Authorization':'Bearer '")&&html.includes('status.fileSig')&&!html.includes('X-Studio-Token')&&!html.includes('id="tokenAgent"')&&!html.includes('tokenQueryAgent'));
+cek('perbaikan polling retry dan resume job',html.includes('gagalJaringan')&&html.includes('studioKlipJobRender')&&html.includes('lanjutkanJobRenderTersimpan')&&html.includes('20*60*1000'));
+cek('perbaikan analisis suara stereo',html.includes('buf.numberOfChannels')&&html.includes('kanal[c2][i+j]'));
+cek('perbaikan subtitle tidak tumpang tindih',html.includes('segmenMentah[i+1].mulai')&&html.includes('s.mulai+4'));
+cek('perbaikan style chip manual tidak ditimpa saran',html.includes('diubahManual.gayaKlip?dapur.gayaKlip'));
+cek('perbaikan reset bar abort upload dan cancel VPS',html.includes('xhrUploadVps.abort()')&&html.includes("'/cancel'")&&html.includes('headerTokenPemilik()'));
+cek('perbaikan gerak timeout tidak baca frame lama',html.includes('gagalBaca=true;resolve()')&&html.includes('if(gagalBaca){gerak.push(0);sebelum=null;}'));
+let segPolos=e.segmenVoiceOver('Kalimat pertama yang cukup panjang untuk dipecah. Kalimat kedua menyusul sesudahnya! Kalimat ketiga menutup transkrip polos ini.',0,30,'');
+cek('perbaikan transkrip polos dipecah per kalimat',segPolos.length>=2&&segPolos[1].offset>segPolos[0].offset);
 console.log(lulus+'/'+(lulus+gagal)+' lulus');
 process.exit(gagal?1:0);

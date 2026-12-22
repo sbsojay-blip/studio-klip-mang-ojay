@@ -63,11 +63,17 @@ def minta(url, data=None, origin=None, headers_tambahan=None):
 def main():
     ollama = ThreadingHTTPServer(("127.0.0.1", 0), OllamaTiruan)
     threading.Thread(target=ollama.serve_forever, daemon=True).start()
-    _hashfile = os.path.join(_tf.mkdtemp(), "token-hash.txt")
+    _tmpdir = _tf.mkdtemp()
+    _hashfile = os.path.join(_tmpdir, "token-hash.txt")
     with open(_hashfile, "w") as _f:
         _f.write(hashlib.sha256(b"token-tes-pemilik").hexdigest())
+    _kuncifile = os.path.join(_tmpdir, "kunci-tanda-file.txt")
+    with open(_kuncifile, "w") as _f:
+        _f.write("kunci-tanda-tes-bukan-secret\n")
     env = dict(os.environ,
                STUDIO_KLIP_TOKEN_HASH_FILE=_hashfile,
+               STUDIO_KLIP_FILE_SIGN_KEY_FILE=_kuncifile,
+               STUDIO_KLIP_RENDER_DIR=os.path.join(_tmpdir, "render"),
                STUDIO_KLIP_AGENT_PORT="18791",
                STUDIO_KLIP_RATE_RENDER_PER_HARI="2",
                OLLAMA_URL=f"http://127.0.0.1:{ollama.server_address[1]}")
@@ -84,6 +90,7 @@ def main():
         assert kode == 200 and health["ok"] and health["ollama"], health
         assert health["publikTanpaToken"] is True and health["maksUploadMB"] == 100, health
         assert health["maksDurasiClipDetik"] == 180 and health["hasilTtlDetik"] == 3600, health
+        assert isinstance(health.get("tts"), list) and health["maksAntre"] == 1, health
         # Lewat tunnel TANPA token diterima (mode amal publik).
         tunnel = {"Cf-Connecting-IP": "203.0.113.9", "Host": "acak.trycloudflare.com"}
         kode, _, health = minta("http://127.0.0.1:18791/health", headers_tambahan=tunnel)
@@ -145,29 +152,166 @@ def main():
                     break
                 time.sleep(0.25)
             assert status["status"] == "selesai" and status["persen"] == 100, status
+            assert status.get("fileSig") and status.get("fileExp"), status
+            sig = f"sig={status['fileSig']}&exp={status['fileExp']}"
+            # File hasil tanpa tanda tangan / tanda tangan palsu: 403.
+            for url_tolak in (f"http://127.0.0.1:18791/render/{job['id']}/file",
+                              f"http://127.0.0.1:18791/render/{job['id']}/file?sig=palsu&exp={status['fileExp']}"):
+                try:
+                    urllib.request.urlopen(url_tolak, timeout=10)
+                    raise AssertionError("file tanpa sig sah harus 403")
+                except urllib.error.HTTPError as e:
+                    assert e.code == 403, e.code
             hasil = os.path.join(td, "hasil.mp4")
-            urllib.request.urlretrieve(f"http://127.0.0.1:18791/render/{job['id']}/file", hasil)
+            urllib.request.urlretrieve(f"http://127.0.0.1:18791/render/{job['id']}/file?{sig}", hasil)
             probe = json.loads(subprocess.run(
-                ["ffprobe", "-v", "error", "-select_streams", "v:0",
-                 "-show_entries", "stream=width,height", "-show_entries",
-                 "format=duration", "-of", "json", hasil],
+                ["ffprobe", "-v", "error",
+                 "-show_entries", "stream=codec_type,width,height,codec_name",
+                 "-show_entries", "format=duration", "-of", "json", hasil],
                 capture_output=True, text=True, check=True).stdout)
-            assert probe["streams"][0]["width"] == 720, probe
-            assert probe["streams"][0]["height"] == 1280, probe
+            jenis_stream = [s["codec_type"] for s in probe["streams"]]
+            assert "audio" in jenis_stream, ("hasil render tidak ada audio", probe)
+            vol = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-i", hasil, "-map", "0:a:0",
+                 "-af", "volumedetect", "-f", "null", "-"],
+                capture_output=True, text=True)
+            assert "mean_volume:" in vol.stderr and "mean_volume: -inf" not in vol.stderr, vol.stderr[-500:]
+            probe_video = [s for s in probe["streams"] if s["codec_type"] == "video"][0]
+            assert probe_video["width"] == 720, probe
+            assert probe_video["height"] == 1280, probe
             assert 1.8 < float(probe["format"]["duration"]) < 2.3, probe
             # Download lintas-origin: ?unduh=1 wajib Content-Disposition
             # attachment; tanpa parameter preview streaming tanpa attachment.
             with urllib.request.urlopen(
-                    f"http://127.0.0.1:18791/render/{job['id']}/file?unduh=1&nama=SK-tes.mp4",
+                    f"http://127.0.0.1:18791/render/{job['id']}/file?{sig}&unduh=1&nama=SK-tes.mp4",
                     timeout=30) as r:
                 disp = r.headers.get("Content-Disposition", "")
                 assert "attachment" in disp and "SK-tes.mp4" in disp, disp
                 r.read()
             with urllib.request.urlopen(
-                    f"http://127.0.0.1:18791/render/{job['id']}/file",
+                    f"http://127.0.0.1:18791/render/{job['id']}/file?{sig}",
                     timeout=30) as r:
                 assert not r.headers.get("Content-Disposition"), r.headers
                 r.read()
+
+        def render_uji(nama, sumber_bytes, opsi_uji, ip, harap="selesai"):
+            req = urllib.request.Request(
+                "http://127.0.0.1:18791/render", data=sumber_bytes,
+                headers={"Content-Type": "video/mp4",
+                         "Origin": "https://studio-klip.pages.dev",
+                         "Cf-Connecting-IP": ip,
+                         "X-Studio-Opsi": base64.urlsafe_b64encode(
+                             json.dumps(opsi_uji).encode()).decode()},
+                method="POST")
+            with urllib.request.urlopen(req, timeout=30) as r:
+                assert r.status == 202, r.status
+                job_uji = json.loads(r.read().decode())
+            st = {}
+            for _ in range(240):
+                _, _, st = minta(f"http://127.0.0.1:18791/render/{job_uji['id']}")
+                if st["status"] in ("selesai", "gagal", "dibatalkan"):
+                    break
+                time.sleep(0.25)
+            assert st["status"] == harap, (nama, st)
+            if harap != "selesai":
+                return st, b""
+            assert st.get("fileSig"), st
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:18791/render/{job_uji['id']}/file"
+                    f"?sig={st['fileSig']}&exp={st['fileExp']}", timeout=30) as r:
+                data = r.read()
+            assert len(data) > 10000, (nama, len(data))
+            return st, data
+
+        import tempfile as _tempfile2
+        with _tempfile2.TemporaryDirectory() as td:
+            bisu = os.path.join(td, "bisu.mp4")
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                            "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=4",
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", bisu], check=True)
+            st_bisu, data_bisu = render_uji("bisu", open(bisu, "rb").read(), {
+                "milik": True, "mulai": 0, "selesai": 3, "mode": "crop",
+                "lebar": 540, "tinggi": 960, "teks": "Diskon 100% hari ini",
+                "bar": True,
+                "segmenSubtitle": [
+                    {"mulai": 0, "selesai": 1.5,
+                     "teks": "Subtitle Mandarin \u4e2d\u6587\u5b57\u5e55 dan teks panjang yang harus dibungkus otomatis agar tidak keluar layar sama sekali"},
+                    {"mulai": 1.5, "selesai": 3, "teks": "Baris kedua 50% selesai"}]},
+                ip="203.0.113.11")
+            assert "tidak punya stream audio" in st_bisu.get("peringatan", ""), st_bisu
+            hasil_bisu = os.path.join(td, "hasil-bisu.mp4")
+            open(hasil_bisu, "wb").write(data_bisu)
+            probe_bisu = json.loads(subprocess.run(
+                ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
+                 "-of", "json", hasil_bisu], capture_output=True, text=True,
+                check=True).stdout)
+            assert "audio" in [s["codec_type"] for s in probe_bisu["streams"]], probe_bisu
+
+            bersuara = os.path.join(td, "bersuara.mp4")
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                            "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=30:duration=5",
+                            "-f", "lavfi", "-i", "sine=frequency=220:duration=5",
+                            "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                            "-c:a", "aac", bersuara], check=True)
+            st_vo, data_vo = render_uji("vo", open(bersuara, "rb").read(), {
+                "milik": True, "mulai": 0, "selesai": 4, "mode": "blur",
+                "lebar": 540, "tinggi": 960, "teks": "", "bar": False,
+                "suaraMode": "ducking", "bahasaVo": "en",
+                "segmenSubtitle": [{"mulai": 0, "selesai": 4,
+                                    "teks": "Hello this voice over must be inside the file"}],
+                "segmenVo": [{"mulai": 0, "selesai": 4,
+                              "teks": "Hello this voice over must be inside the file"}]},
+                ip="203.0.113.12")
+            hasil_vo = os.path.join(td, "hasil-vo.mp4")
+            open(hasil_vo, "wb").write(data_vo)
+            vol_vo = subprocess.run(
+                ["ffmpeg", "-hide_banner", "-i", hasil_vo, "-map", "0:a:0",
+                 "-af", "volumedetect", "-f", "null", "-"],
+                capture_output=True, text=True)
+            assert "mean_volume:" in vol_vo.stderr and "mean_volume: -inf" not in vol_vo.stderr, vol_vo.stderr[-500:]
+
+            # VO bahasa tanpa mesin TTS di mesin tes: ditolak jujur, bukan
+            # diam-diam tanpa VO. Bila espeak-ng ada, jalur ini dilewati.
+            if "espeak-ng" not in (health.get("tts") or []):
+                st_tanpa_tts, _ = render_uji("vo-tanpa-tts", open(bersuara, "rb").read(), {
+                    "milik": True, "mulai": 0, "selesai": 3, "mode": "crop",
+                    "lebar": 540, "tinggi": 960, "teks": "", "bar": False,
+                    "suaraMode": "vo", "bahasaVo": "id",
+                    "segmenVo": [{"mulai": 0, "selesai": 3,
+                                  "teks": "Halo ini voice over Indonesia"}]},
+                    ip="203.0.113.13", harap="gagal")
+                assert "espeak-ng" in st_tanpa_tts.get("detail", ""), st_tanpa_tts
+
+            # Cancel saat sintesis VO banyak segmen: status akhir wajib
+            # dibatalkan, tidak ditimpa balik jadi rendering/selesai.
+            seg_banyak = [{"mulai": i * 0.1, "selesai": i * 0.1 + 0.1,
+                           "teks": "Cancel test segment number %d with some words" % i}
+                          for i in range(60)]
+            req = urllib.request.Request(
+                "http://127.0.0.1:18791/render", data=open(bersuara, "rb").read(),
+                headers={"Content-Type": "video/mp4",
+                         "Origin": "https://studio-klip.pages.dev",
+                         "Cf-Connecting-IP": "203.0.113.14",
+                         "X-Studio-Opsi": base64.urlsafe_b64encode(json.dumps({
+                             "milik": True, "mulai": 0, "selesai": 4, "mode": "crop",
+                             "lebar": 540, "tinggi": 960, "teks": "", "bar": False,
+                             "suaraMode": "vo", "bahasaVo": "en",
+                             "segmenVo": seg_banyak}).encode()).decode()},
+                method="POST")
+            with urllib.request.urlopen(req, timeout=30) as r:
+                job_cancel = json.loads(r.read().decode())
+            kode, _, _ = minta(
+                f"http://127.0.0.1:18791/render/{job_cancel['id']}/cancel",
+                {}, origin="https://studio-klip.pages.dev")
+            assert kode == 200, kode
+            st_cancel = {}
+            for _ in range(120):
+                _, _, st_cancel = minta(f"http://127.0.0.1:18791/render/{job_cancel['id']}")
+                if st_cancel["status"] in ("selesai", "gagal", "dibatalkan"):
+                    break
+                time.sleep(0.25)
+            assert st_cancel["status"] == "dibatalkan", st_cancel
+
         # Anti-penyalahgunaan: clip >180 detik ditolak sebelum upload diproses.
         opsi_panjang = {"milik": True, "mulai": 0, "selesai": 181}
         req = urllib.request.Request(
@@ -182,7 +326,7 @@ def main():
             assert e.code == 400, e.code
         # Rate limit render per IP (batas tes 2/jam, IP .9 sudah 1x render):
         # render kedua diterima antre/selesai, ketiga 429.
-        print("tes agent VPS 14/14 lulus: publik 5/hari tanpa token, token pemilik tanpa batas + token salah 401, batas clip 180dtk, health+renderVps, analisis Ollama tiruan, CORS izin, CORS tolak, tugas salah ditolak, upload render ffmpeg nyata, progress 100%, hasil 720x1280, download attachment ?unduh=1")
+        print("tes agent VPS lulus: publik 5/hari tanpa token + kuota, token pemilik Bearer tanpa batas + token salah 401, satu antrean, batas clip 180dtk, health+tts+renderVps, analisis Ollama tiruan, CORS izin/tolak, tugas salah ditolak, render ffmpeg nyata audio terprobe+volume, file HMAC sig wajib (tanpa/palsu 403), hasil 720x1280, download attachment, sumber bisu audio senyap+peringatan, subtitle ASS %/Mandarin/panjang, VO ducking masuk file, VO tanpa TTS ditolak jujur (bila espeak-ng absen), cancel sintesis VO dibatalkan")
     finally:
         proc.terminate()
         ollama.shutdown()

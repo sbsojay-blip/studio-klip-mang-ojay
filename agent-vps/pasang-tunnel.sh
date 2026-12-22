@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pasang jalur render tanpa Tailscale di VPS pemilik (dijalankan HQ bot).
+# Pasang jalur render tunnel gratis di VPS pemilik (dijalankan HQ bot).
 # Cloudflare Quick Tunnel: gratis, tanpa domain/akun, tanpa port publik.
 set -euo pipefail
 DIR=/workspace/studio-klip-agent
@@ -41,6 +41,30 @@ print("TOKEN_PEMILIK_DIBUAT=ya (lihat sendiri di token-pemilik.txt, jangan kirim
 PYEOF
 else
   echo "TOKEN_PEMILIK_DIBUAT=tidak (token lama dipertahankan selamanya)"
+fi
+
+# Kunci tanda tangan HMAC file hasil: dibuat SEKALI, chmod 600,
+# tidak pernah dicetak/diganti installer. Agent menerbitkan sig+exp
+# di status job; file hasil tanpa tanda tangan sah ditolak 403.
+if [ ! -s "$DIR/kunci-tanda-file.txt" ]; then
+  python3 - "$DIR" <<'PYEOF'
+import os, secrets, sys
+p = os.path.join(sys.argv[1], "kunci-tanda-file.txt")
+with open(p, "w") as f:
+    f.write(secrets.token_hex(32) + "\n")
+os.chmod(p, 0o600)
+print("KUNCI_TANDA_FILE_DIBUAT=ya (chmod 600, jangan tampilkan isinya)")
+PYEOF
+else
+  echo "KUNCI_TANDA_FILE_DIBUAT=tidak (kunci lama dipertahankan)"
+fi
+
+# Mesin TTS voice over + font CJK subtitle: best-effort, kegagalan
+# tidak membatalkan tunnel; agent menolak VO bahasa itu dengan pesan
+# jujur bila mesinnya belum ada.
+if ! command -v espeak-ng >/dev/null 2>&1; then
+  (apt-get update -qq && apt-get install -y -qq espeak-ng fonts-noto-cjk) \
+    || echo "PERINGATAN: espeak-ng/fonts-noto-cjk belum terpasang; VO Indonesia/Jawa/Mandarin akan ditolak jujur sampai dipasang manual: apt install espeak-ng fonts-noto-cjk"
 fi
 
 cp studio-klip-agent.service /etc/systemd/system/

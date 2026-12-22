@@ -1,13 +1,15 @@
-# Agent VPS Studio Klip — render ffmpeg gratis publik tanpa Tailscale, tanpa token
+# Agent VPS Studio Klip — render ffmpeg gratis publik (amal), token pemilik opsional
 
-Jalur utama (keputusan pemilik 2026-12-22, tanpa Tailscale, amal):
+Jalur utama (keputusan pemilik 2026-12-22, amal):
 **Cloudflare Quick Tunnel gratis, publik tanpa token**.
 
 - Quick Tunnel: gratis, tanpa domain, tanpa akun Cloudflare, tanpa port
   publik. `cloudflared` di VPS membuka koneksi keluar dan memberi alamat
   acak `https://*.trycloudflare.com`. Alamat berubah tiap tunnel restart;
   installer tidak me-restart tunnel yang sudah jalan agar alamat tetap.
-- Tanpa token/API key/secret sama sekali. Siapa pun bisa render gratis.
+- Publik tanpa token/API key. Token pemilik opsional satu untuk
+  selamanya (header `Authorization: Bearer`, hash saja di VPS) untuk
+  render tanpa batas; token tidak pernah masuk URL.
 - Anti-penyalahgunaan di agent: satu render sekali jalan (job aktif lain
   ditolak 429, bukan antre menumpuk), upload maks 100 MB, video sumber
   maks 60 menit, clip maks 180 detik, maksimal 5 render/hari/IP dan
@@ -15,6 +17,17 @@ Jalur utama (keputusan pemilik 2026-12-22, tanpa Tailscale, amal):
   render, hasil kedaluwarsa 1 jam.
 - Agent tetap bind hanya `127.0.0.1:8791`; jangan port-forward.
 - CORS hanya `studio-klip.pages.dev`/localhost untuk browser.
+- Suara: stream audio terkeras dipilih, hasil selalu AAC 48 kHz,
+  sumber bisu/pelan dilaporkan di status job (`peringatan`). Voice
+  over ducking/vo disintesis di VPS (`espeak-ng` Indonesia/Jawa/
+  Mandarin, ffmpeg `flite` Inggris); tanpa mesin TTS bahasa itu
+  render ditolak jujur. Subtitle ASS libass maks 200 segmen, font
+  Noto Sans CJK SC. Pasang: `apt install espeak-ng fonts-noto-cjk`
+  (installer mencoba best-effort).
+- File hasil wajib tanda tangan HMAC: status job selesai memberi
+  `fileSig`/`fileExp`; `GET /render/<id>/file?sig=...&exp=...`
+  tanpa tanda tangan sah ditolak 403. Kunci di
+  `kunci-tanda-file.txt` (chmod 600, dibuat installer sekali).
 
 ## Pasang di VPS (HQ bot yang menjalankan)
 
@@ -39,8 +52,11 @@ Jalur utama (keputusan pemilik 2026-12-22, tanpa Tailscale, amal):
 python3 tes_agent.py
 ```
 
-Publik tanpa token lewat tunnel, batas clip 180 detik, analisis Ollama
-tiruan, render ffmpeg nyata 720×1280, download attachment.
+Publik tanpa token lewat tunnel + kuota, token pemilik Bearer,
+batas clip 180 detik, analisis Ollama tiruan, render ffmpeg nyata
+720×1280 terprobe audio+volume, file HMAC, sumber bisu, subtitle
+ASS %/Mandarin, VO ducking masuk file, cancel sintesis VO,
+download attachment.
 
 ## Token pemilik selamanya (opsional)
 Publik tanpa token 5 render/hari/IP. Installer membuat token pemilik sekali

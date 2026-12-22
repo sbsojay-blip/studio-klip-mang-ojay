@@ -10,8 +10,13 @@ Environment=STUDIO_KLIP_AGENT_PORT=8791
 Environment=OLLAMA_URL=http://127.0.0.1:11434
 Environment=STUDIO_KLIP_MODEL=llama3.2:3b
 Environment=STUDIO_KLIP_RENDER_DIR=/workspace/studio-klip-agent/render
-Environment=STUDIO_KLIP_MAX_UPLOAD_MB=300
-Environment=STUDIO_KLIP_WAJIB_TOKEN=1
+Environment=STUDIO_KLIP_MAX_UPLOAD_MB=100
+
+# Dianjurkan jalan sebagai user khusus, bukan root:
+#User=studio-klip
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
 
 [Install]
 WantedBy=multi-user.target
