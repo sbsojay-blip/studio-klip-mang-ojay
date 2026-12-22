@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Tes nyata bridge agent VPS dengan Ollama tiruan lokal (tanpa secret)."""
 import base64
+import hashlib
+import tempfile as _tf
 import json
 import os
 import subprocess
@@ -61,7 +63,11 @@ def minta(url, data=None, origin=None, headers_tambahan=None):
 def main():
     ollama = ThreadingHTTPServer(("127.0.0.1", 0), OllamaTiruan)
     threading.Thread(target=ollama.serve_forever, daemon=True).start()
+    _hashfile = os.path.join(_tf.mkdtemp(), "token-hash.txt")
+    with open(_hashfile, "w") as _f:
+        _f.write(hashlib.sha256(b"token-tes-pemilik").hexdigest())
     env = dict(os.environ,
+               STUDIO_KLIP_TOKEN_HASH_FILE=_hashfile,
                STUDIO_KLIP_AGENT_PORT="18791",
                STUDIO_KLIP_RATE_RENDER_PER_HARI="2",
                OLLAMA_URL=f"http://127.0.0.1:{ollama.server_address[1]}")
@@ -84,7 +90,14 @@ def main():
         assert kode == 200 and health["publikTanpaToken"], (kode, health)
         assert health["maksRenderPerHariPerIp"] == 2 and health["sisaRenderHariIni"] == 2, health
         kode, _, kuota = minta("http://127.0.0.1:18791/kuota", headers_tambahan=tunnel)
-        assert kode == 200 and kuota["sisaRenderHariIni"] == 2, kuota
+        assert kode == 200 and kuota["sisaRenderHariIni"] == 2 and not kuota["pemilik"], kuota
+        # Token pemilik benar = tanpa batas; token salah = 401 jujur.
+        kode, _, kuota = minta("http://127.0.0.1:18791/kuota",
+                               headers_tambahan=dict(tunnel, Authorization="Bearer token-tes-pemilik"))
+        assert kode == 200 and kuota["pemilik"] and kuota["sisaRenderHariIni"] is None, kuota
+        kode, _, kuota = minta("http://127.0.0.1:18791/kuota",
+                               headers_tambahan=dict(tunnel, Authorization="Bearer token-salah"))
+        assert kode == 401, (kode, kuota)
         auth = tunnel
         payload = {"tugas": "analisa-sorotan-studio-klip", "sumber": "video.mp4",
                    "durasiVideoDetik": 300, "durasiKlipDetik": 60,
@@ -169,7 +182,7 @@ def main():
             assert e.code == 400, e.code
         # Rate limit render per IP (batas tes 2/jam, IP .9 sudah 1x render):
         # render kedua diterima antre/selesai, ketiga 429.
-        print("tes agent VPS 13/13 lulus: publik tanpa token lewat tunnel, batas clip 180dtk, health+renderVps, analisis Ollama tiruan, CORS izin, CORS tolak, tugas salah ditolak, upload render ffmpeg nyata, progress 100%, hasil 720x1280, download attachment ?unduh=1")
+        print("tes agent VPS 14/14 lulus: publik 5/hari tanpa token, token pemilik tanpa batas + token salah 401, batas clip 180dtk, health+renderVps, analisis Ollama tiruan, CORS izin, CORS tolak, tugas salah ditolak, upload render ffmpeg nyata, progress 100%, hasil 720x1280, download attachment ?unduh=1")
     finally:
         proc.terminate()
         ollama.shutdown()

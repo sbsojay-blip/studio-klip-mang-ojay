@@ -3,9 +3,10 @@
 
 Keamanan mode amal publik (keputusan pemilik 2026-12-22):
 - Hanya bind 127.0.0.1 (tidak pernah port publik dari script ini).
-- Tanpa token/API key/secret sama sekali: render gratis untuk umum
-  lewat Cloudflare Quick Tunnel (trycloudflare, gratis, tanpa domain,
-  tanpa port publik). Bukan port-forward publik.
+- Publik render gratis tanpa token (amal, 5/hari/IP) lewat Cloudflare
+  Quick Tunnel. Token pemilik OPSIONAL satu untuk selamanya: dibuat di
+  VPS, hanya hash SHA-256 disimpan di VPS, token tidak ada di kode/repo/
+  aplikasi publik/chat; header token benar = render tanpa batas kuota.
 - Anti-penyalahgunaan: satu render sekali jalan (job aktif lain ditolak
   429, bukan antre menumpuk), batas upload, batas durasi sumber/clip,
   rate limit per IP untuk render dan analisis, hasil kedaluwarsa
@@ -42,6 +43,7 @@ MAX_DURASI_SUMBER = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_SUMBER_DETIK", "3
 MAX_DURASI_CLIP = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_CLIP_DETIK", "180"))
 RATE_RENDER_PER_HARI = int(os.environ.get("STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"))
 RATE_CLIP_PER_JAM = int(os.environ.get("STUDIO_KLIP_RATE_CLIP_PER_JAM", "10"))
+TOKEN_HASH_FILE = os.environ.get("STUDIO_KLIP_TOKEN_HASH_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "token-pemilik-hash.txt"))
 RENDER_DIR = os.environ.get("STUDIO_KLIP_RENDER_DIR", os.path.join(tempfile.gettempdir(), "studio-klip-render"))
 HASIL_TTL = int(os.environ.get("STUDIO_KLIP_HASIL_TTL_DETIK", "3600"))
 JOBS = {}
@@ -286,6 +288,25 @@ class Handler(BaseHTTPRequestHandler):
                 RATE[kunci] = daftar; return False
             daftar.append(kini); RATE[kunci] = daftar; return True
 
+    def pemilik(self):
+        """True bila header token cocok hash pemilik di VPS. Token salah
+        yang dikirim eksplisit -> 'salah' agar pemilik tahu typo, bukan
+        diam-diam kena kuota publik. Tanpa header -> False (publik)."""
+        auth = self.headers.get("Authorization", "")
+        token = auth[7:].strip() if auth.lower().startswith("bearer ") else (self.headers.get("X-Studio-Token", "") or "").strip()
+        if not token:
+            return False
+        if not self.rate_ok("token-salah", 30, 3600):
+            return "salah"
+        try:
+            with open(TOKEN_HASH_FILE) as f:
+                tersimpan = f.read().strip().lower()
+        except OSError:
+            return "salah"
+        cocok = bool(tersimpan) and hmac.compare_digest(
+            hashlib.sha256(token.encode()).hexdigest(), tersimpan)
+        return True if cocok else "salah"
+
     def sisa_render_hari_ini(self):
         kunci = ("render", self.ip_klien()); kini = time.time()
         with RATE_LOCK:
@@ -313,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama, Authorization, X-Studio-Token")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
@@ -331,20 +352,27 @@ class Handler(BaseHTTPRequestHandler):
                     ollama_ok = r.status == 200
             except Exception:
                 ollama_ok = False
+            pemilik = self.pemilik()
+            if pemilik == "salah":
+                self.kirim_json(401, {"error": "token pemilik tidak cocok"}); return
             self.kirim_json(200, {"ok": True, "layanan": "studio-klip-agent",
                                   "ollama": ollama_ok, "model": MODEL,
                                   "renderVps": bool(shutil.which("ffmpeg")),
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
                                   "publikTanpaToken": True,
+                                  "pemilik": bool(pemilik),
                                   "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
-                                  "sisaRenderHariIni": self.sisa_render_hari_ini(),
+                                  "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                                   "maksDurasiClipDetik": MAX_DURASI_CLIP,
                                   "maksDurasiSumberDetik": MAX_DURASI_SUMBER,
                                   "hasilTtlDetik": HASIL_TTL})
         elif jalur == "/kuota":
-            self.kirim_json(200, {"ok": True,
+            pemilik = self.pemilik()
+            if pemilik == "salah":
+                self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI"}); return
+            self.kirim_json(200, {"ok": True, "pemilik": bool(pemilik),
                                   "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
-                                  "sisaRenderHariIni": self.sisa_render_hari_ini(),
+                                  "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
                                   "maksDurasiClipDetik": MAX_DURASI_CLIP})
         elif self.path.startswith("/render/"):
@@ -444,9 +472,12 @@ class Handler(BaseHTTPRequestHandler):
         _job_bersih_kedaluwarsa()
         with JOBS_LOCK:
             sibuk = any(j.get("status") in ("antre", "rendering") for j in JOBS.values())
+        pemilik = self.pemilik()
+        if pemilik == "salah":
+            self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI, atau kosongkan untuk render publik 5/hari"}); return
         if sibuk:
-            self.kirim_json(429, {"error": "satu antrean render sedang jalan, coba lagi sebentar lagi", "sisaRenderHariIni": self.sisa_render_hari_ini()}); return
-        if not self.rate_ok("render", RATE_RENDER_PER_HARI, 86400):
+            self.kirim_json(429, {"error": "satu antrean render sedang jalan, coba lagi sebentar lagi", "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini()}); return
+        if not pemilik and not self.rate_ok("render", RATE_RENDER_PER_HARI, 86400):
             self.kirim_json(429, {"error": f"jatah {RATE_RENDER_PER_HARI} render hari ini untuk alamat IP ini sudah habis, coba lagi besok",
                                   "sisaRenderHariIni": 0}); return
         os.makedirs(RENDER_DIR, exist_ok=True)
@@ -468,8 +499,8 @@ class Handler(BaseHTTPRequestHandler):
                             "detail": "file diterima VPS, antre render ffmpeg",
                             "sumber": sumber}
         threading.Thread(target=_render_job, args=(job_id, sumber, opsi), daemon=True).start()
-        self.kirim_json(202, {"id": job_id, "status": "antre", "persen": 0,
-                              "sisaRenderHariIni": self.sisa_render_hari_ini(),
+        self.kirim_json(202, {"id": job_id, "status": "antre", "persen": 0, "pemilik": bool(pemilik),
+                              "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                               "detail": "file diterima VPS, antre render ffmpeg"})
 
     def do_POST(self):
@@ -508,7 +539,10 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict) or payload.get("tugas") != "analisa-sorotan-studio-klip":
             self.kirim_json(400, {"error": "tugas tidak dikenali"})
             return
-        if not self.rate_ok("clip", RATE_CLIP_PER_JAM):
+        pemilik = self.pemilik()
+        if pemilik == "salah":
+            self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI"}); return
+        if not pemilik and not self.rate_ok("clip", RATE_CLIP_PER_JAM):
             self.kirim_json(429, {"error": f"batas {RATE_CLIP_PER_JAM} analisis per jam per IP, coba lagi nanti"}); return
         if not ANALISIS_SEMAPHORE.acquire(blocking=False):
             self.kirim_json(429, {"error": "analisis lain sedang jalan, coba lagi sebentar lagi"}); return

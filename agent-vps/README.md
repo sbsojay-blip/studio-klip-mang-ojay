@@ -41,3 +41,11 @@ python3 tes_agent.py
 
 Publik tanpa token lewat tunnel, batas clip 180 detik, analisis Ollama
 tiruan, render ffmpeg nyata 720×1280, download attachment.
+
+## Token pemilik selamanya (opsional)
+Publik tanpa token 5 render/hari/IP. Installer membuat token pemilik sekali
+di `token-pemilik.txt` (chmod 600) bila belum ada dan tidak pernah
+menggantinya; agent hanya membaca hash di `token-pemilik-hash.txt`.
+Pemilik melihat token sendiri di VPS, menempel sekali di Dapur AI aplikasi
+(tersimpan di HP itu) untuk render tanpa batas. Token tidak dicetak installer,
+tidak lewat chat/repo/aplikasi publik.

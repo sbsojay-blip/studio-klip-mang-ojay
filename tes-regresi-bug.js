@@ -85,5 +85,15 @@ cek('dokumen SapuBug jobdesk cara panggil tes regresi',
   dokumen.includes('## Cara panggil') && dokumen.includes('tes-regresi-bug.js') &&
   dokumen.includes('studio-klip-mang-ojay') && dokumen.includes('rename/akses Muse/Public/push') && dokumen.includes('MIT'));
 
+// Tombol AI Buat Clip bermasalah (2026-12-22): error tidak boleh diam,
+// alamat lama non-tunnel tidak menimpa tunnel bawaan, 401/403 dijelaskan.
+cek('tombol AI Buat Clip error tertangkap dan ditampilkan',
+  html.includes('jalankanAiKlip().catch') &&
+  html.includes('AI Buat Clip gagal: '));
+cek('alamat lama non-tunnel tidak menimpa tunnel bawaan',
+  html.includes('trycloudflare\\.com/.test(_alamatTersimpan)'));
+cek('render 401 403 token dijelaskan agent lama',
+  html.includes('token pemilik tidak cocok')&&html.includes('mode publik 5x/hari'));
+
 console.log(lulus + '/' + (lulus + gagal) + ' lulus');
 process.exit(gagal ? 1 : 0);
