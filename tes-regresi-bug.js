@@ -149,5 +149,19 @@ cek('merge batas amal tetap satu antrean 100MB 3menit 5hari',
   agent.includes('"STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"') &&
   !agent.includes('MAKS_ANTRE'));
 
+cek('render macet 0% dilarang: preflight tunnel gagal cepat jujur',
+  html.includes("mengecek tunnel VPS sebelum upload") &&
+  html.includes("tunnel VPS tidak menjawab dalam 12 detik"));
+cek('render macet dilarang: watchdog stall upload 25 detik + heartbeat',
+  html.includes('upload ke VPS macet: tidak ada data terkirim selama 25 detik') &&
+  html.includes('detakUpload'));
+cek('render macet dilarang: polling status timeout 15 detik',
+  html.includes('ctrlPoll') && html.includes('15000'));
+cek('render 0% selalu berketerangan tahap/alasan',
+  html.includes('menunggu analisis sorotan selesai') &&
+  html.includes('render belum jalan — insert file video'));
+cek('agent terima prefiks /clip/ dari app cache lama',
+  agent.includes('_normalkan_jalur') && agent.includes('startswith("/clip/")'));
+
 console.log(lulus + '/' + (lulus + gagal) + ' lulus');
 process.exit(gagal ? 1 : 0);

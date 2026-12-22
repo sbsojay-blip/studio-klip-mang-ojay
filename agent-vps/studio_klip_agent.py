@@ -665,7 +665,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.do_GET()
 
+    def _normalkan_jalur(self):
+        # Alamat tunnel berakhiran /clip; app baru memotongnya, tetapi
+        # app cache lama bisa mengirim /clip/render, /clip/kuota, dst.
+        # Terima keduanya. POST /clip polos tetap endpoint analisis.
+        if self.path.startswith("/clip/"):
+            self.path = self.path[len("/clip"):]
+
     def do_GET(self):
+        self._normalkan_jalur()
         jalur = self.path.split("?")[0].rstrip("/")
         if jalur in ("", "/health"):
             ollama_ok = False
@@ -886,6 +894,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
     def do_POST(self):
+        self._normalkan_jalur()
         if self.path.rstrip("/") == "/pair":
             self.tangani_pair(); return
         if self.path.rstrip("/") == "/render":

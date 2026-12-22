@@ -2260,7 +2260,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   setAgent('motion','🎨','Agent Motion & Gaya: siap, mengikuti sorotan terpilih.');
   setAgent('jadwal','🗓️','Agent Jadwal & Jasa: siap di belakang layar.');
   setAgent('render','🎬','Agent Pembuat Clip: siap, render sesudah analisis.');
-  resetProgresKerja('AI mulai bekerja…');setProgresAnalisis(2,'memeriksa video dan kepemilikan…');
+  resetProgresKerja('AI mulai bekerja…');setProgresAnalisis(2,'memeriksa video dan kepemilikan…');setProgresRender(0,'menunggu analisis sorotan selesai, baru upload + render di VPS…');
   if($('kotakProgres'))$('kotakProgres').scrollIntoView({behavior:'smooth',block:'nearest'});
   if(!milik()){
    setAgent('deteksi','🛑','Agent Pendeteksi berhenti — centang kepemilikan/lisensi dulu.');
@@ -2483,8 +2483,8 @@ if(typeof document!=='undefined'&&document.getElementById){
  };
  $('btnRenderHp').onclick=async function(){
   if(sedangRender)return false;
-  if(!fileTerpilihHp){statusHp('Insert file video milik sendiri dulu lewat 📎 di bar atas. Render di VPS butuh file-nya; preview link platform tidak bisa diambil browser (CORS/login/DRM).');$('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});return false;}
-  if(!milik()){statusHp('Centang dulu: video ini milik saya / saya berlisensi memotongnya.');$('milik').focus();return false;}
+  if(!fileTerpilihHp){setProgresRender(0,'render belum jalan — insert file video milik sendiri dulu lewat 📎 (link saja tidak bisa dirender).');statusHp('Insert file video milik sendiri dulu lewat 📎 di bar atas. Render di VPS butuh file-nya; preview link platform tidak bisa diambil browser (CORS/login/DRM).');$('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  if(!milik()){setProgresRender(0,'render belum jalan — centang kepemilikan/lisensi dulu.');statusHp('Centang dulu: video ini milik saya / saya berlisensi memotongnya.');$('milik').focus();return false;}
   var alamat=alamatRenderVps();
   if(!alamat.ok){
    $('pengaturanLanjutan').open=true;$('agentSendiri').open=true;
@@ -2493,7 +2493,7 @@ if(typeof document!=='undefined'&&document.getElementById){
    $('alamatAgent').focus();return false;
   }
   var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
-  if(r.error){statusHp(r.error);return false;}
+  if(r.error){setProgresRender(0,'render belum jalan — '+r.error);statusHp(r.error);return false;}
   var res=$('resolusiHasil').value.split('x'),lebar=+res[0],tinggi=+res[1];
   var mode=$('modeVertikal').value,teks=$('teksHasil').value.trim()||dapur.judul.trim(),bar=$('barHasil').checked;
   var transkripVo=($('transkripCepat').value||dapur.transkrip||'').trim();
@@ -2529,27 +2529,59 @@ if(typeof document!=='undefined'&&document.getElementById){
     suaraMode:modeSuaraHasil,segmenVo:segmenSubtitleHasil,
     bahasaVo:(bahasaTujuanVo()||(bahasaAsalVo()!=='auto'?bahasaAsalVo():'id'))};
    $('kotakHasil').hidden=true;
-   setProgresRender(2,'mengirim file milik ke VPS pemilik ('+(fileTerpilihHp.size/1048576).toFixed(1)+' MB)… HP tidak merender.');
+   setProgresRender(1,'mengecek tunnel VPS sebelum upload…');
+   try{
+    var ctrlCek=(window.AbortController?new AbortController():null);
+    var batasCek=ctrlCek?setTimeout(function(){ctrlCek.abort();},12000):null;
+    var respCek=await fetch(alamat.url+'/kuota',{mode:'cors',credentials:'omit',cache:'no-store',headers:headerTokenPemilik(),signal:ctrlCek?ctrlCek.signal:undefined});
+    if(batasCek)clearTimeout(batasCek);
+    var dataCek=await respCek.json().catch(function(){return {};});
+    if(!respCek.ok)throw new Error(dataCek.error||('tunnel VPS membalas HTTP '+respCek.status+' saat dicek — alamat tunnel mungkin sudah berubah/mati, minta alamat baru ke HQ lalu isi di Dapur AI'));
+    if(dataCek.pemilik||dataCek.sisaRenderHariIni!=null)tampilKuotaRender(dataCek.sisaRenderHariIni,5,dataCek.pemilik);
+    if(!dataCek.pemilik&&dataCek.sisaRenderHariIni===0)throw new Error('jatah 5 render hari ini untuk alamat IP ini sudah habis, coba lagi besok');
+   }catch(eCek){
+    if(eCek&&eCek.name==='AbortError')throw new Error('tunnel VPS tidak menjawab dalam 12 detik — alamat tunnel mungkin sudah berubah/mati, minta alamat baru ke HQ lalu isi di Dapur AI');
+    if(eCek instanceof TypeError)throw new Error('tunnel VPS tidak terjangkau dari HP ini (jaringan/Cloudflare memblokir) — coba jaringan lain, atau minta alamat tunnel baru ke HQ');
+    throw eCek;
+   }
+   setProgresRender(2,'tunnel VPS hidup, mengirim file milik ('+(fileTerpilihHp.size/1048576).toFixed(1)+' MB)… HP tidak merender.');
    statusHp('Mengirim file ke VPS pemilik lewat tunnel untuk render ffmpeg. HP hanya menunggu hasil.');
    var job=await new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();xhrUploadVps=xhr;
+    var mulaiUpload=Date.now(),byteTerakhir=0,waktuByteTerakhir=Date.now(),uploadPersen=0,uploadSelesai=false;
+    var detakUpload=setInterval(function(){
+     if(uploadSelesai){clearInterval(detakUpload);return;}
+     var detik=Math.round((Date.now()-mulaiUpload)/1000);
+     if(Date.now()-waktuByteTerakhir>25000){
+      uploadSelesai=true;clearInterval(detakUpload);
+      try{xhr.abort();}catch(e){}
+      reject(new Error('upload ke VPS macet: tidak ada data terkirim selama 25 detik (terakhir '+uploadPersen+'%). Tunnel/jaringan putus — coba lagi; bila berulang minta alamat tunnel baru ke HQ'));
+      return;
+     }
+     setProgresRender(2+Math.round(uploadPersen*0.28),
+      'upload ke VPS '+uploadPersen+'% ('+detik+' detik) — HP tidak merender…');
+    },1000);
+    function beresUpload(){uploadSelesai=true;clearInterval(detakUpload);}
     xhr.open('POST',alamat.url+'/render',true);
     xhr.setRequestHeader('Content-Type',fileTerpilihHp.type||'video/mp4');
     xhr.setRequestHeader('X-Studio-Opsi',b64Opsi(opsi));
     var _tokPemilik=tokenPemilikTersimpan();if(_tokPemilik)xhr.setRequestHeader('Authorization','Bearer '+_tokPemilik);
     xhr.timeout=30*60*1000;
-    xhr.ontimeout=function(){reject(new Error('upload ke VPS melewati batas 30 menit'));};
+    xhr.ontimeout=function(){beresUpload();reject(new Error('upload ke VPS melewati batas 30 menit'));};
     xhr.upload.onprogress=function(e){
-     if(e.lengthComputable)setProgresRender(2+Math.round(e.loaded/e.total*28),
-      'upload ke VPS '+Math.round(e.loaded/e.total*100)+'% — HP tidak merender…');
+     if(e.loaded>byteTerakhir){byteTerakhir=e.loaded;waktuByteTerakhir=Date.now();}
+     if(e.lengthComputable){uploadPersen=Math.round(e.loaded/e.total*100);
+      setProgresRender(2+Math.round(uploadPersen*0.28),
+       'upload ke VPS '+uploadPersen+'% — HP tidak merender…');}
     };
     xhr.onload=function(){
+     beresUpload();
      var data={};try{data=JSON.parse(xhr.responseText||'{}');}catch(e){}
      if(xhr.status>=200&&xhr.status<300&&data.id)resolve(data);
      else reject(new Error(data.error||('VPS membalas HTTP '+xhr.status)));
     };
-    xhr.onerror=function(){reject(new Error('tidak bisa menghubungi agent render VPS. Pastikan alamat Quick Tunnel masih hidup dan service studio-klip-agent + cloudflared jalan di VPS.'));};
-    xhr.onabort=function(){reject(new Error('upload dibatalkan'));};
+    xhr.onerror=function(){beresUpload();reject(new Error('tidak bisa menghubungi agent render VPS. Pastikan alamat Quick Tunnel masih hidup dan service studio-klip-agent + cloudflared jalan di VPS.'));};
+    xhr.onabort=function(){if(!uploadSelesai){beresUpload();reject(new Error('upload dibatalkan'));}};
     xhr.send(fileTerpilihHp);
    });
    jobRenderVps=job.id;if(job.pemilik||job.sisaRenderHariIni!=null)tampilKuotaRender(job.sisaRenderHariIni,5,job.pemilik);
@@ -2560,7 +2592,10 @@ if(typeof document!=='undefined'&&document.getElementById){
     if(Date.now()>batasPolling)throw new Error('render VPS melewati batas 20 menit; job '+jobRenderVps+' mungkin masih jalan di VPS, buka lagi halaman ini untuk melanjutkan pemantauan.');
     var resp;
     try{
-     resp=await fetch(alamat.url+'/render/'+jobRenderVps,{mode:'cors',credentials:'omit',cache:'no-store',headers:headerTokenPemilik()});
+     var ctrlPoll=(window.AbortController?new AbortController():null);
+     var batasPoll=ctrlPoll?setTimeout(function(){ctrlPoll.abort();},15000):null;
+     resp=await fetch(alamat.url+'/render/'+jobRenderVps,{mode:'cors',credentials:'omit',cache:'no-store',headers:headerTokenPemilik(),signal:ctrlPoll?ctrlPoll.signal:undefined});
+     if(batasPoll)clearTimeout(batasPoll);
      gagalJaringan=0;
     }catch(eJaringan){
      if(++gagalJaringan>20)throw new Error('koneksi ke VPS terputus berulang kali; job '+jobRenderVps+' mungkin masih jalan, buka lagi halaman ini untuk melanjutkan.');
