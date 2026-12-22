@@ -58,10 +58,12 @@ batas clip 180 detik, analisis Ollama tiruan, render ffmpeg nyata
 ASS %/Mandarin, VO ducking masuk file, cancel sintesis VO,
 download attachment.
 
-## Token pemilik selamanya (opsional)
-Publik tanpa token 5 render/hari/IP. Installer membuat token pemilik sekali
-di `token-pemilik.txt` (chmod 600) bila belum ada dan tidak pernah
-menggantinya; agent hanya membaca hash di `token-pemilik-hash.txt`.
-Pemilik melihat token sendiri di VPS, menempel sekali di Dapur AI aplikasi
-(tersimpan di HP itu) untuk render tanpa batas. Token tidak dicetak installer,
-tidak lewat chat/repo/aplikasi publik.
+## Token pemilik selamanya (opsional, pairing dari HP)
+Publik tanpa token 5 render/hari/IP. Pemilik tidak mengambil file token
+dari VPS: installer/HQ membuka jendela pairing sekali 30 menit
+(`bash buka-pairing.sh` untuk membuka lagi), pemilik mengetuk tombol
+**Buat token pemilik selamanya** di Dapur AI — token acak dibuat di HP,
+hanya hash SHA-256 dikirim ke `POST /pair`, agent menyimpan hash di
+`token-pemilik-hash.txt` (chmod 600) dan menutup jendela pairing.
+Token tersimpan di browser HP pemilik, tidak pernah lewat chat/repo/
+aplikasi publik, dan tidak ada file token plaintext di VPS.

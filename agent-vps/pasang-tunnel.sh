@@ -20,28 +20,16 @@ fi
 cloudflared --version
 
 # Mode amal publik tanpa token 5 render/hari/IP + token pemilik opsional
-# satu untuk selamanya (keputusan pemilik 2026-12-22). Token dibuat SEKALI
-# di VPS ini, tidak pernah dicetak ke log/chat; pemilik melihatnya sendiri
-# di file token-pemilik.txt (chmod 600) lalu menempel sekali di Dapur AI.
-# Agent hanya membaca hash SHA-256. Token lama tidak pernah diganti installer.
+# satu untuk selamanya (keputusan pemilik 2026-12-22). Pemilik TIDAK
+# mengambil file token dari VPS: tombol "Buat token pemilik selamanya"
+# di Dapur AI membuat token acak di HP dan hanya mengirim hash SHA-256
+# ke POST /pair. Installer membuka jendela pairing SEKALI selama 30
+# menit; pairing berhasil menutupnya. Buka lagi kapan pun: bash
+# buka-pairing.sh. File token lama (plaintext) dihapus, tidak dipakai.
 mkdir -p "$DIR/render"
-rm -f "$DIR/pairing-sampai.txt"
-if [ ! -s "$DIR/token-pemilik-hash.txt" ]; then
-  python3 - "$DIR" <<'PYEOF'
-import hashlib, os, secrets, sys
-d = sys.argv[1]
-token = "SK-PEMILIK-" + secrets.token_urlsafe(32)
-with open(os.path.join(d, "token-pemilik.txt"), "w") as f:
-    f.write(token + "\n")
-os.chmod(os.path.join(d, "token-pemilik.txt"), 0o600)
-with open(os.path.join(d, "token-pemilik-hash.txt"), "w") as f:
-    f.write(hashlib.sha256(token.encode()).hexdigest() + "\n")
-os.chmod(os.path.join(d, "token-pemilik-hash.txt"), 0o600)
-print("TOKEN_PEMILIK_DIBUAT=ya (lihat sendiri di token-pemilik.txt, jangan kirim ke chat)")
-PYEOF
-else
-  echo "TOKEN_PEMILIK_DIBUAT=tidak (token lama dipertahankan selamanya)"
-fi
+rm -f "$DIR/token-pemilik.txt"
+bash "$DIR/buka-pairing.sh"
+echo "PAIRING=terbuka 30 menit; pemilik ketuk tombol Buat token pemilik selamanya di Dapur AI"
 
 # Kunci tanda tangan HMAC file hasil: dibuat SEKALI, chmod 600,
 # tidak pernah dicetak/diganti installer. Agent menerbitkan sig+exp
@@ -85,4 +73,4 @@ for i in $(seq 1 30); do
 done
 echo "HEALTH_LOKAL=$(curl -s http://127.0.0.1:8791/health || true)"
 echo "TUNNEL_URL=$(cat "$DIR/tunnel-url.txt" 2>/dev/null || echo BELUM_ADA)"
-echo "MODE=publik amal 5 render/hari/IP tanpa token; token pemilik opsional tanpa batas (file token-pemilik.txt di VPS, jangan tampilkan isinya)"
+echo "MODE=publik amal 5 render/hari/IP tanpa token; token pemilik dibuat di HP lewat pairing (tanpa file token, tanpa chat)"

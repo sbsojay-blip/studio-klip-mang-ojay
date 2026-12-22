@@ -137,16 +137,17 @@ label.ikonMasuk{margin:0}
 <pre id="statusTranskripsi" aria-live="polite">Bila browser mendukung pengenalan suara, tombol ini memutar video yang di-insert dan mendengarkan lewat mikrofon HP — dekatkan suara video ke mikrofon, ruangan sepi lebih akurat. Di Chrome pengenalan suara bisa diproses layanan Google, jadi jangan pakai untuk video rahasia. Bila tidak tersedia, tempel transkrip/subtitle di kolom atas.</pre>
 </details>
 <details id="agentSendiri"><summary>🤖 Render VPS amal + token pemilik — rendering di VPS, bukan di HP</summary>
-<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela</b>, bukan di HP, dan <b>gratis untuk umum (amal) tanpa token</b>: maksimal 5 render per hari per alamat IP. <b>Pemilik</b> menempel 1 token selamanya di kolom bawah (sekali saja, tersimpan di HP ini) untuk render <b>tanpa batas</b>. Satu antrean sekali jalan, file maksimal 100 MB, hasil klip maksimal 3 menit, hasil kedaluwarsa 1 jam. Jalur: <b>Cloudflare Quick Tunnel gratis</b> (tanpa domain, tanpa port publik). Alamat tunnel di bawah sudah terisi — langsung AI Buat Clip.</p>
+<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela</b>, bukan di HP, dan <b>gratis untuk umum (amal) tanpa token</b>: maksimal 5 render per hari per alamat IP. <b>Pemilik</b> mengetuk tombol <b>Buat token pemilik selamanya</b> di bawah (sekali saja; token dibuat acak di HP ini dan tersimpan di HP ini) untuk render <b>tanpa batas</b> — tidak perlu mengambil file dari VPS dan token tidak lewat chat. Satu antrean sekali jalan, file maksimal 100 MB, hasil klip maksimal 3 menit, hasil kedaluwarsa 1 jam. Jalur: <b>Cloudflare Quick Tunnel gratis</b> (tanpa domain, tanpa port publik). Alamat tunnel di bawah sudah terisi — langsung AI Buat Clip.</p>
 <label for="alamatAgent">Alamat agent + render VPS (sudah terisi; publik gratis tanpa token)</label>
 <input id="alamatAgent" inputmode="url" autocomplete="off" value="https://injection-connector-switched-observe.trycloudflare.com/clip" placeholder="https://nama-acak.trycloudflare.com/clip">
 <pre id="statusKuotaRender" aria-live="polite">Sisa jatah render hari ini: mengecek ke VPS… (publik maks 5 render/hari/IP; token pemilik tanpa batas)</pre>
 <label for="tokenPemilik">Token pemilik (opsional, 1 token untuk selamanya — publik kosongkan saja)</label>
-<input id="tokenPemilik" type="password" autocomplete="off" placeholder="Tempel token pemilik sekali, tersimpan di HP ini">
+<button type="button" id="btnBuatTokenPemilik" class="salin">👑 Buat token pemilik selamanya</button>
+<input id="tokenPemilik" type="password" autocomplete="off" placeholder="Terisi otomatis sesudah tombol di atas; atau tempel token lama">
 <button type="button" id="btnSimpanTokenPemilik" class="salin">🔑 Simpan &amp; cek token pemilik</button>
 <button type="button" id="btnHapusTokenPemilik" class="salin">Hapus token dari HP ini</button>
-<pre id="statusTokenPemilik" aria-live="polite">Tanpa token: render publik amal 5x/hari. Dengan token pemilik: tanpa batas. Token hanya tersimpan di browser HP ini dan dikirim ke VPS pemilik saat render/analisis; jangan kirim token lewat chat.</pre>
-<pre id="statusAgentSendiri" aria-live="polite">Render VPS publik gratis tanpa token (5x/hari) sudah tersambung lewat alamat tunnel di atas. Pemilik: tempel token sekali di atas untuk tanpa batas. Langsung AI Buat Clip.</pre>
+<pre id="statusTokenPemilik" aria-live="polite">Tanpa token: render publik amal 5x/hari. Pemilik: ketuk Buat token pemilik selamanya sekali saat jendela pairing dibuka HQ — token dibuat acak di HP ini, hanya sidik jarinya (hash) yang didaftarkan ke VPS, token tersimpan di browser HP ini dan tidak pernah lewat chat.</pre>
+<pre id="statusAgentSendiri" aria-live="polite">Render VPS publik gratis tanpa token (5x/hari) sudah tersambung lewat alamat tunnel di atas. Pemilik: ketuk Buat token pemilik selamanya di atas untuk tanpa batas. Langsung AI Buat Clip.</pre>
 </details>
 <details id="styleDnaBrand"><summary>🧬 Style DNA + Brand (opsional) — ciri khas dari 3 video referensi, diingat di HP ini</summary>
 <p class="sub">Pola dari tutorial AI video editor: satu video bisa kebetulan, <b>tiga video dari channel yang sama</b> baru pola style. Tempel 3 link referensi milik/berizin dipelajari gayanya (yang diambil polanya, bukan logo/produk/kontennya), isi brand sekali — tersimpan di browser HP ini saja, tidak dikirim ke server, besok tidak ditanya ulang.</p>
@@ -1987,6 +1988,32 @@ if(typeof document!=='undefined'&&document.getElementById){
   $('statusTokenPemilik').textContent='🔑 Token tersimpan di HP ini, mengecek ke VPS…';
   await cekKuotaRender();
  };
+ $('btnBuatTokenPemilik').onclick=async function(){
+  var a=alamatRenderVps();
+  if(!a.ok){$('statusTokenPemilik').textContent='🛑 Alamat agent belum valid: '+a.pesan;return;}
+  if(!(window.crypto&&crypto.getRandomValues&&crypto.subtle&&crypto.subtle.digest)){
+   $('statusTokenPemilik').textContent='🛑 Browser ini tidak mendukung pembuatan token aman (WebCrypto). Pakai Chrome terbaru.';return;}
+  var acak=new Uint8Array(32);crypto.getRandomValues(acak);
+  var b64=btoa(String.fromCharCode.apply(null,acak)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  var tokenBaru='SK-PEMILIK-'+b64;
+  $('statusTokenPemilik').textContent='👑 Membuat token di HP ini dan mendaftarkan sidik jarinya ke VPS…';
+  try{
+   var buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(tokenBaru));
+   var hash=Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+   var resp=await fetch(a.url+'/pair',{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({hash:hash})});
+   var data=await resp.json().catch(function(){return {};});
+   if(resp.ok&&data.ok){
+    try{localStorage.setItem('studioKlipTokenPemilik',tokenBaru);}catch(e){}
+    $('tokenPemilik').value=tokenBaru;
+    $('statusTokenPemilik').textContent='✅ Token pemilik dibuat di HP ini dan terdaftar selamanya — render tanpa batas dari HP ini. Jangan kirim token ini lewat chat.';
+    await cekKuotaRender();return;
+   }
+   $('statusTokenPemilik').textContent='🛑 '+(data.error||('Pairing gagal, VPS membalas HTTP '+resp.status+'. Token belum tersimpan; coba lagi.'));
+  }catch(e){
+   $('statusTokenPemilik').textContent='🛑 Tunnel VPS belum terjangkau, token belum dibuat/tersimpan. Coba lagi sesudah HQ membuka pairing.';
+  }
+ };
  $('btnHapusTokenPemilik').onclick=function(){
   try{localStorage.removeItem('studioKlipTokenPemilik');}catch(e){}
   $('tokenPemilik').value='';
@@ -2005,7 +2032,7 @@ if(typeof document!=='undefined'&&document.getElementById){
    var resp=await fetch(a.url+'/kuota',{mode:'cors',credentials:'omit',cache:'no-store',headers:headerTokenPemilik()});
    var data=await resp.json().catch(function(){return {};});
    if(resp.ok&&(data.pemilik||data.sisaRenderHariIni!=null))tampilKuotaRender(data.sisaRenderHariIni,data.maksRenderPerHariPerIp||5,data.pemilik);
-   else if(resp.status===401)$('statusTokenPemilik').textContent='🛑 Token pemilik tidak cocok. Periksa tempelan tokennya, atau hapus token untuk mode publik 5x/hari.';
+   else if(resp.status===401)$('statusTokenPemilik').textContent='🛑 Token pemilik tidak cocok. Hapus token lalu ketuk Buat token pemilik selamanya saat pairing dibuka, atau kosongkan untuk mode publik 5x/hari.';
    else $('statusKuotaRender').textContent='Sisa jatah render belum bisa dicek (VPS membalas HTTP '+resp.status+'). Filter tetap berlaku: maks 5 render/hari/IP, file maks 100 MB, klip maks 3 menit.';
   }catch(e){$('statusKuotaRender').textContent='Sisa jatah render belum bisa dicek (tunnel VPS belum terjangkau). Filter tetap berlaku: maks 5 render/hari/IP, file maks 100 MB, klip maks 3 menit.';}
  }

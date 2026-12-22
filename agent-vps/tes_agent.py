@@ -72,6 +72,7 @@ def main():
         _f.write("kunci-tanda-tes-bukan-secret\n")
     env = dict(os.environ,
                STUDIO_KLIP_TOKEN_HASH_FILE=_hashfile,
+               STUDIO_KLIP_PAIRING_FILE=os.path.join(_tmpdir, "pairing-sampai.txt"),
                STUDIO_KLIP_FILE_SIGN_KEY_FILE=_kuncifile,
                STUDIO_KLIP_RENDER_DIR=os.path.join(_tmpdir, "render"),
                STUDIO_KLIP_AGENT_PORT="18791",
@@ -326,7 +327,31 @@ def main():
             assert e.code == 400, e.code
         # Rate limit render per IP (batas tes 2/jam, IP .9 sudah 1x render):
         # render kedua diterima antre/selesai, ketiga 429.
-        print("tes agent VPS lulus: publik 5/hari tanpa token + kuota, token pemilik Bearer tanpa batas + token salah 401, satu antrean, batas clip 180dtk, health+tts+renderVps, analisis Ollama tiruan, CORS izin/tolak, tugas salah ditolak, render ffmpeg nyata audio terprobe+volume, file HMAC sig wajib (tanpa/palsu 403), hasil 720x1280, download attachment, sumber bisu audio senyap+peringatan, subtitle ASS %/Mandarin/panjang, VO ducking masuk file, VO tanpa TTS ditolak jujur (bila espeak-ng absen), cancel sintesis VO dibatalkan")
+        # Pairing token pemilik dari HP: tertutup ditolak, dibuka sekali
+        # berhasil (hanya hash dikirim), lalu tertutup lagi.
+        _pairfile = os.path.join(_tmpdir, "pairing-sampai.txt")
+        _hash_baru = hashlib.sha256(b"token-hp-pemilik-tes").hexdigest()
+        kode, _, pair = minta("http://127.0.0.1:18791/pair", {"hash": _hash_baru},
+                              origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 403 and not pair["pairingTerbuka"], (kode, pair)
+        with open(_pairfile, "w") as _f:
+            _f.write(str(int(time.time()) + 1800))
+        kode, _, kuota = minta("http://127.0.0.1:18791/kuota", headers_tambahan=tunnel)
+        assert kode == 200 and kuota["pairingTerbuka"], kuota
+        kode, _, pair = minta("http://127.0.0.1:18791/pair", {"hash": "bukan-hash"},
+                              origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 400, (kode, pair)
+        kode, _, pair = minta("http://127.0.0.1:18791/pair", {"hash": _hash_baru},
+                              origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 200 and pair["ok"] and pair["pemilik"], (kode, pair)
+        assert not os.path.exists(_pairfile), "jendela pairing harus tertutup sesudah berhasil"
+        kode, _, kuota = minta("http://127.0.0.1:18791/kuota",
+                               headers_tambahan=dict(tunnel, Authorization="Bearer token-hp-pemilik-tes"))
+        assert kode == 200 and kuota["pemilik"] and not kuota["pairingTerbuka"], kuota
+        kode, _, pair = minta("http://127.0.0.1:18791/pair", {"hash": _hash_baru},
+                              origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
+        assert kode == 403, (kode, pair)
+        print("tes agent VPS lulus: publik 5/hari tanpa token + kuota, token pemilik Bearer tanpa batas + token salah 401, pairing HP sekali (tertutup 403, hash terdaftar, tertutup lagi), satu antrean, batas clip 180dtk, health+tts+renderVps, analisis Ollama tiruan, CORS izin/tolak, tugas salah ditolak, render ffmpeg nyata audio terprobe+volume, file HMAC sig wajib (tanpa/palsu 403), hasil 720x1280, download attachment, sumber bisu audio senyap+peringatan, subtitle ASS %/Mandarin/panjang, VO ducking masuk file, VO tanpa TTS ditolak jujur (bila espeak-ng absen), cancel sintesis VO dibatalkan")
     finally:
         proc.terminate()
         ollama.shutdown()

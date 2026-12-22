@@ -4,9 +4,12 @@
 Keamanan mode amal publik (keputusan pemilik 2026-12-22):
 - Hanya bind 127.0.0.1 (tidak pernah port publik dari script ini).
 - Publik render gratis tanpa token (amal, 5/hari/IP) lewat Cloudflare
-  Quick Tunnel. Token pemilik OPSIONAL satu untuk selamanya: dibuat di
-  VPS, hanya hash SHA-256 disimpan di VPS, token tidak ada di kode/repo/
-  aplikasi publik/chat; header token benar = render tanpa batas kuota.
+  Quick Tunnel. Token pemilik OPSIONAL satu untuk selamanya: dibuat
+  acak di HP pemilik (tombol di Dapur AI), HP hanya mengirim hash
+  SHA-256 ke POST /pair saat jendela pairing sekali dibuka installer/HQ
+  (file pairing-sampai.txt, kedaluwarsa otomatis, tertutup sesudah satu
+  pairing berhasil); token tidak pernah lewat chat/repo/aplikasi publik
+  dan tidak ada file token di VPS; header token benar = tanpa batas.
 - Anti-penyalahgunaan: satu render sekali jalan (job aktif lain ditolak
   429, bukan antre menumpuk), batas upload, batas durasi sumber/clip,
   rate limit per IP untuk render dan analisis, hasil kedaluwarsa
@@ -57,6 +60,7 @@ MAX_DURASI_CLIP = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_CLIP_DETIK", "180")
 RATE_RENDER_PER_HARI = int(os.environ.get("STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"))
 RATE_CLIP_PER_JAM = int(os.environ.get("STUDIO_KLIP_RATE_CLIP_PER_JAM", "10"))
 TOKEN_HASH_FILE = os.environ.get("STUDIO_KLIP_TOKEN_HASH_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "token-pemilik-hash.txt"))
+PAIRING_FILE = os.environ.get("STUDIO_KLIP_PAIRING_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pairing-sampai.txt"))
 RENDER_DIR = os.environ.get("STUDIO_KLIP_RENDER_DIR", os.path.join(tempfile.gettempdir(), "studio-klip-render"))
 HASIL_TTL = int(os.environ.get("STUDIO_KLIP_HASIL_TTL_DETIK", "3600"))
 JOBS = {}
@@ -571,6 +575,23 @@ def tanda_file_benar(job_id, sig, exp):
     return hmac.compare_digest(str(sig), tanda_file(job_id, exp))
 
 
+
+def pairing_terbuka():
+    """True bila jendela pairing pemilik sedang dibuka installer/HQ."""
+    try:
+        with open(PAIRING_FILE) as f:
+            return float(f.read().strip()) > time.time()
+    except (OSError, ValueError):
+        return False
+
+
+def token_pemilik_terpasang():
+    try:
+        return os.path.getsize(TOKEN_HASH_FILE) > 0
+    except OSError:
+        return False
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # jangan log isi payload
         pass
@@ -666,6 +687,8 @@ class Handler(BaseHTTPRequestHandler):
                                   "jobAktif": aktif, "maksAntre": 1,
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
                                   "publikTanpaToken": True,
+                                  "pairingTerbuka": pairing_terbuka(),
+                                  "tokenPemilikTerpasang": token_pemilik_terpasang(),
                                   "pemilik": bool(pemilik),
                                   "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
                                   "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
@@ -677,6 +700,8 @@ class Handler(BaseHTTPRequestHandler):
             if pemilik == "salah":
                 self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI"}); return
             self.kirim_json(200, {"ok": True, "pemilik": bool(pemilik),
+                                  "pairingTerbuka": pairing_terbuka(),
+                                  "tokenPemilikTerpasang": token_pemilik_terpasang(),
                                   "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
                                   "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
@@ -817,7 +842,52 @@ class Handler(BaseHTTPRequestHandler):
                               "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                               "detail": "file diterima VPS, antre render ffmpeg"})
 
+    def tangani_pair(self):
+        """Daftarkan hash token pemilik dari HP pemilik, sekali saja.
+
+        Hanya saat jendela pairing dibuka installer/HQ di VPS
+        (pairing-sampai.txt berisi epoch kedaluwarsa). HP membuat token
+        acak sendiri dan hanya mengirim hash SHA-256; token tidak pernah
+        sampai ke VPS/chat. Pairing berhasil menutup jendela."""
+        if self.headers.get("Origin") and not origin_diizinkan(self.headers["Origin"]):
+            self.kirim_json(403, {"error": "origin tidak diizinkan"}); return
+        if not self.rate_ok("pair", 10, 3600):
+            self.kirim_json(429, {"error": "terlalu banyak percobaan pairing, coba lagi nanti"}); return
+        if not pairing_terbuka():
+            self.kirim_json(403, {"error": "jendela pairing tertutup — minta HQ membuka pairing di VPS, lalu ketuk Buat token pemilik lagi",
+                                  "pairingTerbuka": False}); return
+        try:
+            panjang = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            panjang = 0
+        if panjang <= 0 or panjang > 4096:
+            self.kirim_json(413, {"error": "payload pairing tidak valid"}); return
+        try:
+            payload = json.loads(self.rfile.read(panjang).decode())
+        except Exception:
+            self.kirim_json(400, {"error": "payload bukan JSON valid"}); return
+        hash_token = str((payload or {}).get("hash") or "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{64}", hash_token):
+            self.kirim_json(400, {"error": "hash token tidak valid"}); return
+        if not pairing_terbuka():  # cek ulang tepat sebelum menulis
+            self.kirim_json(403, {"error": "jendela pairing tertutup — minta HQ membuka pairing di VPS, lalu ketuk Buat token pemilik lagi",
+                                  "pairingTerbuka": False}); return
+        tmp = TOKEN_HASH_FILE + ".tmp"
+        with open(tmp, "w") as f:
+            f.write(hash_token + "\n")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, TOKEN_HASH_FILE)
+        try:
+            os.remove(PAIRING_FILE)
+        except OSError:
+            pass
+        self.kirim_json(200, {"ok": True, "pemilik": True, "pairingTerbuka": False,
+                              "detail": "token pemilik terdaftar selamanya; jendela pairing ditutup"})
+
+
     def do_POST(self):
+        if self.path.rstrip("/") == "/pair":
+            self.tangani_pair(); return
         if self.path.rstrip("/") == "/render":
             self.tangani_render_post(); return
         m = re.fullmatch(r"/render/([0-9a-f]{32})/cancel", self.path.rstrip("/"))
