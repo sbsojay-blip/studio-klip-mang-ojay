@@ -1,0 +1,10 @@
+deploy.py
+studio-klip-mang-ojay-repo.zip
+studio-klip-repo.zip
+*.bak*
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key

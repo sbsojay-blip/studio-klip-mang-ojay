@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="studio-klip-version" content="audit-2026-12-22-download-terjemah-subtitle">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E">
+<title>Studio Klip Mang Ojay — AI Buat Clip</title>
+<style>
+:root{color-scheme:dark}
+body{font-family:system-ui,sans-serif;margin:0;background:linear-gradient(180deg,#0b1220 0%,#101418 260px);color:#eef2f5;line-height:1.5}
+main{max-width:640px;margin:auto;padding:16px 16px 40px}
+h1{font-size:25px;margin:10px 0 4px;letter-spacing:-.02em}.sub{color:#9fb0bd;font-size:14px;margin:0 0 12px}
+.warn{background:rgba(255,196,0,.08);border:1px solid rgba(255,196,0,.45);padding:8px 12px;border-radius:12px;font-size:12.5px;color:#f5d97a}
+label{display:block;font-size:14px;margin:12px 0 4px;color:#c8d4de}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid #5b6b7a;background:#1a2129;color:#eef2f5;font-size:16px}
+::placeholder{color:#9fb0bd}
+:focus-visible{outline:3px solid #ffc400;outline-offset:2px}
+input[type=checkbox]{width:24px;height:24px;accent-color:#22c55e;vertical-align:middle}
+details{margin-top:10px;background:#151d26;border:1px solid #26313d;border-radius:14px;padding:2px 14px 10px}summary{cursor:pointer;padding:12px 0;font-weight:700;font-size:15px}
+textarea{min-height:140px}
+button{width:100%;padding:15px;margin-top:16px;border:0;border-radius:999px;background:#22c55e;color:#06240f;font-size:17px;font-weight:700}
+button.kuning{background:#ffc400;color:#111}
+button.salin{background:#1a2129;color:#ffc400;border:1px solid #ffc400;padding:12px;font-size:15px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1a2129;border:1px solid #33404c;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;overflow:auto}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+small{color:#9fb0bd}
+video{width:100%;max-height:62vh;background:#000;border-radius:16px;margin-top:10px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#videoHasil{aspect-ratio:9/16;max-height:72vh;object-fit:contain;border:2px solid #22c55e}
+#kotakHasil{background:#12241a;border:1px solid #22c55e;border-radius:18px;padding:6px 14px 16px;margin-top:16px}
+#statusAgent{background:#151d26;border:1px solid #26313d;border-radius:14px;padding:10px 14px}
+#panelSorotan pre{border-left:4px solid #ffc400}
+#btnAiKlip{background:linear-gradient(135deg,#ffc400,#ff8a00);box-shadow:0 10px 24px rgba(255,170,0,.35);margin-top:20px}
+.chipStyle{display:flex;flex-wrap:wrap;gap:8px}
+.kotakVo{margin-top:14px;padding:12px;border:1px solid rgba(255,196,0,.45);border-radius:14px;background:rgba(255,196,0,.07)}
+.kotakVo .row{margin-top:8px}.kotakVo pre{margin:8px 0 0;font-size:13px}
+.chipStyle .chip{width:auto;margin:0;padding:10px 14px;font-size:14px;background:#1a2129;color:#c8d4de;border:1px solid #33465c}
+.chipStyle .chip.aktif{background:#ffc400;color:#111;border-color:#ffc400}
+input[type=file]{padding:14px}
+input[type=range]{padding:0;accent-color:#22c55e}
+progress{width:100%;height:18px;accent-color:#22c55e;margin-top:12px}
+.kotakProgres{background:#151d26;border:1px solid #33465c;border-radius:16px;padding:12px 14px;margin-top:14px}
+.kotakProgres h3{margin:0 0 8px;font-size:16px}
+.barisProgres{display:grid;grid-template-columns:112px 1fr 52px;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.barisProgres progress{margin:0;height:20px}
+.persenProgres{font-size:18px;font-weight:800;text-align:right;color:#ffc400;font-variant-numeric:tabular-nums}
+#detailProgres{margin:10px 0 0;background:transparent;border:0;padding:0;color:#c8d4de}
+a.unduh{display:block;text-align:center;text-decoration:none;padding:15px;margin-top:16px;border-radius:999px;background:#22c55e;color:#06240f;font-size:17px;font-weight:700}
+#previewLink iframe{width:100%;border:0;border-radius:16px;background:#000;aspect-ratio:16/9;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+#previewLink iframe.vertikal{aspect-ratio:9/16;max-height:75vh}
+button:disabled{opacity:.45}
+.masuk{background:linear-gradient(180deg,#1b2634,#151d26);border:1px solid #33465c;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.masuk label.judulMasuk{margin:0 0 8px;font-weight:700;color:#eef2f5}
+.barMasuk{position:relative;display:flex;align-items:center;gap:8px;background:#0b1220;border:1.5px solid #46586c;border-radius:999px;padding:6px}
+.barMasuk:focus-within{outline:3px solid #ffc400;outline-offset:2px}
+.barMasuk input#sumber{flex:1;min-width:0;border:0;background:transparent;padding:10px 2px;border-radius:999px}
+.barMasuk input#sumber:focus-visible{outline:none}
+.ikonMasuk{flex:0 0 auto;width:56px;height:56px;min-width:56px;margin:0;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 6px 16px rgba(34,197,94,.35)}
+.ikonMasuk:active{background:#33404c}
+#fileVideo{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;overflow:hidden}
+label.ikonMasuk{margin:0}
+.petunjukMasuk{color:#9fb0bd;font-size:13px;margin:8px 4px 0}
+.masuk #hasilDeteksi{margin:10px 0 0;background:transparent;border:0;padding:2px 4px;font-size:13.5px}
+.masuk .milikBaris{display:block;margin:10px 4px 0}
+#btnMuatLink{margin-top:10px}
+.barMasuk.serret{border-color:#22c55e;background:#12241a}
+</style></head><body><main>
+<h1>🎬 Studio Klip Mang Ojay</h1>
+<p class="sub">Agent AI mendeteksi sorotan dan memilih clip terbaik; rendering dikerjakan VPS pemilik, bukan HP. Tanpa login publik, file milik hanya dikirim ke VPS privat pemilik saat render.</p>
+<div class="warn">⚠️ Hanya video milik sendiri atau berlisensi memotong/mengunggahnya. Klip orang lain tanpa izin bisa kena hak cipta.</div>
+
+<div class="masuk" id="satuTempatMasuk">
+<label class="judulMasuk" for="sumber">🎬 Video sumber</label>
+<div class="barMasuk" id="barMasuk">
+<label class="ikonMasuk" id="btnInsertVideo" for="fileVideo" title="Insert video dari HP" aria-label="Insert video dari HP">📎</label>
+<input id="fileVideo" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp,.avi" aria-label="Insert video dari HP">
+<input id="sumber" inputmode="url" autocomplete="off" placeholder="Tempel link video, atau ketuk 📎 insert video">
+</div>
+<p class="petunjukMasuk">Ketuk 📎 untuk insert video sendiri dari galeri/file HP, atau tempel link di bar.</p>
+<pre id="hasilDeteksi" aria-live="polite">Platform dan jenis video terdeteksi otomatis di perangkat ini.</pre>
+<label class="milikBaris"><input id="milik" type="checkbox" style="width:auto"> Video ini milik saya / saya berlisensi memotongnya</label>
+<button id="btnMuatLink" class="salin" hidden>▶ Muat file video dari link ini</button>
+</div>
+
+<div id="studioVideoHp">
+<div id="kotakPreviewLink" hidden>
+<h3 style="margin:18px 0 4px">👀 Preview link — tonton dulu di sini</h3>
+<div id="previewLink"></div>
+<pre id="infoPreviewLink" aria-live="polite"></pre>
+</div>
+<video id="videoSumber" controls playsinline preload="auto" hidden></video>
+<pre id="infoVideo" aria-live="polite" hidden></pre>
+<div id="pilihStyle"><h3 style="margin:18px 0 6px">🎨 Setting style clip</h3><div class="chipStyle" role="group" aria-label="Pilih style klip">
+<button type="button" class="chip" data-gaya="editorial" aria-pressed="false">Editorial</button>
+<button type="button" class="chip" data-gaya="jalanan" aria-pressed="false">Jalanan</button>
+<button type="button" class="chip" data-gaya="berita" aria-pressed="false">Berita</button>
+<button type="button" class="chip" data-gaya="sinema" aria-pressed="false">Sinema</button>
+<button type="button" class="chip" data-gaya="gaming" aria-pressed="false">Gaming</button>
+<button type="button" class="chip" data-gaya="podcast" aria-pressed="false">Podcast</button>
+<button type="button" class="chip" data-gaya="highlight" aria-pressed="false">Highlight Viral</button>
+<button type="button" class="chip" data-gaya="limebox" aria-pressed="false">Lime Box</button>
+<button type="button" class="chip" data-gaya="hookneon" aria-pressed="false">Hook Neon</button>
+<button type="button" class="chip" data-gaya="serifelegan" aria-pressed="false">Serif Elegan</button>
+<button type="button" class="chip" data-gaya="kertassobek" aria-pressed="false">Kertas Sobek</button>
+<button type="button" class="chip" data-gaya="splitpodcast" aria-pressed="false">Split Podcast</button>
+</div>
+<div class="kotakVo" id="kotakVoiceOver">
+<label><input id="voAktif" type="checkbox" style="width:auto"> 🎙 Voice over AI dari transkrip/subtitle</label>
+<div class="row">
+<div><label for="voSuara">Pilihan suara Jawa medok / Indonesia</label><select id="voSuara"><option value="">Otomatis — Jawa medok Ngapak perempuan bila ada</option></select></div>
+<div><label for="voMode">Suara di hasil clip</label><select id="voMode"><option value="ducking">VO + suara asli pelan</option><option value="vo">VO saja</option><option value="asli">Suara asli saja (VO preview)</option></select></div>
+</div>
+<div class="row">
+<div><label for="bahasaAsal">Bahasa asal subtitle</label><select id="bahasaAsal"><option value="auto">Otomatis deteksi</option><option value="id">Indonesia</option><option value="jv">Jawa medok / Ngapak</option><option value="en">Inggris</option><option value="ar">Arab</option><option value="zh">Mandarin</option><option value="ja">Jepang</option><option value="ko">Korea</option><option value="hi">Hindi</option><option value="es">Spanyol</option><option value="fr">Prancis</option><option value="de">Jerman</option><option value="pt">Portugis</option><option value="ru">Rusia</option><option value="th">Thailand</option><option value="vi">Vietnam</option><option value="tr">Turki</option><option value="it">Italia</option><option value="nl">Belanda</option></select></div>
+<div><label for="bahasaTujuan">Bahasa tujuan voice + subtitle</label><select id="bahasaTujuan"><option value="">Asli — tanpa terjemah</option><option value="jv">Jawa medok / Ngapak</option><option value="id">Indonesia</option><option value="en">Inggris</option><option value="ar">Arab</option><option value="zh">Mandarin</option><option value="ja">Jepang</option><option value="ko">Korea</option><option value="hi">Hindi</option><option value="es">Spanyol</option><option value="fr">Prancis</option><option value="de">Jerman</option><option value="pt">Portugis</option><option value="ru">Rusia</option><option value="th">Thailand</option><option value="vi">Vietnam</option><option value="tr">Turki</option><option value="it">Italia</option><option value="nl">Belanda</option></select></div>
+</div>
+<pre id="bahasaTerdeteksi" aria-live="polite">🔎 Bahasa terdeteksi: belum ada transkrip/subtitle. Bahasa tujuan: asli — tanpa terjemah.</pre>
+<button type="button" id="btnTerjemahVo" class="salin">🌐 Terjemahkan subtitle &amp; voice</button>
+<pre id="statusTerjemahan" aria-live="polite">Pilih bahasa tujuan, lalu ketuk Terjemahkan. Subtitle hasil dan voice over mengikuti bahasa tujuan. Penerjemah AI browser gratis dipakai bila tersedia di HP; Jawa medok memakai adaptasi lokal Ngapak. Bila browser belum mendukung bahasa itu, aplikasi jujur memakai teks asli, bukan pura-pura menerjemahkan.</pre>
+<div class="row">
+<div><button type="button" id="btnDengarVo" class="salin">▶ Dengar contoh suara</button></div>
+<div><button type="button" id="btnStopVo" class="salin">⏹ Stop suara</button></div>
+</div>
+<label><input id="voMasukFile" type="checkbox" checked style="width:auto"> Masukkan VO ke file hasil bila browser mengizinkan tangkap audio</label>
+<pre id="statusVo" aria-live="polite">Suara memakai mesin suara HP/browser ini. Otomatis mengutamakan perempuan Jawa medok Ngapak yang nyaman didengar bila tersedia di HP, bukan Jawa halus kaku dan bukan asal robot. Bila suara Jawa belum ada di HP, dipakai perempuan Indonesia paling natural. Pilihan suara tetap bisa diganti, lalu ketuk Dengar contoh suara.</pre>
+</div></div>
+<pre id="hasilAiKlip" aria-live="polite">Hasil analisis sorotan dan clip terbaik pilihan agent tampil di sini.</pre>
+<div id="daftarKlipAi"></div>
+<div id="panelSorotan" aria-live="polite"></div>
+<details id="pengaturanLanjutan"><summary>🍳 Dapur AI (opsional)</summary>
+<p class="sub">Ini Dapur AI, tertutup dan opsional. Alur utama: satu bar → preview → style + voice → analisis sorotan → Dapur AI → AI Buat Clip → preview hasil → download. Buka hanya bila mau mengatur sendiri.</p>
+<details id="kotakTranskripCepat"><summary>Transkrip bertimestamp (opsional) — bantu AI memilih momen</summary>
+<label for="transkripCepat">Tempel subtitle/transkrip video milik sendiri</label>
+<textarea id="transkripCepat" placeholder="00:00:05 Selamat datang kembali&#10;00:01:10 Rahasia terbesar yang tidak pernah diceritakan orang adalah..."></textarea>
+<button type="button" id="btnTranskripsiBrowser" class="salin">🎙 Transkripsi suara browser (bila tersedia)</button>
+<pre id="statusTranskripsi" aria-live="polite">Bila browser mendukung pengenalan suara, tombol ini memutar video yang di-insert dan mendengarkan lewat mikrofon HP — dekatkan suara video ke mikrofon, ruangan sepi lebih akurat. Di Chrome pengenalan suara bisa diproses layanan Google, jadi jangan pakai untuk video rahasia. Bila tidak tersedia, tempel transkrip atau pakai agent sendiri di bawah.</pre>
+</details>
+<details id="agentSendiri"><summary>🤖 Agent + Render VPS pemilik — rendering di VPS, bukan di HP</summary>
+<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela pemilik</b>, bukan di HP. HP hanya mengirim file video milik sendiri + pilihan style/rentang saat AI Buat Clip ditekan, lalu menerima preview hasil + download. Aplikasi publik ini <b>tidak meminta dan tidak menyimpan API key</b> — alamat hanya tersimpan di browser HP ini. Alamat harus HTTPS jalur privat pemilik (Tailscale Serve), atau HTTP khusus localhost untuk tes; jangan taruh token/kunci di alamat dan jangan buka port VPS ke publik.</p>
+<label for="alamatAgent">Alamat agent + render VPS (wajib untuk render)</label>
+<input id="alamatAgent" inputmode="url" autocomplete="off" placeholder="https://hermes-wb.nama-tailnet.ts.net/clip">
+<button type="button" id="btnSalinTugasAgent" class="salin">📋 Salin tugas untuk agent sendiri</button>
+<button type="button" id="btnKirimAgent" class="salin">📡 Kirim ke agent sendiri</button>
+<label for="jawabanAgent">Jawaban agent sendiri (JSON: mulai, selesai, hook, alasan)</label>
+<textarea id="jawabanAgent" placeholder="{&quot;mulai&quot;:70,&quot;selesai&quot;:130,&quot;hook&quot;:&quot;Rahasia terbesar...&quot;,&quot;alasan&quot;:&quot;hook kuat + suara hidup&quot;}"></textarea>
+<button type="button" id="btnPakaiJawabanAgent" class="salin">✅ Pakai jawaban agent</button>
+<pre id="statusAgentSendiri" aria-live="polite">Render VPS belum disambung. Isi alamat Tailscale Serve agent VPS pemilik agar AI Buat Clip bisa render di VPS.</pre>
+</details>
+<details id="styleDnaBrand"><summary>🧬 Style DNA + Brand (opsional) — ciri khas dari 3 video referensi, diingat di HP ini</summary>
+<p class="sub">Pola dari tutorial AI video editor: satu video bisa kebetulan, <b>tiga video dari channel yang sama</b> baru pola style. Tempel 3 link referensi milik/berizin dipelajari gayanya (yang diambil polanya, bukan logo/produk/kontennya), isi brand sekali — tersimpan di browser HP ini saja, tidak dikirim ke server, besok tidak ditanya ulang.</p>
+<label for="refStyle">3 link video referensi (satu per baris)</label>
+<textarea id="refStyle" placeholder="https://www.youtube.com/shorts/...&#10;https://www.youtube.com/shorts/...&#10;https://www.youtube.com/shorts/..."></textarea>
+<div class="grid">
+<div><label for="namaBrand">Nama brand</label><input id="namaBrand" placeholder="mis. Mang Ojay"></div>
+<div><label for="penontonBrand">Penonton + nada</label><input id="penontonBrand" placeholder="mis. pemula, santai"></div>
+<div><label for="jamPosting">Jam posting harian</label><input id="jamPosting" type="time" value="16:00"></div>
+<div><label for="starterStyle">Starter style</label><select id="starterStyle"><option>Pixel Tales</option><option>Editorial</option><option>Berita</option><option>Sinema</option><option>Podcast</option><option>Highlight Viral</option><option>Jalanan</option></select></div>
+</div>
+<div class="grid">
+<div><label for="tempoKata">Guideline angka: tempo kata/detik</label><input id="tempoKata" type="number" value="2.3" min="0.5" max="6" step="0.1"></div>
+<div><label for="hardCut">Hard cut per video</label><input id="hardCut" type="number" value="3" min="0" max="30" step="1"></div>
+<div><label for="warnaMakna">Warna makna (hex)</label><input id="warnaMakna" value="#2563eb"></div>
+<div><label for="warnaAksi">Warna aksi (hex)</label><input id="warnaAksi" value="#f97316"></div>
+</div>
+<p class="sub">Guideline harus berisi <b>angka</b>, bukan selera di kepala: agent membacanya di awal tiap sesi AI Buat Clip agar warna, font, dan tempo tidak ditebak ulang tiap posting.</p>
+<label><input id="labelAi" type="checkbox" checked style="width:auto"> Beri label konten AI saat posting</label>
+<label><input id="kontenAnak" type="checkbox" style="width:auto"> Konten untuk anak-anak</label>
+<button id="btnStyleDna" class="kuning">🧬 Buat Style Guideline 16 Elemen</button>
+<pre id="hasilStyleDna" aria-live="polite">Guideline muncul di sini: 16 elemen Style DNA, dipisah jujur mana yang terukur dan mana yang masih tebakan perlu dicek ulang, plus 3 gerbang approve (naskah → storyboard → video final) sebelum render/posting.</pre>
+</details>
+<details id="aturManual"><summary>Atur manual (opsional) — rentang potong, gaya vertikal, resolusi</summary>
+<div class="row">
+<div><label for="potongMulai">Mulai potong (detik)</label><input id="potongMulai" type="number" value="0" min="0" step="0.1"></div>
+<div><label for="potongSelesai">Selesai potong (detik)</label><input id="potongSelesai" type="number" value="30" min="0" step="0.1"></div>
+</div>
+<label for="geserMulai">Geser titik mulai</label>
+<input id="geserMulai" type="range" value="0" min="0" max="30" step="0.1">
+<label for="geserSelesai">Geser titik selesai</label>
+<input id="geserSelesai" type="range" value="30" min="0" max="30" step="0.1">
+<div class="row">
+<div><button id="btnTandaiMulai" class="salin">Tandai mulai dari posisi putar</button></div>
+<div><button id="btnTandaiSelesai" class="salin">Tandai selesai dari posisi putar</button></div>
+</div>
+<button id="btnPreviewPotongan" class="salin">▶ Preview potongan terpilih</button>
+<div class="row">
+<div><label for="modeVertikal">Cara jadikan 9:16</label>
+<select id="modeVertikal">
+<option value="blur">Latar blur — gambar utuh tidak terpotong</option>
+<option value="crop">Crop tengah — penuh layar, sisi terpotong</option>
+<option value="fit">Pas di tengah — latar hitam</option>
+</select></div>
+<div><label for="resolusiHasil">Resolusi hasil</label>
+<select id="resolusiHasil">
+<option value="540x960">540×960 hemat</option>
+<option value="720x1280" selected>720×1280 seimbang</option>
+<option value="1080x1920">1080×1920 tajam (HP lebih berat)</option>
+</select></div>
+</div>
+<label for="teksHasil">Teks di video hasil (boleh kosong)</label>
+<input id="teksHasil" placeholder="mis. Rahasia hemat yang jarang dibahas">
+<label><input id="barHasil" type="checkbox" checked style="width:auto"> Tampilkan progress bar di hasil</label>
+<button id="btnRenderHp">🎬 Render Manual di VPS 9:16</button>
+</details>
+
+</details>
+<button id="btnAiKlip" class="kuning" style="font-size:20px;padding:18px">🤖 AI Buat Clip</button>
+<div class="kotakProgres" id="kotakProgres" aria-live="polite">
+<h3>⏱ Proses AI</h3>
+<div class="barisProgres"><span>🔎 Analisis</span><progress id="progresAnalisis" value="0" max="100" aria-label="Persentase analisis video"></progress><span class="persenProgres" id="persenAnalisis">0%</span></div>
+<div class="barisProgres"><span>🎬 Rendering</span><progress id="progresRender" value="0" max="100" aria-label="Persentase rendering clip"></progress><span class="persenProgres" id="persenRender">0%</span></div>
+<pre id="detailProgres">Tekan AI Buat Clip. Persentase analisis dan rendering tampil di sini.</pre>
+</div>
+<button id="btnBatalRender" class="kuning" hidden>Batalkan render</button>
+<ol id="statusAgent" aria-live="polite" style="list-style:none;padding:0;margin:14px 0;font-size:15px;line-height:1.9">
+<li data-agent="deteksi">✅ Agent Pendeteksi — siap, tempel link atau insert video</li>
+<li data-agent="momen">✅ Agent Momen — siap menganalisis sorotan</li>
+<li data-agent="motion">✅ Agent Motion &amp; Gaya — siap mengikuti style pilihan</li>
+<li data-agent="jadwal">✅ Agent Jadwal &amp; Jasa — siap di belakang layar</li>
+<li data-agent="render">✅ Agent Pembuat Clip — siap membuat clip</li>
+</ol>
+<small>Analisis sorotan ringan berjalan di perangkat ini; <b>rendering berat di VPS LightVela pemilik</b> lewat jalur privat Tailscale, tanpa secret di aplikasi ini. Link platform tidak bisa diekstrak browser (CORS/login/DRM); render memakai file video milik sendiri yang di-insert lewat 📎 lalu dikirim ke VPS pemilik.</small>
+<pre id="statusRender" aria-live="polite">Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS privat pemilik dan menerima hasil.</pre>
+<div id="kotakHasil" hidden>
+<h3 style="margin:20px 0 4px">✅ Preview hasil — putar dulu sebelum unduh</h3>
+<video id="videoHasil" controls playsinline preload="auto"></video>
+<pre id="infoHasil" aria-live="polite"></pre>
+<label for="namaHasil">Nama file hasil (bisa diubah)</label>
+<input id="namaHasil" value="SK-hasil">
+<a id="btnUnduhHasil" class="unduh" href="#" download="SK-hasil.webm">⬇ Unduh Video Hasil</a>
+<a id="btnUnduhSubtitle" class="unduh" href="#" download="SK-subtitle.srt" hidden style="background:#ffc400;color:#111">⬇ Unduh Subtitle Hasil (.srt)</a>
+<small>Setelah diunduh, hasil lama otomatis diganti bila membuat klip baru. Bila tombol unduh tidak jalan di browser dalam aplikasi, buka halaman ini di Chrome lalu ulangi.</small>
+</div>
+</div>
+
+<footer style="margin-top:18px;text-align:center"><small>Studio Klip Mang Ojay — lisensi MIT. Kode: <a href="https://github.com/sbsojay-blip/studio-klip-mang-ojay" style="color:#ffc400">github.com/sbsojay-blip/studio-klip-mang-ojay</a>.</small></footer>
+
+<p><small>Video file milik dikirim ke VPS pemilik untuk dirender; HP tidak render berat. Link platform tidak bisa diekstrak browser (CORS/login/DRM) — insert video milik sendiri lewat 📎. Skor sorotan bukan jaminan viral.</small></p>
+
+</main>
+<script>
+function parseWaktu(s){s=String(s==null?'':s).trim();if(!s)return null;var mentah=s.split(':');if(mentah.some(function(x){return !/^\d+$/.test(x.trim());}))return null;var p=mentah.map(function(x){return parseInt(x,10);});if(p.length===1)return p[0];if(p.length===2)return p[1]<60?p[0]*60+p[1]:null;if(p.length===3)return (p[1]<60&&p[2]<60)?p[0]*3600+p[1]*60+p[2]:null;return null;}
+function quoteShell(s){return "'"+String(s==null?'':s).replace(/'/g,"'\\''")+"'";}
+function sumberDitolak(sumber){var d=deteksiLink(sumber);if(!d)return 'Isi bar video sumber dulu: tempel link atau ketuk 📎 insert video.';
+ if(/profil|kanal|playlist|foto|Story|teks tanpa link|link tidak valid|dokumen/.test(d.jenis)||(/^halaman /.test(d.jenis)&&d.jenis!=='halaman web'))return 'Link itu terdeteksi '+d.platform+' — '+d.jenis+', bukan satu video. Buka videonya lalu tempel link video itu.';
+ return '';}
+function fmt(d){d=Math.max(0,Math.round(d));var h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=d%60;function z(n){return String(n).padStart(2,'0');}return z(h)+':'+z(m)+':'+z(s);}
+function fmtMMSS(d){d=Math.max(0,Math.round(d));return String(Math.floor(d/60)).padStart(2,'0')+':'+String(d%60).padStart(2,'0');}
+
+/* ===== Deteksi link otomatis dari mana saja ===== */
+function ekstrakUrl(s){
+ var teks=String(s||'');
+ var pola=new RegExp('https?'+':'+'/'+'/[^\\s<>"\']+','i');
+ var m=teks.match(pola);
+ if(m)return m[0].replace(/[)\]}>,.;]+$/,'');
+ var tanpaSkema=teks.match(/(?:^|\s)((?:www\.|m\.|vt\.|vm\.|fb\.watch|youtu\.be|b23\.tv|1drv\.ms|[a-z0-9-]+\.(?:com|net|tv|io|co|id|watch))\/[^\s<>"']*)/i);
+ return tanpaSkema?'https://'+tanpaSkema[1].replace(/[)\]}>,.;]+$/,''):'';
+}
+function parseDetikParam(v){
+ if(!v)return null;v=String(v).trim().toLowerCase();
+ if(/^\d+$/.test(v))return parseInt(v,10);
+ var m=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+ if(!m||(!m[1]&&!m[2]&&!m[3]))return null;
+ return parseInt(m[1]||0,10)*3600+parseInt(m[2]||0,10)*60+parseInt(m[3]||0,10);
+}
+function judulDariSlug(slug){
+ slug=String(slug||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/[-_+]+/g,' ').trim();
+ if(slug.length<8||/^\d+$/.test(slug))return '';
+ return slug.charAt(0).toUpperCase()+slug.slice(1);
+}
+var BATAS_DETEKSI='Deteksi hanya membaca bentuk link di perangkat ini — tidak membuka, mengunduh, atau mengirim link ke server. Isi video, durasi, dan judul asli tidak bisa dibaca dari sini: platform bisa memblokir lewat CORS, login, akun privat, atau DRM. Mengunduh/memotong tetap lewat yt-dlp/ffmpeg di mesin sendiri, hanya untuk video milik sendiri/berlisensi.';
+var EKSTENSI_MEDIA={mp4:'video',mov:'video',webm:'video',mkv:'video',avi:'video',m4v:'video',mp3:'audio',wav:'audio',m4a:'audio',ogg:'audio',flac:'audio',jpg:'gambar',jpeg:'gambar',png:'gambar',webp:'gambar'};
+function deteksiLink(input){
+ var mentah=String(input||'').trim();if(!mentah)return null;
+ var url=ekstrakUrl(mentah);
+ if(!url){
+  var ext=((mentah.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'').toLowerCase();
+  if(EKSTENSI_MEDIA[ext])return {platform:'File lokal',jenis:'file '+EKSTENSI_MEDIA[ext],id:mentah,url:'',host:'',pengguna:'',mulaiDetik:null,judulSaran:judulDariSlug(mentah.split('/').pop()),platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Siap dianalisis agent di perangkat ini.',batas:BATAS_DETEKSI};
+  return {platform:'Belum dikenali',jenis:'teks tanpa link',id:'',url:'',host:'',pengguna:'',mulaiDetik:null,judulSaran:'',platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Tidak ada link web atau nama file media yang terbaca. Tempel link lengkapnya.',batas:BATAS_DETEKSI};
+ }
+ var u;try{u=new URL(url);}catch(e){return {platform:'Belum dikenali',jenis:'link tidak valid',id:'',url:url,host:'',pengguna:'',mulaiDetik:null,judulSaran:'',platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Bentuk link tidak bisa dibaca.',batas:BATAS_DETEKSI};}
+ var host=u.hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.|music\.)/,'');
+ var seg=u.pathname.split('/').filter(Boolean).map(function(x){try{return decodeURIComponent(x);}catch(e){return x;}});
+ var q=u.searchParams;
+ var d={platform:'Situs umum',jenis:'halaman web',id:'',url:url,host:host,pengguna:'',mulaiDetik:parseDetikParam(q.get('t')||q.get('start')||q.get('time_continue')),judulSaran:'',platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Platform khusus tidak dikenali; link tetap bisa dicoba yt-dlp di mesin sendiri bila isinya video publik milik/berlisensi.',batas:BATAS_DETEKSI};
+ function hasil(platform,jenis,id,pengguna,pk,pb,gaya,catatan){d.platform=platform;d.jenis=jenis;d.id=id||'';d.pengguna=pengguna||'';d.platformKlip=pk||'';d.platformBatch=pb||'';d.gayaSaran=gaya||'';d.catatan=catatan||('Platform '+platform+' dikenali dari bentuk link; unduh/potong tetap lewat yt-dlp/ffmpeg di mesin sendiri, hanya untuk video milik sendiri/berlisensi.');return d;}
+ var namaFile=seg.length?seg[seg.length-1]:'';
+ var ext2=((namaFile.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'').toLowerCase();
+ if(host==='youtu.be'||host==='youtube.com'||host==='youtube-nocookie.com'){
+  if(host==='youtu.be')return hasil('YouTube','video',seg[0],'','shorts','YouTube Shorts','podcast');
+  if(seg[0]==='watch')return hasil('YouTube','video panjang',q.get('v'),'','shorts','YouTube Shorts','podcast');
+  if(seg[0]==='shorts')return hasil('YouTube','Shorts',seg[1],'','shorts','YouTube Shorts','highlight');
+  if(seg[0]==='live')return hasil('YouTube','live',seg[1],'','shorts','YouTube Shorts','podcast');
+  if(seg[0]==='embed')return hasil('YouTube','video embed',seg[1],'','shorts','YouTube Shorts','podcast');
+  if(seg[0]==='clip')return hasil('YouTube','klip',seg[1],'','shorts','YouTube Shorts','highlight');
+  if(seg[0]==='playlist')return hasil('YouTube','playlist',q.get('list'),'','shorts','YouTube Shorts','podcast','Playlist: pilih satu video dulu sebelum dipotong.');
+  if(seg[0]&&seg[0].charAt(0)==='@')return hasil('YouTube','kanal','',seg[0],'shorts','YouTube Shorts','','Link kanal, bukan satu video — buka videonya lalu tempel link video itu.');
+  return hasil('YouTube','halaman YouTube','','','shorts','YouTube Shorts','');
+ }
+ if(host==='tiktok.com'||/\.tiktok\.com$/.test(host)){
+  var penggunaTik=seg[0]&&seg[0].charAt(0)==='@'?seg[0]:'';
+  if(seg[1]==='video')return hasil('TikTok','video',seg[2],penggunaTik,'tiktok','TikTok','highlight');
+  if(seg[1]==='photo')return hasil('TikTok','foto/carousel',seg[2],penggunaTik,'tiktok','TikTok','highlight','Foto/carousel: bukan video panjang untuk dipotong.');
+  if(seg[1]==='live'||seg[0]==='live')return hasil('TikTok','live','',penggunaTik,'tiktok','TikTok','highlight');
+  if(penggunaTik&&seg.length===1)return hasil('TikTok','profil','',penggunaTik,'tiktok','TikTok','','Link profil, bukan satu video — buka videonya lalu tempel link itu.');
+  if(host==='vt.tiktok.com'||host==='vm.tiktok.com'||seg.length===1)return hasil('TikTok','link pendek',seg[0],'','tiktok','TikTok','highlight','Link pendek TikTok: tujuan akhirnya (video/akun) belum terbaca tanpa membuka link.');
+  return hasil('TikTok','halaman TikTok','',penggunaTik,'tiktok','TikTok','highlight');
+ }
+ if(host==='instagram.com'||host==='instagr.am'){
+  if(seg[0]==='reel'||seg[0]==='reels')return hasil('Instagram','Reels',seg[1],'','reels','Instagram Reels','highlight');
+  if(seg[0]==='p')return hasil('Instagram','postingan',seg[1],'','reels','Instagram Reels','highlight');
+  if(seg[0]==='tv')return hasil('Instagram','video IGTV',seg[1],'','reels','Instagram Reels','editorial');
+  if(seg[0]==='stories')return hasil('Instagram','Story',seg[2]||'',seg[1]?'@'+seg[1]:'','reels','Instagram Reels','highlight','Story cepat hilang dan sering butuh login.');
+  if(seg[1]==='reel'||seg[1]==='reels')return hasil('Instagram','Reels',seg[2],'@'+seg[0],'reels','Instagram Reels','highlight');
+  if(seg[1]==='p')return hasil('Instagram','postingan',seg[2],'@'+seg[0],'reels','Instagram Reels','highlight');
+  if(seg[0])return hasil('Instagram','profil','','@'+seg[0],'reels','Instagram Reels','','Link profil, bukan satu video — buka Reel/postingannya lalu tempel link itu.');
+  return hasil('Instagram','halaman Instagram','','','reels','Instagram Reels','');
+ }
+ if(host==='facebook.com'||host==='fb.watch'||host==='fb.com'||host==='facebook.watch'){
+  if(host==='fb.watch')return hasil('Facebook','link pendek video',seg[0],'','fbreels','Facebook Reels','highlight','Link pendek Facebook: tujuan akhirnya belum terbaca tanpa membuka link.');
+  if(seg[0]==='watch')return hasil('Facebook','video',q.get('v'),'','fbreels','Facebook Reels','podcast');
+  if(seg[0]==='reel'||seg[0]==='reels')return hasil('Facebook','Reels',seg[1],'','fbreels','Facebook Reels','highlight');
+  if(seg[1]==='videos')return hasil('Facebook','video',seg[2],seg[0],'fbreels','Facebook Reels','podcast');
+  if(seg[0]==='share')return hasil('Facebook','link berbagi',seg[2]||seg[1]||'','','fbreels','Facebook Reels','highlight','Link berbagi Facebook: isi akhirnya belum terbaca tanpa membuka link.');
+  if(q.get('story_fbid'))return hasil('Facebook','postingan',q.get('story_fbid'),'','fbreels','Facebook Reels','highlight');
+  if(seg[0]==='groups'&&seg[2]==='posts')return hasil('Facebook','postingan grup',seg[3],seg[1],'fbreels','Facebook Reels','highlight');
+  if(seg[1]==='posts')return hasil('Facebook','postingan',seg[2],seg[0],'fbreels','Facebook Reels','highlight');
+  if(seg[0]&&seg.length===1)return hasil('Facebook','profil','',seg[0],'fbreels','Facebook Reels','','Link profil/halaman, bukan satu video — buka videonya lalu tempel link itu.');
+  return hasil('Facebook','halaman Facebook','','','fbreels','Facebook Reels','');
+ }
+ if(host==='x.com'||host==='twitter.com'){
+  if(seg[1]==='status')return hasil('X','postingan video/teks',seg[2],seg[0]?'@'+seg[0]:'','tiktok','TikTok','highlight');
+  if(seg[0]==='i'&&seg[1]==='status')return hasil('X','postingan video/teks',seg[2],'','tiktok','TikTok','highlight');
+  if(seg[0]==='i'&&seg[1]==='web'&&seg[2]==='status')return hasil('X','postingan video/teks',seg[3],'','tiktok','TikTok','highlight');
+  if(seg[0]==='i'&&seg[1]==='spaces')return hasil('X','Space (audio live)',seg[2],'','','','podcast');
+  if(seg[0])return hasil('X','profil','','@'+seg[0],'tiktok','TikTok','','Link profil, bukan satu postingan.');
+  return hasil('X','halaman X','','','tiktok','TikTok','');
+ }
+ if(host==='threads.net'||host==='threads.com'){
+  if(seg[1]==='post')return hasil('Threads','postingan',seg[2],seg[0]||'','reels','Instagram Reels','highlight');
+  if(seg[0]==='t')return hasil('Threads','postingan',seg[1],'','reels','Instagram Reels','highlight');
+  if(seg[0])return hasil('Threads','profil','',seg[0],'reels','Instagram Reels','','Link profil, bukan satu postingan.');
+  return hasil('Threads','halaman Threads','','','reels','Instagram Reels','');
+ }
+ var bagianHost=host.split('.');var sld=bagianHost.length>=2?bagianHost[bagianHost.length-2]:'';
+ if(sld==='snackvideo')return hasil('SnackVideo','video',seg[seg.length-1]||'','','tiktok','TikTok','highlight');
+ if(host==='vimeo.com'||host==='player.vimeo.com'){
+  var idVimeo=seg.filter(function(x){return /^\d+$/.test(x);}).pop()||'';
+  return hasil('Vimeo',idVimeo?'video':'halaman Vimeo',idVimeo,'','shorts','YouTube Shorts','sinema');
+ }
+ if(host==='twitch.tv'||host==='clips.twitch.tv'){
+  if(host==='clips.twitch.tv')return hasil('Twitch','klip',seg[0],'','shorts','YouTube Shorts','gaming');
+  if(seg[0]==='videos')return hasil('Twitch','VOD',seg[1],'','shorts','YouTube Shorts','gaming');
+  if(seg[1]==='clip')return hasil('Twitch','klip',seg[2],seg[0],'shorts','YouTube Shorts','gaming');
+  if(seg[0])return hasil('Twitch','kanal live','',seg[0],'shorts','YouTube Shorts','gaming','Link kanal: yang bisa dipotong VOD/klipnya, bukan live yang sedang jalan.');
+  return hasil('Twitch','halaman Twitch','','','shorts','YouTube Shorts','gaming');
+ }
+ if(host==='rumble.com'){
+  d.judulSaran=judulDariSlug(namaFile.replace(/^v[a-z0-9]+-/i,''));
+  if(seg[0]==='embed')return hasil('Rumble','video embed',seg[1],'','shorts','YouTube Shorts','podcast');
+  if(seg[0]==='c'||seg[0]==='user')return hasil('Rumble','kanal','',seg[1]||'','shorts','YouTube Shorts','','Link kanal, bukan satu video — buka videonya lalu tempel link itu.');
+  return hasil('Rumble','video',(namaFile.match(/^(v[a-z0-9]+)-/i)||[])[1]||namaFile,'','shorts','YouTube Shorts','podcast');
+ }
+ if(host==='bilibili.com'||host==='b23.tv'||/\.bilibili\.com$/.test(host)){
+  if(host==='b23.tv')return hasil('Bilibili','link pendek',seg[0],'','shorts','YouTube Shorts','highlight','Link pendek Bilibili: tujuan akhirnya belum terbaca tanpa membuka link.');
+  if(seg[0]==='video')return hasil('Bilibili','video',seg[1],'','shorts','YouTube Shorts','highlight');
+  if(host.indexOf('live.')===0)return hasil('Bilibili','live',seg[0],'','shorts','YouTube Shorts','gaming');
+  return hasil('Bilibili','halaman Bilibili','','','shorts','YouTube Shorts','highlight');
+ }
+ if(host==='docs.google.com')return hasil('Google Docs','dokumen',seg[2]||'','','','','','Dokumen, bukan file video. Unduh videonya dari Drive lalu tempel link file-nya.');
+ if(host==='drive.google.com'){
+  var idDrive=(seg[0]==='file'&&seg[1]==='d')?seg[2]:(q.get('id')||'');
+  return hasil('Google Drive','file',idDrive,'','','','','File Drive: pastikan file milik sendiri/berlisensi dan izin unduhnya terbuka untuk akun sendiri. Link berbagi privat butuh login pemilik.');
+ }
+ if(host==='dropbox.com')return hasil('Dropbox','file',namaFile,'','','','','File Dropbox milik sendiri/berlisensi saja.');
+ if(host==='1drv.ms'||/onedrive\.live\.com$/.test(host)||/sharepoint\.com$/.test(host))return hasil('OneDrive','file',seg[seg.length-1]||'','','','','','File OneDrive milik sendiri/berlisensi saja; link pendek tujuan akhirnya belum terbaca tanpa membuka.');
+ if(sld==='mega')return hasil('MEGA','file',seg[1]||seg[0]||'','','','','','File MEGA milik sendiri/berlisensi saja.');
+ if(sld==='mediafire')return hasil('MediaFire','file',seg[1]||'','','','','','File MediaFire milik sendiri/berlisensi saja; hati-hati iklan/unduhan palsu.');
+ if(EKSTENSI_MEDIA[ext2]){
+  d.judulSaran=judulDariSlug(namaFile);
+  return hasil('File langsung','file '+EKSTENSI_MEDIA[ext2]+' langsung',namaFile,'','','','','Link langsung ke file media di '+host+'; bisa diunduh yt-dlp/curl di mesin sendiri bila milik/berlisensi.');
+ }
+ d.judulSaran=judulDariSlug(namaFile);
+ return d;
+}
+function teksDeteksi(d){
+ if(!d)return '';
+ var L=['🔎 Terdeteksi: '+d.platform+' — '+d.jenis];
+ if(d.id)L.push('ID: '+d.id);
+ if(d.pengguna)L.push('Akun: '+d.pengguna);
+ if(d.host)L.push('Situs: '+d.host);
+ if(d.mulaiDetik!==null&&d.mulaiDetik!==undefined)L.push('Waktu mulai dari link: '+fmt(d.mulaiDetik)+' → tahap 2 terisi mulai dari situ.');
+ if(d.platformBatch)L.push('Tujuan posting terisi otomatis: '+d.platformBatch+(d.gayaSaran?' • gaya saran tahap 3: '+d.gayaSaran:''));
+ if(d.catatan)L.push(d.catatan);
+ L.push('🔒 Dibaca di perangkat ini saja. Link platform bisa terblokir CORS/login/DRM.');
+ return L.join('\n');
+}
+
+/* ===== Tahap 1: Klip Viral — pilih momen dari transkrip ===== */
+var HOOK=['rahasia','jangan','ternyata','kesalahan','gagal','berhasil','uang','gratis','cara','kenapa','pertama kali','paling','terbesar','wajib','stop','dilarang','bukti','fakta','mengejutkan','viral','rugi','untung','juta','miliar','persen','%'];
+function analisa(transkrip,jumlah,durasi,catatan){
+ jumlah=Math.min(20,Math.max(1,parseInt(jumlah,10)||5));
+ durasi=Math.min(180,Math.max(5,parseInt(durasi,10)||60));
+ var baris=[];var tungguSrt=null;
+ String(transkrip||'').split(/\n/).forEach(function(l){l=l.trim();if(!l||l==='WEBVTT')return;
+  var srt=l.match(/^(\d{1,2}:\d{2}:\d{2})[.,]\d+\s*-->/)||l.match(/^(\d{1,2}:\d{2})[.,]\d+\s*-->/);
+  if(srt){tungguSrt=parseWaktu(srt[1]);return;}
+  if(tungguSrt!==null&&!/^\d+$/.test(l)){baris.push({t:tungguSrt,teks:l.replace(/<[^>]+>/g,'')});tungguSrt=null;return;}
+  var m=l.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.+)$/);
+  if(m){var t=parseWaktu(m[1]);if(t!==null)baris.push({t:t,teks:m[2]});}});
+ if(!baris.length)return {error:'Transkrip kosong atau formatnya bukan "00:01:23 teks" per baris (SRT/VTT juga bisa).'};
+ var kata=(catatan||'').toLowerCase().split(',').map(function(s){return s.trim();}).filter(Boolean);
+ baris.forEach(function(b){var rendah=b.teks.toLowerCase();b.skor=0;
+  HOOK.forEach(function(h){var polaHook=/^[a-z]+$/.test(h)?new RegExp('\\b'+h+'\\b'):null;if(polaHook?polaHook.test(rendah):rendah.indexOf(h)>=0)b.skor+=2;});
+  kata.forEach(function(k){if(k&&rendah.indexOf(k)>=0)b.skor+=3;});
+  if(/\d/.test(b.teks))b.skor+=1;
+  if(b.teks.indexOf('?')>=0)b.skor+=1;
+  if(b.teks.length>=40&&b.teks.length<=160)b.skor+=1;});
+ var urut=baris.slice().sort(function(a,b){return b.skor-a.skor;});
+ var dipilih=[];
+ for(var i=0;i<urut.length&&dipilih.length<jumlah;i++){var c=urut[i];
+  if(!dipilih.some(function(d){return Math.abs(d.t-c.t)<durasi;}))dipilih.push(c);}
+ dipilih.sort(function(a,b){return a.t-b.t;});
+ return {klip:dipilih.map(function(c){return {mulai:c.t,selesai:c.t+durasi,skor:c.skor,hook:c.teks.slice(0,120)};})};
+}
+function alasanSkor(teks,catatan){
+ var rendah=String(teks||'').toLowerCase(),alasan=[];
+ HOOK.forEach(function(h){var pola=/^[a-z]+$/.test(h)?new RegExp('\\b'+h+'\\b'):null;
+  if(pola?pola.test(rendah):rendah.indexOf(h)>=0)alasan.push('kata pemikat "'+h+'"');});
+ String(catatan||'').toLowerCase().split(',').map(function(x){return x.trim();}).filter(Boolean)
+  .forEach(function(k){if(rendah.indexOf(k)>=0)alasan.push('sesuai fokus "'+k+'"');});
+ if(/\d/.test(teks))alasan.push('ada angka/bukti konkret');
+ if(String(teks).indexOf('?')>=0)alasan.push('membuka pertanyaan');
+ if(String(teks).length>=40&&String(teks).length<=160)alasan.push('kalimat padat pas klip');
+ return alasan;
+}
+function skorBaris(teks,catatan){
+ var rendah=String(teks||'').toLowerCase(),skor=0;
+ HOOK.forEach(function(h){var pola=/^[a-z]+$/.test(h)?new RegExp('\\b'+h+'\\b'):null;
+  if(pola?pola.test(rendah):rendah.indexOf(h)>=0)skor+=2;});
+ String(catatan||'').toLowerCase().split(',').map(function(x){return x.trim();}).filter(Boolean)
+  .forEach(function(k){if(k&&rendah.indexOf(k)>=0)skor+=3;});
+ if(/\d/.test(teks))skor+=1;
+ if(String(teks).indexOf('?')>=0)skor+=1;
+ if(String(teks).length>=40&&String(teks).length<=160)skor+=1;
+ return skor;
+}
+function analisaSorotan(transkrip,klip,catatan){
+ klip=(klip||[]).slice().sort(function(a,b){return a.mulai-b.mulai;});
+ var baris=[];var tungguSrt=null;
+ String(transkrip||'').split(/\n/).forEach(function(l){l=l.trim();if(!l||l==='WEBVTT')return;
+  var srt=l.match(/^(\d{1,2}:\d{2}:\d{2})[.,]\d+\s*-->/)||l.match(/^(\d{1,2}:\d{2})[.,]\d+\s*-->/);
+  if(srt){tungguSrt=parseWaktu(srt[1]);return;}
+  if(tungguSrt!==null&&!/^\d+$/.test(l)){baris.push({t:tungguSrt,teks:l.replace(/<[^>]+>/g,'')});tungguSrt=null;return;}
+  var m=l.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.+)$/);
+  if(m){var t=parseWaktu(m[1]);if(t!==null)baris.push({t:t,teks:m[2]});}});
+ baris.sort(function(a,b){return a.t-b.t;});
+ baris.forEach(function(b,i){b.skor=skorBaris(b.teks,catatan);
+  b.selesai=(i+1<baris.length)?baris[i+1].t:b.t+15;});
+ var skorTerbaik=klip.reduce(function(m,k){return Math.max(m,k.skor||0);},0);
+ var sorotan=klip.map(function(k){
+  var alasan=alasanSkor(k.hook,catatan);
+  return {mulai:k.mulai,selesai:k.selesai,skor:k.skor,hook:k.hook,terbaik:(k.skor===skorTerbaik),
+   alasan:alasan.length?alasan.join(', '):'momen terkuat di jendelanya'};});
+ function diSorotan(t){return klip.some(function(k){return t>=k.mulai&&t<k.selesai;});}
+ var dilewati=[];
+ baris.forEach(function(b){
+  if(diSorotan(b.t))return;
+  var alasan;
+  if(/^(oke|baik|lanjut|kemudian|selanjutnya|nah|jadi|e{2,}|anu|ehm)\b/i.test(b.teks))
+   alasan='transisi/filler, tidak ada hook kuat';
+  else if(b.skor>=4)alasan='skor cukup, tetapi kalah/bentrok jendela sorotan yang lebih kuat';
+  else if(b.skor>0)alasan='hook lemah, kalah skor dari sorotan terpilih';
+  else alasan='tidak ada kata pemikat/angka/pertanyaan';
+  var akhir=dilewati[dilewati.length-1];
+  if(akhir&&b.t<=akhir.selesai+1&&akhir.alasan===alasan){
+   akhir.selesai=Math.max(akhir.selesai,b.selesai);akhir.skor=Math.max(akhir.skor,b.skor);}
+  else dilewati.push({mulai:b.t,selesai:b.selesai,skor:b.skor,contoh:b.teks.slice(0,90),alasan:alasan});
+ });
+ return {sorotan:sorotan,dilewati:dilewati,
+  ringkasan:sorotan.length+' sorotan terpilih, '+dilewati.length+' bagian dilewati. Agent memilih clip terbaik: '+
+   (sorotan.filter(function(x){return x.terbaik;}).map(function(x){return fmt(x.mulai)+'–'+fmt(x.selesai)+' (skor '+x.skor+')';}).join(', ')||'-')+'.'};
+}
+function skorJendelaAV(energi,gerak,langkah,durasiTarget,durasiVideo){
+ energi=energi||[];gerak=gerak||[];langkah=langkah||0.5;
+ var n=Math.max(energi.length,gerak.length);if(!n)return [];
+ var total=durasiVideo||n*langkah;
+ var target=Math.max(langkah,Math.min(durasiTarget||30,total));
+ var perJendela=Math.max(1,Math.round(target/langkah));
+ var maksE=Math.max.apply(null,energi.concat([0.000001]));
+ var maksG=Math.max.apply(null,gerak.concat([0.000001]));
+ var hasil=[];
+ for(var awal=0;awal<n;awal+=perJendela){
+  var akhir=Math.min(n,awal+perJendela),jmlE=0,jmlG=0,cntE=0,cntG=0;
+  for(var i=awal;i<akhir;i++){
+   if(i<energi.length){jmlE+=energi[i]/maksE;cntE++;}
+   if(i<gerak.length){jmlG+=gerak[i]/maksG;cntG++;}
+  }
+  var skorSuara=cntE?Math.round(100*jmlE/cntE):0;
+  var skorGerak=cntG?Math.round(100*jmlG/cntG):0;
+  var adaSuara=cntE>0&&maksE>0.001,adaGerak=cntG>0&&maksG>0.001;
+  var skor=(adaSuara&&adaGerak)?Math.round((skorSuara+skorGerak)/2):(adaSuara?skorSuara:skorGerak);
+  hasil.push({mulai:Math.round(awal*langkah*10)/10,
+   selesai:Math.round(Math.min(total,akhir*langkah)*10)/10,
+   skorSuara:skorSuara,skorGerak:skorGerak,skor:skor,adaSuara:adaSuara,adaGerak:adaGerak});
+ }
+ return hasil;
+}
+function pilihSorotanAV(energi,gerak,langkah,durasiTarget,durasiVideo){
+ var jendela=skorJendelaAV(energi,gerak,langkah,durasiTarget,durasiVideo);
+ if(!jendela.length)return null;
+ var terbaik=jendela.slice().sort(function(a,b){return b.skor-a.skor;})[0];
+ function alasan(j,terpilih){
+  var bagian=[];
+  if(j.adaSuara)bagian.push(j.skorSuara>=60?'suara hidup':(j.skorSuara>=30?'suara sedang':'suara pelan'));
+  if(j.adaGerak)bagian.push(j.skorGerak>=60?'gerak ramai':(j.skorGerak>=30?'gerak sedang':'gerak minim'));
+  if(!bagian.length)bagian.push('tidak ada suara/gerak terbaca');
+  return bagian.join(', ')+(terpilih?' — skor gabungan tertinggi':' — kalah skor gabungan dari sorotan');
+ }
+ return {terbaik:Object.assign({},terbaik,{alasan:alasan(terbaik,true)}),
+  dilewati:jendela.filter(function(j){return j!==terbaik;}).map(function(j){
+   return Object.assign({},j,{alasan:alasan(j,false)});}),
+  jendela:jendela};
+}
+/* ===== Agent lebih pintar: gabungan transkrip+suara+gerak, agent sendiri pemilik ===== */
+function parseBarisTranskrip(transkrip){
+ var baris=[],tungguSrt=null;
+ String(transkrip||'').split(/\n/).forEach(function(l){l=l.trim();if(!l||l==='WEBVTT')return;
+  var srt=l.match(/^(\d{1,2}:\d{2}:\d{2})[.,]\d+\s*-->/)||l.match(/^(\d{1,2}:\d{2})[.,]\d+\s*-->/);
+  if(srt){tungguSrt=parseWaktu(srt[1]);return;}
+  if(tungguSrt!==null&&!/^\d+$/.test(l)){baris.push({t:tungguSrt,teks:l.replace(/<[^>]+>/g,'')});tungguSrt=null;return;}
+  var m=l.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.+)$/);
+  if(m){var t=parseWaktu(m[1]);if(t!==null)baris.push({t:t,teks:m[2]});}});
+ return baris.sort(function(a,b){return a.t-b.t;});
+}
+function gabungSorotan(o){
+ o=o||{};
+ var durasiTarget=Math.min(180,Math.max(5,parseInt(o.durasiKlip,10)||60));
+ var jumlah=Math.min(20,Math.max(1,parseInt(o.jumlah,10)||5));
+ var baris=parseBarisTranskrip(o.transkrip);
+ baris.forEach(function(b){b.skor=skorBaris(b.teks,o.catatan||'');});
+ var maksSkorBaris=baris.reduce(function(m,b){return Math.max(m,b.skor);},0);
+ var durasiVideo=o.durasiVideo||Math.max((o.energi||[]).length,(o.gerak||[]).length)*(o.langkah||0.5);
+ var jendelaAnalisis=durasiVideo>0?Math.min(durasiTarget,Math.max(3,durasiVideo/6)):durasiTarget;
+ var jendelaAV=skorJendelaAV(o.energi||[],o.gerak||[],o.langkah||0.5,jendelaAnalisis,durasiVideo||0);
+ var kandidat=[];
+ function tambah(mulai,selesai,hook){
+  mulai=Math.max(0,Math.round(mulai*10)/10);selesai=Math.round(selesai*10)/10;
+  if(!(selesai>mulai))return;
+  var ada=kandidat.filter(function(k){return Math.abs(k.mulai-mulai)<1&&Math.abs(k.selesai-selesai)<1;})[0];
+  if(ada){if(hook&&!ada.hook)ada.hook=hook;return;}
+  kandidat.push({mulai:mulai,selesai:selesai,hook:hook||''});
+ }
+ (o.klipTranskrip||[]).forEach(function(k){tambah(k.mulai,k.selesai,k.hook);});
+ jendelaAV.forEach(function(j){
+  var akhirKandidat=Math.min(durasiVideo||j.selesai,j.mulai+durasiTarget);
+  var panjangWajar=Math.min(durasiTarget,durasiVideo||durasiTarget)*0.8;
+  if(j.mulai>0&&akhirKandidat-j.mulai<panjangWajar)return;
+  tambah(j.mulai,akhirKandidat,'');});
+ if(!kandidat.length)return null;
+ kandidat.forEach(function(k){
+  var diDalam=baris.filter(function(b){return b.t>=k.mulai&&b.t<k.selesai;});
+  var terkuat=diDalam.slice().sort(function(a,b){return b.skor-a.skor;})[0];
+  if(terkuat&&!k.hook)k.hook=terkuat.teks.slice(0,120);
+  k.skorTranskrip=(baris.length&&maksSkorBaris>0)?Math.round(100*(terkuat?terkuat.skor:0)/maksSkorBaris):null;
+  var avTumpang=jendelaAV.filter(function(j){return k.mulai<j.selesai&&j.mulai<k.selesai;});
+  function rataTertimbang(kunci,adaKunci){
+   var jml=0,bobot=0;
+   avTumpang.forEach(function(j){if(!j[adaKunci])return;
+    var tumpang=Math.min(k.selesai,j.selesai)-Math.max(k.mulai,j.mulai);
+    if(tumpang>0){jml+=j[kunci]*tumpang;bobot+=tumpang;}});
+   return bobot?Math.round(jml/bobot):null;
+  }
+  k.skorSuara=rataTertimbang('skorSuara','adaSuara');
+  k.skorGerak=rataTertimbang('skorGerak','adaGerak');
+  var bagian=[];
+  if(k.skorTranskrip!==null)bagian.push([k.skorTranskrip,0.5,'transkrip']);
+  if(k.skorSuara!==null)bagian.push([k.skorSuara,0.25,'suara']);
+  if(k.skorGerak!==null)bagian.push([k.skorGerak,0.25,'gerak']);
+  var bobot=bagian.reduce(function(s,x){return s+x[1];},0)||1;
+  k.skor=bagian.length?Math.round(bagian.reduce(function(s,x){return s+x[0]*x[1];},0)/bobot):0;
+  k.sumberSkor=bagian.map(function(x){return x[2];});
+  var alasan=[];
+  if(k.skorTranskrip!==null)alasan.push(k.skorTranskrip>=60?'hook transkrip kuat':(k.skorTranskrip>0?'hook transkrip ada':'transkrip tanpa hook'));
+  if(k.skorSuara!==null)alasan.push(k.skorSuara>=60?'suara hidup':(k.skorSuara>=30?'suara sedang':'suara pelan'));
+  if(k.skorGerak!==null)alasan.push(k.skorGerak>=60?'gerak ramai':(k.skorGerak>=30?'gerak sedang':'gerak minim'));
+  k.alasan=alasan.join(', ')||'tidak ada sinyal terbaca';
+ });
+ var urut=kandidat.slice().sort(function(a,b){return b.skor-a.skor||a.mulai-b.mulai;});
+ var terpilih=[];
+ urut.forEach(function(k){
+  if(terpilih.length>=jumlah)return;
+  if(!terpilih.some(function(t){return k.mulai<t.selesai&&t.mulai<k.selesai;}))terpilih.push(k);
+ });
+ var skorTerbaik=terpilih.reduce(function(m,k){return Math.max(m,k.skor);},0);
+ terpilih.forEach(function(k){k.terbaik=(k.skor===skorTerbaik);});
+ terpilih.sort(function(a,b){return a.mulai-b.mulai;});
+ var dilewati=kandidat.filter(function(k){return terpilih.indexOf(k)<0;})
+  .sort(function(a,b){return a.mulai-b.mulai;})
+  .map(function(k){return Object.assign({},k,{alasan:k.alasan+' — kalah skor gabungan dari sorotan terpilih'});});
+ var terbaik=terpilih.slice().sort(function(a,b){return b.skor-a.skor;})[0]||null;
+ var gerakTertinggi=jendelaAV.reduce(function(m,j){return Math.max(m,j.adaGerak?j.skorGerak:0);},0);
+ if(terbaik&&terbaik.skorGerak!==null&&gerakTertinggi>=50&&terbaik.skorGerak>=gerakTertinggi-5)
+  terbaik.alasan+=' — sorotan terpilih karena gerak tertinggi';
+ else if(terbaik&&gerakTertinggi>=50&&jendelaAV.some(function(j){return j.skorGerak===gerakTertinggi&&terbaik.mulai<j.selesai&&j.mulai<terbaik.selesai;}))
+  terbaik.alasan+=' — memuat bagian gerak tertinggi';
+ return {sorotan:terpilih,dilewati:dilewati,terbaik:terbaik,jendelaAV:jendelaAV,jendelaAnalisisDetik:jendelaAnalisis,
+  ringkasan:terpilih.length+' sorotan terpilih dari gabungan '+
+   ((terbaik&&terbaik.sumberSkor.join('+'))||'sinyal')+', '+dilewati.length+' bagian dilewati.'};
+}
+function validasiAlamatAgent(alamat){
+ alamat=String(alamat||'').trim();
+ if(!alamat)return {ok:false,error:'Isi alamat agent sendiri dulu, atau salin tugasnya ke agent pemilik.'};
+ var u;
+ try{u=new URL(alamat);}catch(e){return {ok:false,error:'Alamat agent tidak valid. Contoh: https://hermes-wb.nama-tailnet.ts.net/clip'};}
+ if(u.username||u.password)return {ok:false,error:'Jangan taruh nama pengguna/password/token di alamat agent. Pakai jalur privat pemilik (mis. Tailscale), bukan secret di aplikasi publik.'};
+ var kunciTerlarang=['api_key','apikey','key','token','access_token','secret','password'];
+ for(var i=0;i<kunciTerlarang.length;i++)
+  if(u.searchParams.has(kunciTerlarang[i]))return {ok:false,error:'Jangan taruh API key/token di alamat agent. Aplikasi publik ini tidak menyimpan secret.'};
+ var lokal=(u.hostname==='localhost'||u.hostname==='127.0.0.1'||u.hostname==='[::1]'||u.hostname==='::1');
+ if(u.protocol==='http:'&&!lokal)return {ok:false,error:'Alamat HTTP publik ditolak. Pakai HTTPS (mis. Tailscale Serve https://hermes-wb....ts.net/clip) atau http://localhost untuk agent di perangkat yang sama. Jangan buka port VPS ke publik.'};
+ if(u.protocol!=='https:'&&u.protocol!=='http:')return {ok:false,error:'Alamat agent harus HTTPS, atau HTTP khusus localhost.'};
+ return {ok:true,url:u.href,lokal:lokal,tailnet:/\.ts\.net$/i.test(u.hostname)};
+}
+function buatPayloadAgent(o){
+ o=o||{};
+ return {
+  tugas:'analisa-sorotan-studio-klip',
+  instruksi:'Pilih satu rentang clip vertikal terbaik dari data ini. Balas HANYA JSON {"mulai":detik,"selesai":detik,"hook":"kalimat hook","alasan":"kenapa sorotan ini, sebut transkrip/suara/gerak"}. Jangan karang isi di luar transkrip/sinyal yang diberikan.',
+  sumber:o.sumber||'',platform:o.platform||'',jenis:o.jenis||'',
+  durasiVideoDetik:o.durasiVideoDetik||null,durasiKlipDetik:o.durasiKlipDetik||60,
+  style:o.style||'',fokus:o.fokus||'',
+  transkrip:String(o.transkrip||'').slice(0,20000),
+  sorotanLokal:(o.sorotan||[]).map(function(k){return {mulai:k.mulai,selesai:k.selesai,
+   skor:k.skor,skorTranskrip:(k.skorTranskrip===undefined?null:k.skorTranskrip),
+   skorSuara:(k.skorSuara===undefined?null:k.skorSuara),
+   skorGerak:(k.skorGerak===undefined?null:k.skorGerak),hook:k.hook||'',alasan:k.alasan||''};}),
+  dilewatiLokal:(o.dilewati||[]).slice(0,20).map(function(k){return {mulai:k.mulai,selesai:k.selesai,skor:k.skor,alasan:k.alasan||''};})
+ };
+}
+function parseJawabanAgent(teks){
+ var mentah=String(teks||'').trim();
+ if(!mentah)return {error:'Jawaban agent kosong.'};
+ mentah=mentah.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+ var awal=mentah.indexOf('{'),akhir=mentah.lastIndexOf('}');
+ if(awal<0||akhir<=awal)return {error:'Jawaban agent bukan JSON. Minta agent membalas {"mulai":detik,"selesai":detik,"hook":"...","alasan":"..."}.'};
+ var data;
+ try{data=JSON.parse(mentah.slice(awal,akhir+1));}catch(e){return {error:'JSON jawaban agent rusak, tidak bisa dipakai.'};}
+ var k=(data.klip&&data.klip[0])||data.sorotan&&data.sorotan[0]||data;
+ var mulai=Number(k.mulai),selesai=Number(k.selesai);
+ if(!isFinite(mulai)||!isFinite(selesai)||mulai<0||!(selesai>mulai))
+  return {error:'Rentang jawaban agent tidak valid: mulai harus >= 0 dan selesai lebih besar dari mulai (dalam detik).'};
+ if(selesai-mulai>600)return {error:'Rentang jawaban agent lebih dari 10 menit, ditolak. Minta clip maksimal 10 menit.'};
+ return {mulai:Math.round(mulai*10)/10,selesai:Math.round(selesai*10)/10,
+  hook:String(k.hook||k.judul||'').slice(0,160),alasan:String(k.alasan||'dipilih agent sendiri').slice(0,300)};
+}
+function formatTranskripSuara(segmen){
+ return (segmen||[]).filter(function(s){return s&&String(s.teks||'').trim();})
+  .map(function(s){return fmt(Math.max(0,s.t||0))+' '+String(s.teks).trim();}).join('\n');
+}
+function dukunganTranskripsiBrowser(w){
+ w=w||{};
+ return !!(w.SpeechRecognition||w.webkitSpeechRecognition);
+}
+/* ===== Voice over AI: utamakan perempuan Jawa medok Ngapak, lalu Indonesia natural ===== */
+function adalahSuaraJawaMedok(suara){
+ if(!suara)return false;
+ var nama=String(suara.name||'').toLowerCase(),lang=String(suara.lang||'').toLowerCase().replace('_','-');
+ return lang==='jv'||lang.indexOf('jv-')===0||/jawa|javanese|ngapak|medok|banyumas|cilacap|tegal|purwokerto|purbalingga|kebumen|brebes|pemalang/.test(nama);
+}
+function adalahSuaraPerempuan(suara){
+ if(!suara)return false;
+ var nama=String(suara.name||'').toLowerCase();
+ return /female|wanita|perempuan|gadis|zira|damayanti|sari|dewi|ayu|rina|fitri|putri|wulan|laras|sekarsari|asri|intan|maya/.test(nama);
+}
+function skorSuaraNatural(suara,bahasaTujuan){
+ if(!suara)return -999;
+ var nama=String(suara.name||'').toLowerCase(),lang=String(suara.lang||'').toLowerCase().replace('_','-');
+ var skor=0,tujuan=String(bahasaTujuan||'').toLowerCase();
+ if((!tujuan||tujuan==='jv')&&adalahSuaraJawaMedok(suara))skor+=320;
+ if(tujuan&&tujuan!=='jv'&&lang===tujuan)skor+=320;
+ else if(tujuan&&tujuan!=='jv'&&lang.indexOf(tujuan+'-')===0)skor+=300;
+ if(lang==='id-id')skor+=110;else if(lang.indexOf('id')===0)skor+=90;else if(lang.indexOf('ms')===0)skor+=35;
+ if(adalahSuaraPerempuan(suara))skor+=70;
+ if(/natural|neural|online|premium|enhanced|wavenet|journey|studio/.test(nama))skor+=60;
+ if(/google/.test(nama))skor+=35;
+ if(/microsoft/.test(nama))skor+=28;
+ if(/samsung/.test(nama))skor+=18;
+ if(/male|pria|laki|andika|ardi|budi|agus|joko|bambang/.test(nama)&&!adalahSuaraPerempuan(suara))skor-=45;
+ if(suara.default)skor+=6;
+ if(suara.localService===false)skor+=12;
+ if(/compact|espeak|robot|synthetic|festival|flite|pico/.test(nama))skor-=80;
+ return skor;
+}
+function urutSuaraNatural(daftar,bahasaTujuan){
+ return (daftar||[]).slice().sort(function(a,b){return skorSuaraNatural(b,bahasaTujuan)-skorSuaraNatural(a,bahasaTujuan);});
+}
+function pilihSuaraTerbaik(daftar,bahasaTujuan){
+ var urut=urutSuaraNatural(daftar,bahasaTujuan);
+ return urut.length?urut[0]:null;
+}
+function labelSuaraNatural(suara){
+ if(!suara)return 'suara bawaan HP';
+ var nama=String(suara.name||'Suara'),lang=String(suara.lang||'');
+ var mutu=/natural|neural|online|premium|enhanced|wavenet|journey|studio/i.test(nama)?'natural':(/google|microsoft|samsung/i.test(nama)?'jernih':'standar HP');
+ var ciri=[];
+ if(adalahSuaraJawaMedok(suara))ciri.push('Jawa medok');
+ if(adalahSuaraPerempuan(suara))ciri.push('perempuan');
+ ciri.push(mutu);
+ return nama+(lang?' ('+lang+')':'')+' — '+ciri.join(', ');
+}
+
+function contohSuaraBahasa(kode){
+ var contoh={
+  jv:'Halo lur, kie contoh voice over Studio Klip Mang Ojay. Swarane santai, medok, lan nyaman dirungokna.',
+  id:'Halo, ini contoh voice over Studio Klip Mang Ojay. Suaranya jernih, santai, dan nyaman didengar.',
+  en:'Hello, this is a Studio Klip Mang Ojay voice over preview. It sounds clear, relaxed, and comfortable to listen to.',
+  ar:'مرحبًا، هذا مثال على التعليق الصوتي في ستوديو كليب مانغ أوجاي. الصوت واضح ومريح.',
+  zh:'你好，这是 Mang Ojay 短视频工作室的配音示例。声音清晰、放松，听起来很舒服。',
+  ja:'こんにちは、これはスタジオクリップ・マンオジャイのナレーション例です。声は明瞭で、落ち着いていて聞きやすいです。',
+  ko:'안녕하세요, 이것은 스튜디오 클립 망 오자이의 음성 예시입니다. 목소리가 맑고 편안하게 들립니다.',
+  hi:'नमस्ते, यह स्टूडियो क्लिप मांग ओजय की आवाज़ का उदाहरण है। आवाज़ साफ़, शांत और सुनने में आरामदायक है।',
+  es:'Hola, este es un ejemplo de voz en off de Studio Klip Mang Ojay. Suena claro, relajado y agradable.',
+  fr:'Bonjour, voici un exemple de voix off de Studio Klip Mang Ojay. La voix est claire, détendue et agréable.',
+  de:'Hallo, dies ist ein Beispiel für eine Voiceover-Stimme von Studio Klip Mang Ojay. Sie klingt klar, entspannt und angenehm.',
+  pt:'Olá, este é um exemplo de narração do Studio Klip Mang Ojay. A voz é clara, relaxada e agradável.',
+  ru:'Здравствуйте, это пример закадрового голоса Studio Klip Mang Ojay. Голос ясный, спокойный и приятный.',
+  th:'สวัสดี นี่คือตัวอย่างเสียงพากย์ของ Studio Klip Mang Ojay เสียงชัดเจน ผ่อนคลาย และฟังสบาย',
+  vi:'Xin chào, đây là ví dụ giọng đọc của Studio Klip Mang Ojay. Giọng rõ ràng, thư giãn và dễ nghe.',
+  tr:'Merhaba, bu Studio Klip Mang Ojay seslendirme örneğidir. Ses net, rahat ve dinlemesi keyiflidir.',
+  it:'Ciao, questo è un esempio di voce fuori campo di Studio Klip Mang Ojay. La voce è chiara, rilassata e piacevole.',
+  nl:'Hallo, dit is een voorbeeld van een voice-over van Studio Klip Mang Ojay. De stem klinkt helder, ontspannen en prettig.',
+  ms:'Halo, ini contoh suara latar Studio Klip Mang Ojay. Suaranya jelas, santai dan sedap didengar.',
+  su:'Halo, ieu conto sora voice over Studio Klip Mang Ojay. Sorana jelas, santai, sareng raos didangu.',
+  fil:'Kumusta, ito ay halimbawa ng voice over ng Studio Klip Mang Ojay. Malinaw, relaks, at kaaya-ayang pakinggan.',
+  pl:'Cześć, to jest przykład głosu lektora Studio Klip Mang Ojay. Brzmi wyraźnie, spokojnie i przyjemnie.',
+  uk:'Вітаю, це приклад закадрового голосу Studio Klip Mang Ojay. Голос ясний, спокійний і приємний.',
+  fa:'سلام، این نمونه صدای گوینده استودیو کلیپ مانگ اوجای است. صدا واضح، آرام و دلنشین است.',
+  ur:'السلام علیکم، یہ اسٹوڈیو کلپ مانگ اوجے کی آواز کی مثال ہے۔ آواز صاف، پُرسکون اور خوشگوار ہے۔',
+  bn:'হ্যালো, এটি স্টুডিও ক্লিপ মাং ওজয়ের ভয়েস ওভারের উদাহরণ। কণ্ঠ পরিষ্কার, শান্ত এবং শুনতে আরামদায়ক।',
+  sw:'Habari, huu ni mfano wa sauti ya Studio Klip Mang Ojay. Sauti ni wazi, tulivu na nzuri kusikiliza.'
+ };
+ var kodeBersih=String(kode||'').toLowerCase().split('-')[0];
+ return contoh[kodeBersih]||(namaBahasa(kodeBersih)+' — Studio Klip Mang Ojay.');
+}
+function kelompokSuara(daftar,bahasaTujuan){
+ var urut=urutSuaraNatural(daftar,bahasaTujuan),sisa=urut.slice(),kelompok=[];
+ function ambil(label,syarat){
+  var cocok=sisa.filter(syarat);
+  if(cocok.length){kelompok.push({label:label,suara:cocok});sisa=sisa.filter(function(v){return cocok.indexOf(v)<0;});}
+ }
+ ambil('Jawa medok / Ngapak',function(v){return adalahSuaraJawaMedok(v);});
+ ambil('Natural / Neural / Online',function(v){return /natural|neural|online|premium|enhanced|wavenet|journey|studio/i.test(v.name||'');});
+ var bahasa={};
+ sisa.forEach(function(v){
+  var kode=String(v.lang||'lain').toLowerCase().split('-')[0]||'lain';
+  if(!bahasa[kode])bahasa[kode]=[];
+  bahasa[kode].push(v);
+ });
+ Object.keys(bahasa).sort(function(a,b){
+  if(a===bahasaTujuan)return -1;if(b===bahasaTujuan)return 1;
+  if(a==='id')return -1;if(b==='id')return 1;
+  return a.localeCompare(b);
+ }).forEach(function(kode){
+  kelompok.push({label:'Bahasa '+namaBahasa(kode),suara:bahasa[kode]});
+ });
+ return kelompok;
+}
+function segmenVoiceOver(transkrip,mulai,selesai,teksCadangan){
+ mulai=Math.max(0,+mulai||0);selesai=+selesai||0;
+ var baris=parseBarisTranskrip(transkrip||'');
+ var segmen=baris.filter(function(b){return b.t>=mulai-0.01&&(!selesai||b.t<selesai)&&String(b.teks||'').trim();})
+  .map(function(b){return {offset:Math.max(0,Math.round((b.t-mulai)*10)/10),teks:String(b.teks).replace(/\s+/g,' ').trim()};});
+ if(!segmen.length&&baris.length){
+  var dekat=baris.slice().sort(function(a,b){return Math.abs(a.t-mulai)-Math.abs(b.t-mulai);})[0];
+  if(dekat)segmen=[{offset:0,teks:String(dekat.teks).trim()}];
+ }
+ if(!segmen.length){
+  var polos=String(transkrip||'').replace(/^\s*\d{1,2}:\d{2}(?::\d{2})?\s*/gm,'').replace(/\s+/g,' ').trim();
+  var teks=polos||String(teksCadangan||'').trim();
+  if(teks)segmen=[{offset:0,teks:teks.slice(0,1200)}];
+ }
+ return segmen.slice(0,80);
+}
+function teksVoiceOver(transkrip,mulai,selesai,teksCadangan){
+ return segmenVoiceOver(transkrip,mulai,selesai,teksCadangan).map(function(x){return x.teks;}).join(' ');
+}
+function tempoVoiceOver(teks,durasiDetik){
+ var kata=String(teks||'').trim().split(/\s+/).filter(Boolean).length;
+ if(!kata||!(durasiDetik>0))return 0.96;
+ var perlu=kata/2.35/durasiDetik;
+ return Math.round(Math.min(1.18,Math.max(0.82,perlu))*100)/100;
+}
+/* ===== AI penerjemah voice + subtitle: browser lokal bila tersedia, Jawa medok lokal ===== */
+var NAMA_BAHASA={jv:'Jawa medok / Ngapak',id:'Indonesia',en:'Inggris',ar:'Arab',zh:'Mandarin',ja:'Jepang',ko:'Korea',hi:'Hindi',es:'Spanyol',fr:'Prancis',de:'Jerman',pt:'Portugis',ru:'Rusia',th:'Thailand',vi:'Vietnam',tr:'Turki',it:'Italia',nl:'Belanda',ms:'Melayu',su:'Sunda',ace:'Aceh',ban:'Bali',bjn:'Banjar',bug:'Bugis',gor:'Gorontalo',mad:'Madura',mak:'Makassar',min:'Minangkabau',nia:'Nias',rej:'Rejang',sas:'Sasak',fil:'Filipino',tl:'Tagalog'};
+var KODE_BAHASA_DUNIA=('aa ab ae af ak am an ar as av ay az ba be bg bh bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu fa ff fi fj fo fr fy ga gd gl gn gu gv ha he hi ho hr ht hu hy ia id ie ig ii ik io is it iu ja jv ka kg ki kj kk kl km kn ko kr ks ku kv kw ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu ace ban bjn bug ceb fil gor haw hmn ilo kok mad mai mak min nia nso pam rej sas war').split(' ');
+function daftarBahasaDunia(){return KODE_BAHASA_DUNIA.slice();}
+function namaBahasa(kode){
+ kode=String(kode||'').toLowerCase().split('-')[0];
+ if(!kode)return 'bahasa asli';
+ if(NAMA_BAHASA[kode])return NAMA_BAHASA[kode];
+ try{
+  var nama=new Intl.DisplayNames(['id'],{type:'language'}).of(kode);
+  if(nama&&nama.toLowerCase()!==kode)return nama.charAt(0).toUpperCase()+nama.slice(1);
+ }catch(e){}
+ try{
+  var namaEn=new Intl.DisplayNames(['en'],{type:'language'}).of(kode);
+  if(namaEn)return namaEn;
+ }catch(e){}
+ return kode.toUpperCase();
+}
+function tebakBahasaTeksDetail(teks){
+ teks=String(teks||'');
+ function hasil(kode,kepercayaan,cara){return {kode:kode,kepercayaan:kepercayaan,cara:cara||'aksara/heuristik lokal'};}
+ if(/[\u3040-\u30ff]/.test(teks))return hasil('ja',0.98);
+ if(/[\uac00-\ud7af]/.test(teks))return hasil('ko',0.98);
+ if(/[\u4e00-\u9fff]/.test(teks))return hasil('zh',0.95);
+ if(/[\u0e00-\u0e7f]/.test(teks))return hasil('th',0.98);
+ if(/[\u0e80-\u0eff]/.test(teks))return hasil('lo',0.98);
+ if(/[\u1780-\u17ff]/.test(teks))return hasil('km',0.98);
+ if(/[\u1000-\u109f]/.test(teks))return hasil('my',0.98);
+ if(/[\u0590-\u05ff]/.test(teks))return hasil('he',0.98);
+ if(/[\u0370-\u03ff]/.test(teks))return hasil('el',0.98);
+ if(/[\u0530-\u058f]/.test(teks))return hasil('hy',0.98);
+ if(/[\u10a0-\u10ff]/.test(teks))return hasil('ka',0.98);
+ if(/[\u1200-\u137f]/.test(teks))return hasil('am',0.98);
+ if(/[\u0980-\u09ff]/.test(teks))return hasil('bn',0.98);
+ if(/[\u0b80-\u0bff]/.test(teks))return hasil('ta',0.98);
+ if(/[\u0c00-\u0c7f]/.test(teks))return hasil('te',0.98);
+ if(/[\u0c80-\u0cff]/.test(teks))return hasil('kn',0.98);
+ if(/[\u0d00-\u0d7f]/.test(teks))return hasil('ml',0.98);
+ if(/[\u0a80-\u0aff]/.test(teks))return hasil('gu',0.98);
+ if(/[\u0a00-\u0a7f]/.test(teks))return hasil('pa',0.98);
+ if(/[\u0b00-\u0b7f]/.test(teks))return hasil('or',0.98);
+ if(/[\u0d80-\u0dff]/.test(teks))return hasil('si',0.98);
+ if(/[\u0900-\u097f]/.test(teks)){
+  if(/\b(आहे|आणि|नाही|माझा|तुम्ही|काय)\b/.test(teks))return hasil('mr',0.82);
+  if(/\b(छ|र|हो|गर्नु|तपाईं)\b/.test(teks))return hasil('ne',0.78);
+  return hasil('hi',0.9);
+ }
+ if(/[\u0600-\u06ff]/.test(teks)){
+  if(/[ٹڈڑے]/.test(teks))return hasil('ur',0.92);
+  if(/[پښځڅ]/.test(teks))return hasil('ps',0.88);
+  if(/[پچگژ]/.test(teks))return hasil('fa',0.9);
+  return hasil('ar',0.94);
+ }
+ if(/[\u0400-\u04ff]/.test(teks)){
+  if(/[іїєґІЇЄҐ]/.test(teks))return hasil('uk',0.95);
+  if(/[ўЎ]/.test(teks))return hasil('be',0.95);
+  if(/[ѓќЃЌ]/.test(teks))return hasil('mk',0.92);
+  if(/[ђљњџЂЉЊЏ]/.test(teks))return hasil('sr',0.92);
+  if(/[ъЪ]/.test(teks)&&!/[ыэёЫЭЁ]/.test(teks))return hasil('bg',0.82);
+  if(/[әғқңөұүһіӘҒҚҢӨҰҮҺІ]/.test(teks))return hasil('kk',0.9);
+  return hasil('ru',0.9);
+ }
+ var rendah=' '+teks.toLowerCase().replace(/[^\p{L}\p{M}\s'-]/gu,' ')+' ';
+ var kata={
+  jv:'inyong rika kie kuwe ora wis urung arep bae maning saiki mengko ngapa kepriye dhuwit wong sing karo kanggo sekang',
+  su:'abdi anjeun hatur nuhun mangga punten teu keur sareng kanggo ti ieu eta moal hoyong',
+  mad:'engkok ba na kaula sampeyan ta kadiya dhika sateya',
+  min:'ambo awak ndak iyo alah bana lai den ang kito',
+  ace:'lon gata teurimong geunaseh hana ka neu',
+  ban:'tiang ragane suksma nggih sampun wenten',
+  bjn:'ulun pian kada handak lawan gasan',
+  id:'yang dan ini itu tidak saya kamu dengan untuk dari adalah bisa sudah akan jangan cara suara',
+  ms:'yang dan ini itu tidak saya awak dengan untuk dari adalah boleh sudah akan jangan',
+  en:'the and this that you with for from is are can will how voice secret never',
+  es:'el la los las y de que en un una es por con para como gracias hola',
+  fr:'le la les et de que dans un une est pour avec comme merci bonjour',
+  de:'der die das und ist ein eine mit für von zu den nicht ich danke',
+  pt:'o a os as e de que em um uma é para com como obrigado olá',
+  it:'il la gli le e di che in un una è per con come grazie ciao',
+  nl:'de het een en van ik te dat die in een hij het niet zijn dank',
+  tr:'bir ve bu da de ne için gibi çok teşekkür merhaba',
+  vi:'và là của tôi bạn không có trong cho với cảm ơn xin chào',
+  pl:'i w nie to się na z do że jak dziękuję cześć',
+  cs:'a v se na je to že s z do jak děkuji ahoj',
+  sk:'a v sa na je to že s z do ako ďakujem ahoj',
+  hr:'i u je se na za od do kako hvala bok',
+  sl:'in v je se na za od do kako hvala živjo',
+  da:'og i det er som på til af for med tak hej',
+  sv:'och i det är som på till av för med tack hej',
+  no:'og i det er som på til av for med takk hei',
+  fi:'ja on ei että se kun niin kuin kiitos hei',
+  et:'ja on ei et see kui nii nagu aitäh tere',
+  lv:'un ir nav ka tas kā paldies sveiki',
+  lt:'ir yra ne kad tai kaip ačiū labas',
+  hu:'és a az van nem hogy el meg köszönöm szia',
+  ro:'și în este nu că la cu pentru mulțumesc salut',
+  sq:'dhe është nuk që në me për faleminderit përshëndetje',
+  tl:'ang at ito ay hindi ako ikaw sa ng para salamat kumusta',
+  fil:'ang at ito ay hindi ako ikaw sa ng para salamat kumusta',
+  sw:'na ya ni kwa katika asante habari',
+  ha:'da na ne a cikin godiya sannu',
+  yo:'ati ni fun ninu e se bawo',
+  ig:'na nke bụ maka n daalụ ndewo',
+  zu:'futhi kanye ngiyabonga sawubona',
+  xh:'kwaye enkosi molo',
+  af:'en die is nie ek jy vir met dankie hallo',
+  so:'iyo waa aan ku mahadsanid salaam',
+  ca:'i el la els les és per amb gràcies hola',
+  eu:'eta da ez dut eskerrik kaixo',
+  gl:'e o a os as é para con grazas ola',
+  ga:'agus tá ní le go raibh maith agat dia duit',
+  cy:'a mae nid gyda diolch helo',
+  is:'og er ekki ég þú fyrir takk halló',
+  mt:'u huwa mhux għal grazzi bonġu',
+  eo:'kaj estas ne mi vi por dankon saluton'
+ };
+ var terbaik='id',skorTerbaik=0,total=0;
+ Object.keys(kata).forEach(function(kode){
+  var daftar=kata[kode].split(' '),skor=0;
+  daftar.forEach(function(k){if(rendah.indexOf(' '+k+' ')>=0)skor++;});
+  total+=skor;
+  if(skor>skorTerbaik){skorTerbaik=skor;terbaik=kode;}
+ });
+ if(/ñ|¿|¡/.test(teks)&&terbaik==='id')terbaik='es';
+ if(/[àâçéèêëîïôùûüÿœ]/.test(teks)&&skorTerbaik<2)terbaik='fr';
+ if(/[äöüß]/.test(teks)&&skorTerbaik<2)terbaik='de';
+ if(/[ãõç]/.test(teks)&&skorTerbaik<2)terbaik='pt';
+ if(/[ăâîșț]/.test(teks)&&skorTerbaik<2)terbaik='ro';
+ if(/[ąćęłńóśźż]/.test(teks)&&skorTerbaik<2)terbaik='pl';
+ if(/[čďěňřšťůž]/.test(teks)&&skorTerbaik<2)terbaik='cs';
+ if(/[ıİğĞşŞ]/.test(teks)&&skorTerbaik<2)terbaik='tr';
+ if(/[àáâãèéêìíòóôõùúýăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/.test(teks)&&skorTerbaik<2)terbaik='vi';
+ return hasil(terbaik,skorTerbaik?Math.min(0.95,0.45+skorTerbaik*0.12):0.35,'kata kunci/heuristik lokal');
+}
+function tebakBahasaTeks(teks){return tebakBahasaTeksDetail(teks).kode;}
+var KAMUS_NGAPAK=[
+['selamat datang kembali','sugeng rawuh maning'],['terima kasih','matur nuwun'],['hari ini','dina kie'],
+['yang tidak pernah','sing ora tau'],['tidak pernah','ora tau'],['paling besar','paling gedhe'],
+['saya','inyong'],['aku','inyong'],['kami','awake dhewek'],['kita','awake dhewek'],['kamu','rika'],
+['dia','dheweke'],['mereka','dheweke kabeh'],['ini','kie'],['itu','kuwe'],['kenapa','ngapa'],
+['bagaimana','kepriye'],['dimana','nang ngendi'],['di mana','nang ngendi'],['tidak','ora'],['bukan','udu'],
+['sudah','wis'],['belum','urung'],['akan','arep'],['mau','arep'],['harus','kudu'],['sangat','banget'],
+['sekali','pisan'],['saja','bae'],['juga','uga'],['lagi','maning'],['sekarang','saiki'],['nanti','mengko'],
+['kemarin','wingi'],['besok','sesuk'],['teman','kanca'],['uang','dhuwit'],['jangan','aja'],['lihat','deleng'],
+['dengar','rungokna'],['buat','gawe'],['membuat','gawe'],['menjadi','dadi'],['karena','soale'],['tetapi','nanging'],
+['tapi','nanging'],['dan','lan'],['atau','apa'],['dengan','karo'],['untuk','kanggo'],['dari','sekang'],
+['ke','menyang'],['di','nang'],['pada','nang'],['yang','sing'],['adalah','yaiku'],['kembali','maning'],
+['suara','swara'],['bahasa','basa'],['hasil','asil'],['bagus','apik'],['cepat','cepet'],['mudah','gampang'],
+['sulit','angel'],['besar','gedhe'],['kecil','cilik'],['banyak','akeh'],['sedikit','setitik'],['semua','kabeh'],
+['orang','wong'],['rumah','umah'],['makan','mangan'],['minum','nginum'],['pergi','lunga'],['datang','teka'],
+['bekerja','kerja'],['belajar','sinau'],['tahu','ngerti'],['ingin','pengin'],['suka','seneng'],['cinta','tresna'],
+['halo','halo lur'],['rahasia','rahasia'],['terbesar','paling gedhe'],['gratis','gratis'],['cara','cara']
+];
+function gantiKamus(teks,kamus){
+ var hasil=String(teks||'');
+ kamus.slice().sort(function(a,b){return b[0].length-a[0].length;}).forEach(function(pasangan){
+  var pola=new RegExp('\\b'+pasangan[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b','gi');
+  hasil=hasil.replace(pola,function(cocok){
+   return /^[A-Z]/.test(cocok)?pasangan[1].charAt(0).toUpperCase()+pasangan[1].slice(1):pasangan[1];
+  });
+ });
+ return hasil;
+}
+function terjemahJawaMedokLokal(teks){return gantiKamus(teks,KAMUS_NGAPAK);}
+function balikJawaMedokKeIndonesia(teks){
+ var balik=KAMUS_NGAPAK.map(function(p){return [p[1],p[0]];});
+ return gantiKamus(teks,balik);
+}
+function formatWaktuSrt(detik){
+ detik=Math.max(0,+detik||0);var ms=Math.round((detik-Math.floor(detik))*1000);detik=Math.floor(detik);
+ if(ms===1000){detik++;ms=0;}
+ return fmt(detik)+','+String(ms).padStart(3,'0');
+}
+function formatSubtitleSrt(segmen,durasiClip){
+ segmen=(segmen||[]).filter(function(x){return String(x.teks||'').trim();});
+ return segmen.map(function(x,i){
+  var mulai=Math.max(0,+x.offset||0);
+  var selesai=(i+1<segmen.length)?Math.max(mulai+0.5,+segmen[i+1].offset||mulai+3):Math.max(mulai+1,+durasiClip||mulai+3);
+  return (i+1)+'\n'+formatWaktuSrt(mulai)+' --> '+formatWaktuSrt(selesai)+'\n'+String(x.teks).trim();
+ }).join('\n\n')+(segmen.length?'\n':'');
+}
+function pilihSubtitleAktif(segmen,offset){
+ segmen=segmen||[];var aktif='';
+ for(var i=0;i<segmen.length;i++){if(offset>=(+segmen[i].offset||0))aktif=segmen[i].teks;else break;}
+ return aktif;
+}
+
+var GAYA_POTONG={
+ speed:{nama:'Speed Clip',catatan:'Dipercepat 1,05x + progress bar kuning. Cocok klip podcast cepat & energik.'},
+ capcut:{nama:'CapCut Style',catatan:'Subtitle kata-per-kata gaya CapCut + progress bar neon hijau. Pas klip ala TikTok.'},
+ cinematic:{nama:'Cinematic Pro',catatan:'Background blur + video utuh di tengah, closing card CTA di akhir.'}
+};
+function filterGayaPotong(gaya,durasi){
+ if(gaya==='cinematic')return '-vf "split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=24[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2" -c:a copy';
+ var warna=gaya==='capcut'?'0x39FF14':'yellow';
+ var tempo=gaya==='speed'?',setpts=PTS/1.05':'';
+ var audio=gaya==='speed'?';[0:a]atempo=1.05[aout]" -map "[vout]" -map "[aout]" -c:a aac':'" -map "[vout]" -map "0:a?" -c:a copy';
+ return '-filter_complex "[0:v]crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920'+tempo+'[bg];color='+warna+':s=1080x12:d='+durasi+',scale=w=\'max(2,1080*t/'+durasi+')\':h=12:eval=frame[bar];[bg][bar]overlay=0:1908[vout]'+audio;
+}
+function perintahPotong(link,klip,gaya){
+ gaya=GAYA_POTONG[gaya]?gaya:'speed';
+ var baris=['# Gaya potong: '+GAYA_POTONG[gaya].nama+' — '+GAYA_POTONG[gaya].catatan,'# Jalankan di komputer/VPS/Termux sendiri (yt-dlp + ffmpeg gratis). Catatan: --download-sections di TikTok/IG/FB/X bisa gagal/butuh cookies; bila gagal unduh utuh dulu lalu potong ffmpeg.'];
+ klip.forEach(function(k,i){var n=String(i+1).padStart(2,'0');var dur=k.selesai-k.mulai;
+  if(link&&/^https?:\/\//.test(link))baris.push('yt-dlp --download-sections '+quoteShell('*'+fmt(k.mulai)+'-'+fmt(k.selesai))+' -o klip-'+n+'.mp4 '+quoteShell(link));
+  else if(link)baris.push('ffmpeg -ss '+fmt(k.mulai)+' -to '+fmt(k.selesai)+' -i '+quoteShell(link)+' -c copy klip-'+n+'.mp4');
+  baris.push('ffmpeg -i klip-'+n+'.mp4 '+filterGayaPotong(gaya,dur)+' klip-'+n+'-vertikal.mp4');});
+ return baris.join('\n');
+}
+function teksMomen(r,sumber,gayaPotong){
+ var teks='DAFTAR TIMESTAMP FINAL ('+r.klip.length+' klip siap)\n';
+ r.klip.forEach(function(k,i){teks+=(i+1)+'. '+fmt(k.mulai)+'–'+fmt(k.selesai)+' (skor '+k.skor+') '+k.hook+'\n';});
+ teks+='\nEkspor: 9:16 (TikTok/Reels/Shorts), 1080x1920.\n\n'+perintahPotong(sumber,r.klip,gayaPotong);
+ return teks;
+}
+
+/* ===== Tahap 2: Clip Motion — panel brief jadi instruksi agent ===== */
+var TEMPLATE_MOTION=[
+ {kode:'L01',nama:'Kinetic Typography',kat:'Type',cocok:'hook, voice-over, quote',anim:'teks besar muncul per kata mengikuti suara, kata kunci berwarna'},
+ {kode:'L02',nama:'Isometric Blocks',kat:'3D',cocok:'tech, proses, data',anim:'balok isometrik 3D tersusun bertahap'},
+ {kode:'L03',nama:'Glitch Bold',kat:'Bold',cocok:'tutorial, gaming, promo keras',anim:'glitch singkat di hook lalu teks tegas stabil'},
+ {kode:'L04',nama:'Liquid Gradient',kat:'Digital',cocok:'brand, beauty, lifestyle',anim:'gradien cair bergerak pelan di latar, teks bersih'},
+ {kode:'L05',nama:'Handmade Paper',kat:'Handmade',cocok:'edukasi anak, dakwah lembut, cerita',anim:'kertas dan coretan tangan muncul seperti digambar'},
+ {kode:'L06',nama:'Data Bars',kat:'Data',cocok:'angka, perbandingan, laporan',anim:'batang grafik naik dengan angka menghitung'},
+ {kode:'L07',nama:'Typewriter',kat:'Type',cocok:'cerita, pengakuan, misteri',anim:'teks diketik huruf demi huruf dengan kursor'},
+ {kode:'L08',nama:'Bold Stamp',kat:'Bold',cocok:'promo, pengumuman, CTA',anim:'stempel kata besar menghantam layar sekali'},
+ {kode:'L09',nama:'Soft Zoom',kat:'Digital',cocok:'produk, makanan, wisata',anim:'zoom pelan ke subjek, teks bawah rapi'},
+ {kode:'L10',nama:'Split Compare',kat:'Data',cocok:'sebelum-sesudah, versus',anim:'layar terbelah dua, label kiri kanan jelas'},
+ {kode:'L11',nama:'Doodle Arrow',kat:'Handmade',cocok:'tutorial HP, tunjuk tombol',anim:'panah dan lingkaran coretan menunjuk titik penting'},
+ {kode:'L12',nama:'Cube Rotate',kat:'3D',cocok:'logo, intro, penutup',anim:'kubus berputar membuka logo di akhir'}
+];
+function buatInstruksi(o){
+ if(!o.milik)return {error:'Centang dulu: video milik sendiri / berlisensi.'};
+ if(!o.sumber)return {error:'Isi bar video sumber dulu: tempel link atau ketuk 📎 insert video.'};
+ var tolakSumber=sumberDitolak(o.sumber);if(tolakSumber)return {error:tolakSumber};
+ var a=parseWaktu(o.mulai),b=parseWaktu(o.selesai);
+ if(a===null||b===null||b<=a)return {error:'Waktu potong tidak valid: selesai harus sesudah mulai (mm:ss).'};
+ var dur=b-a;
+ if(dur>180)return {error:'Klip '+dur+' detik kepanjangan untuk clipper (maks 180). Persempit rentangnya.'};
+ var t=TEMPLATE_MOTION.filter(function(x){return x.kode===o.gaya;})[0]||TEMPLATE_MOTION[0];
+ var vol=Math.min(100,Math.max(0,parseInt(o.vol,10)||0));
+ var isLink=/^https?:\/\//.test(o.sumber);
+ var aset=(o.aset||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+ var L=[];
+ L.push('=== prompt.txt — Instruksi Clip Motion Mang Ojay ===');
+ L.push('Tugas agent: buat 1 klip vertikal 9:16 (1080x1920) durasi '+dur+' detik, tanpa editing manual pemilik.');
+ L.push('');L.push('1) BAHAN');
+ L.push(isLink?'- Sumber (milik/berlisensi pemilik): '+o.sumber:'- File video sendiri: '+o.sumber);
+ L.push('- Potong '+fmt(a)+' sampai '+fmt(b)+' ('+dur+' detik).');
+ if(o.vo)L.push('- Voice-over pemilik: '+o.vo+' (ganti/utamakan suara ini).');
+ if(o.musik)L.push('- Musik latar: '+o.musik+', volume '+vol+'% dan ducking otomatis turun saat suara bicara.');
+ if(aset.length)L.push('- Aset pendukung: '+aset.join(', ')+' (jangan menutupi wajah/subjek).');
+ L.push('');L.push('2) GAYA MOTION — '+t.kode+' '+t.nama+' ('+t.kat+')');
+ L.push('- Cocok untuk: '+t.cocok+'.');
+ L.push('- Animasi: '+t.anim+'.');
+ if(o.ref)L.push('- Inspirasi referensi (umum saja, jangan menyalin karya orang): '+o.ref);
+ L.push('- Bahasa teks: '+(o.bahasa||'Indonesia')+'. Font: '+(o.font||'Montserrat')+'. Caption bakar terbaca di HP, aman dari tepi.');
+ L.push('');L.push('3) BRIEF PEMILIK');
+ L.push(o.brief||'(kosong — ikuti isi klip, hook 3 detik pertama paling kuat)');
+ L.push('');L.push('4) PERINTAH POTONG (jalan di mesin sendiri)');
+ if(isLink)L.push('yt-dlp --download-sections '+quoteShell('*'+fmt(a)+'-'+fmt(b))+' -o klip-mentah.mp4 '+quoteShell(o.sumber));
+ else L.push('ffmpeg -ss '+fmt(a)+' -to '+fmt(b)+' -i '+quoteShell(o.sumber)+' -c copy klip-mentah.mp4');
+ var vf='scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920';
+ if(o.musik)L.push('ffmpeg -i klip-mentah.mp4 -i '+quoteShell(o.musik)+' -filter_complex "[0:a]asplit=2[suara][kunci];[1:a]volume='+(vol/100).toFixed(2)+'[musik];[musik][kunci]sidechaincompress=threshold=0.02:ratio=8[duck];[suara][duck]amix=inputs=2:duration=first[a]" -vf "'+vf+'" -map 0:v -map "[a]" -shortest klip-motion.mp4');
+ else L.push('ffmpeg -i klip-mentah.mp4 -vf "'+vf+'" -c:a copy klip-motion.mp4');
+ L.push('');L.push('5) VERIFIKASI SEBELUM LAPOR SELESAI');
+ L.push('- File klip-motion.mp4 bisa diputar, 1080x1920, durasi ~'+dur+' detik, suara jelas, musik tidak menenggelamkan suara.');
+ L.push('- Caption tidak kepotong, hook terbaca di 3 detik pertama, label AI bila ada unsur AI.');
+ L.push('- Laporkan bukti (ukuran file + durasi), jangan klaim selesai tanpa file nyata.');
+ return {teks:L.join('\n'),durasi:dur,template:t};
+}
+
+/* ===== Tahap 3: Gaya Klip — resep edit, cover, caption ===== */
+var GAYA_KLIP={
+ editorial:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Serif',size:54,warna:'#FFFFFF',posisi:'judul atas, takarir bawah',catatan:'Judul serif tenang di atas, takarir rapi di bawah. Cocok wawancara duduk.'},
+ jalanan:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans Bold',size:64,warna:'#FFE600',posisi:'takarir tengah-bawah',catatan:'Takarir singkat besar kuning, ganti cepat mengikuti omongan.'},
+ berita:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans',size:48,warna:'#FFFFFF',posisi:'takarir sepertiga bawah di atas pita gelap',catatan:'Pita gelap sepertiga bawah ala berita, teks putih bersih.'},
+ sinema:{crop:'scale=1080:-2,pad=1080:1920:0:(1920-ih)/2:black',font:'Serif Italic',size:44,warna:'#F5EFE0',posisi:'takarir di pita hitam bawah',catatan:'Letterbox sinema, gambar utuh tidak terpotong.'},
+ gaming:{crop:'split: facecam 38% atas, gameplay 62% bawah',font:'Sans Bold',size:60,warna:'#00FF88',posisi:'takarir di garis tengah',catatan:'Split screen: wajah di atas, permainan di bawah.'},
+ podcast:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans Bold',size:62,warna:'#FFFFFF',posisi:'takarir tengah, kata kunci berwarna',catatan:'Dua pembicara bergantian crop, kata penting di-highlight.'},
+ highlight:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans ExtraBold',size:84,warna:'#FFE600',posisi:'teks besar tengah kata per kata',catatan:'Teks raksasa kata per kata ala klip viral, hook 2 detik pertama.'},
+ limebox:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans ExtraBold',size:64,warna:'#B6FF00',posisi:'takarir tengah, kotak warna di kata terucap',catatan:'Kotak lime menyorot kata yang sedang diucapkan, kata lain putih di pita gelap.'},
+ hookneon:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans ExtraBold',size:72,warna:'#FF4FD8',posisi:'judul stiker atas, takarir bawah',catatan:'Judul pink gaya stiker + coretan beranimasi di hook, takarir bersih di bawah.'},
+ serifelegan:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Serif',size:56,warna:'#FFFFFF',posisi:'judul majalah atas, takarir bawah',catatan:'Judul serif elegan ala majalah, kata kedua miring, takarir tenang.'},
+ kertassobek:{crop:'crop=\'min(iw,ih*9/16)\':ih,scale=1080:1920',font:'Sans Bold',size:60,warna:'#111111',posisi:'judul pita kertas atas, takarir bawah',catatan:'Judul di pita kertas sobek yang masuk-keluar di awal, takarir kontras di bawah.'},
+ splitpodcast:{crop:'split: pembicara atas 50%, pembicara bawah 50%',font:'Sans Bold',size:56,warna:'#FFFFFF',posisi:'takarir di garis tengah',catatan:'Dua pembicara ditumpuk atas-bawah, takarir di tengah, cocok podcast dua kamera.'}
+};
+var PLAT={tiktok:{nama:'TikTok',maks:600},shorts:{nama:'YouTube Shorts',maks:180},reels:{nama:'Instagram Reels',maks:180},fbreels:{nama:'Facebook Reels',maks:180}};
+function warnaAss(hex){var s=String(hex||'#FFFFFF').replace('#','');return s.length===6?s.slice(4,6)+s.slice(2,4)+s.slice(0,2):'FFFFFF';}
+function buatResep(gaya,platform,judul,topik,milik){
+ if(!milik)return {error:'Centang dulu: hanya video milik sendiri/berlisensi yang boleh dipotong.'};
+ var g=GAYA_KLIP[gaya],p=PLAT[platform];
+ if(!g||!p)return {error:'Gaya/platform tidak dikenal.'};
+ judul=(judul||'').trim()||'Klip Tanpa Judul';
+ var tags=(topik||'').split(',').map(function(s){return s.trim().replace(/^#+/,'').replace(/[^a-zA-Z0-9_]/g,'');}).filter(Boolean).map(function(s){return '#'+s.toLowerCase();}).join(' ');
+ var cover=judul.toUpperCase().slice(0,60);
+ var caption=judul+'\n'+(tags?tags+' ':'')+'#klip #fyp';
+ var ffmpeg;
+ var gayaAss='subtitles=takarir.srt:force_style=\'FontName='+g.font+',FontSize='+g.size+',PrimaryColour=&H'+warnaAss(g.warna)+'&\'';
+ if(gaya==='gaming'||gaya==='splitpodcast')ffmpeg='ffmpeg -i masuk.mp4 -filter_complex "[0:v]crop=iw:ih*0.38:0:0,scale=1080:730:force_original_aspect_ratio=increase,crop=1080:730[atas];[0:v]crop=iw:ih*0.62:0:ih*0.38,scale=1080:1190:force_original_aspect_ratio=increase,crop=1080:1190[bawah];[atas][bawah]vstack=inputs=2,'+gayaAss+'[v]" -map "[v]" -map "0:a?" -c:a copy klip.mp4';
+ else ffmpeg='ffmpeg -i masuk.mp4 -vf "'+g.crop+','+gayaAss+'" -map 0:v -map "0:a?" -c:a copy klip.mp4';
+ return {gaya:gaya,platform:p.nama,maksDetik:p.maks,posisi:g.posisi,catatan:g.catatan,cover:cover,caption:caption,ffmpeg:ffmpeg,
+  langkah:['1. Momennya sudah dipilih di tahap 1 Studio Klip (daftar timestamp).',
+   '2. Buat takarir Indonesia: subtitle bawaan video sendiri atau whisper lokal, cek ejaan manual.',
+   '3. Render gaya '+gaya+' untuk '+p.nama+' (maks '+p.maks+' detik) pakai perintah ffmpeg di bawah.',
+   '4. Cover: teks "'+cover+'" besar di sepertiga atas, wajah/produk jangan tertutup teks.',
+   '5. Posting sesuai jadwal tahap 4; label AI bila ada unsur AI; tonton ulang sebelum posting.']};
+}
+function teksResep(r){
+ return r.langkah.join('\n')+'\n\nCatatan gaya: '+r.catatan+'\nPosisi teks: '+r.posisi+'\n\nCOVER:\n'+r.cover+'\n\nCAPTION:\n'+r.caption+'\n\nPERINTAH RENDER:\n'+r.ffmpeg;
+}
+
+
+/* ===== Dapur agent: pembicara aktif + subtitle naik kelas + B-roll =====
+   Pola dari video Studio Maliki 2.0 (@malikifsaputra), ditulis ulang versi
+   Mang Ojay offline. Aplikasi aslinya gratis konten sendiri, dilarang dijual
+   lagi — tidak dipasang/dibundel; ini rencana render mesin sendiri. */
+var EMOJI_KATA={rahasia:'🤫',gratis:'🎁',uang:'💰',hemat:'💸',gagal:'⚠️',salah:'❌',benar:'✅',cara:'🛠️',penting:'⭐',viral:'🔥',cepat:'⚡',mudah:'👌',wajib:'📌',fakta:'💡',bukti:'🧾',untung:'📈',rugi:'📉'};
+function emojiUntuk(teks){
+ var kata=String(teks||'').toLowerCase().split(/[^a-z0-9]+/),hasil=[];
+ kata.forEach(function(k){if(EMOJI_KATA[k]&&hasil.indexOf(EMOJI_KATA[k])<0)hasil.push(EMOJI_KATA[k]);});
+ return hasil.slice(0,3).join(' ');
+}
+function rencanaNaikKelas(judul,topik,broll,milik){
+ if(!milik)return {error:'Centang dulu: hanya video milik sendiri/berlisensi yang boleh dipotong.'};
+ judul=(judul||'').trim()||'Klip Tanpa Judul';
+ var kataPenting=(topik||'').split(',').map(function(x){return x.trim();}).filter(Boolean);
+ if(!kataPenting.length)kataPenting=judul.split(/\s+/).filter(function(x){return x.length>4;}).slice(0,3);
+ var emoji=emojiUntuk(judul+' '+(topik||''));
+ var L=[];
+ L.push('PEMBICARA AKTIF (bingkai ikut yang BENAR-BENAR bicara):');
+ L.push('- Cocokkan gerak mulut tiap wajah dengan suara: yang mulutnya bergerak seirama audio itulah yang disorot; yang hanya ketawa/diam/mendengar jangan disorot.');
+ L.push('- Kamera di video asli pindah (shot change) → bingkai ikut pindah saat itu juga ke pembicara baru, jangan geser pelan ke ruang kosong.');
+ L.push('- Dua orang bicara bergantian cepat: tahan bingkai minimal ±1 detik per orang agar tidak pusing, atau split dua wajah.');
+ L.push('- Verifikasi tiap pergantian bingkai: wajah yang tampil = suara yang terdengar pada detik itu.');
+ L.push('');
+ L.push('SUBTITLE NAIK KELAS:');
+ L.push('- Kata penting hijau: '+(kataPenting.join(', ')||'(pilih 1-3 kata kunci)')+' → warna ASS hijau terang &H'+warnaAss('#00FF88')+'& (PrimaryColour kata kunci), kata lain putih.');
+ L.push('- Emoji otomatis secukupnya di kata pemikat'+(emoji?': '+emoji:' (tidak ada kata pemikat terbaca, jangan dipaksa)')+' — maksimal 1 emoji per baris takarir.');
+ L.push('- Judul pembuka 2 detik pertama: "'+judul.toUpperCase().slice(0,60)+'" besar di atas, lalu hilang agar tidak menutupi wajah.');
+ L.push('- Zoom halus di kata pemikat: scale naik perlahan 100%→108% selama hook, kembali normal sesudahnya; progress bar tipis di bawah.');
+ L.push('');
+ if(broll==='pixabay'){
+  L.push('B-ROLL PIXABAY (film, bukan kartun):');
+  L.push('- Pakai kunci API Pixabay gratis milik sendiri, simpan di mesin/VPS/Termux sendiri — jangan tempel kunci di aplikasi ini atau chat.');
+  L.push('- Cari video film nyata sesuai topik ('+(topik||judul)+'), cek lisensi tiap aset sebelum dipakai, simpan bukti lisensinya.');
+ }else if(broll==='tanpa'){
+  L.push('B-ROLL: tanpa B-roll — wajah pembicara penuh, zoom halus saja.');
+ }else{
+  L.push('B-ROLL VIDEO SENDIRI (film, bukan kartun):');
+  L.push('- Ambil potongan video milik sendiri yang relevan dengan omongan, jangan kartun/animasi generik.');
+ }
+ if(broll!=='tanpa'){
+  L.push('- B-roll tampil zoom pelan + agak gelap di belakang/di sela wajah agar takarir tetap terbaca.');
+  L.push('Perintah B-roll (mesin sendiri): ffmpeg -i broll.mp4 -vf "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,eq=brightness=-0.08,zoompan=z=\'min(zoom+0.0008,1.08)\':d=1:fps=30:s=1080x1920" -an broll-siap.mp4');
+ }
+ L.push('');
+ L.push('Jujur: halaman ini menyusun rencana + perintah; deteksi wajah/gerak mulut dan render sungguhan jalan di mesin sendiri (ffmpeg + model lokal), bukan di browser HP ini.');
+ return {teks:L.join('\n'),kataPenting:kataPenting,emoji:emoji,broll:broll||'sendiri'};
+}
+
+/* ===== Dapur agent: paket siap posting (pola perpustakaan Maliki) =====
+   Perpustakaan malikisaputra.biz.id: Studio Maliki/Edit Maliki/Konten Suara
+   lisensi Nonkomersial Maliki Studio 1.0 (gratis usaha sendiri, dilarang
+   dijual lagi), Klip HP GPL-3.0. Tidak diunduh/dibundel/dijual; pola di
+   bawah ditulis ulang orisinal Mang Ojay, render di mesin sendiri. */
+function cekKlaimJudul(judul,transkrip){
+ judul=String(judul||'').trim();transkrip=String(transkrip||'').toLowerCase();
+ if(!judul)return {ok:false,pesan:'Judul kosong — isi judul/hook dulu.'};
+ var angka=judul.match(/\d+(?:[.,]\d+)?/g)||[];
+ var hilang=angka.filter(function(a){return transkrip.indexOf(a.replace(',','.'))<0&&transkrip.indexOf(a)<0;});
+ if(hilang.length)return {ok:false,pesan:'STOP klaim: angka '+hilang.join(', ')+' di judul tidak terbaca di transkrip. Ganti judul dari kalimat yang benar-benar diucapkan, jangan karang angka/klaim.'};
+ return {ok:true,pesan:'Cek klaim judul lulus: tidak ada angka judul yang absen dari transkrip. Klaim kata tetap wajib dibaca manusia sebelum posting.'};
+}
+function rencanaSiapPosting(o){
+ o=o||{};
+ if(!o.milik)return {error:'Centang dulu: hanya video milik sendiri/berlisensi yang boleh dipotong.'};
+ var judul=(o.judul||'').trim()||'Klip Tanpa Judul';
+ var topik=(o.topik||'').trim();
+ var jumlah=Math.max(1,Math.min(30,Math.round(+o.jumlah||1)));
+ var durasiVideo=+o.durasiVideo||0;
+ var subtitleOff=o.subtitle==='off';
+ var rasio45=o.rasio==='45';
+ var klaim=cekKlaimJudul(judul,o.transkrip||'');
+ var tags=topik.split(',').map(function(x){return x.trim().replace(/^#+/,'').replace(/[^a-zA-Z0-9_]/g,'');}).filter(Boolean).map(function(x){return '#'+x.toLowerCase();}).join(' ');
+ var L=[];
+ L.push('PAKET SIAP POSTING PER KLIP ('+jumlah+' klip):');
+ L.push('- Tiap klip hasil render dapat pasangan file: klip-NN-sampul.jpg (sampul + teks cover) dan klip-NN-unggahan.txt (judul, caption, hashtag) — caption boleh diedit langsung di kartu klip sebelum render, hasil edit ikut masuk file unggahan.');
+ L.push('- Contoh isi klip-01-unggahan.txt:');
+ L.push('  Judul: '+judul);
+ L.push('  Caption: '+judul+(tags?'\n  '+tags+' #klip #fyp':'\n  #klip #fyp'));
+ L.push('- Geser batas klip: tombol ◀ ▶ per 1 detik di jam awal/akhir tiap klip, lalu render ulang klip itu saja — klip lain tidak ikut dirender ulang.');
+ L.push('- Waktu per tahap tampil di layar proses (transkrip, momen, render) agar macet ketahuan di tahap mana.');
+ L.push('');
+ L.push('SUBTITLE & RASIO:');
+ L.push(subtitleOff?'- Subtitle OFF: takarir tidak dibakar (tulis caption sendiri di CapCut); judul pembuka tetap tampil.':'- Subtitle ON: takarir dibakar; kata yang salah dengar betulkan lewat edit subtitle, simpan, render ulang klip itu.');
+ L.push(rasio45?'- Rasio 4:5 (1080x1350) untuk umpan: crop tengah aman, wajah/judul jangan mepet tepi. Perintah: ffmpeg -i klip.mp4 -vf "crop=\\\'min(iw,ih*4/5)\\\':ih,scale=1080:1350" -c:a copy klip-45.mp4':'- Rasio 9:16 (1080x1920) vertikal penuh untuk TikTok/Reels/Shorts.');
+ L.push('- Suara disamakan -14 LUFS (loudnorm) agar antar klip tidak jomplang; transisi whip + SFX secukupnya, jangan menutupi omongan.');
+ L.push('- Sertakan pratinjau sebelum/sesudah untuk QC cepat sebelum posting.');
+ L.push('');
+ L.push('VIDEO PANJANG & HEMAT ULANG:');
+ if(durasiVideo>40)L.push('- Video '+durasiVideo+' menit (>40): analisa momen per bagian (mis. potongan ±10 menit tumpang tindih) supaya momen di tengah tidak terlewat; transkrip hanya bagian yang dipilih agar cepat.');
+ else L.push('- Video di atas 40 menit: analisa momen per bagian supaya momen tengah tidak terlewat; transkrip hanya bagian terpilih.');
+ L.push('- Cache: link yang sama tidak diunduh ulang, subtitle yang sudah jadi dipakai ulang; unduhan model/mesin dicek ukurannya dan dilanjutkan otomatis bila koneksi putus; mesin gagal → beralih mesin lebih ringan, bukan ulang dari awal.');
+ L.push('- Proses boleh jalan saat layar mati/pindah aplikasi dengan notifikasi kemajuan (di mesin/agent sendiri).');
+ L.push('- Pesan galat wajib jelas per penyebab (link kosong, proses lain jalan, kuota model habis, kunci salah, Ollama mati, internet putus) + langkah perbaikannya; model kuota habis dilewati/dicoba ulang, alamat Ollama tanpa /v1 dilengkapi otomatis. Kunci API jangan pernah ditempel di aplikasi ini/chat.');
+ L.push('');
+ L.push('CEK KLAIM JUDUL: '+klaim.pesan);
+ L.push('');
+ L.push('KONTEN SUARA (bila tidak ada video): topik → 10 hook → naskah → caption + hashtag → voice over WAV + subtitle SRT. Suara bawaan perangkat/Piper lokal gratis; kloning suara hanya suara sendiri/berizin, label AI wajib.');
+ L.push('Lisensi pola: Studio/Edit/Konten Suara Maliki Nonkomersial 1.0 — gratis usaha sendiri, dilarang dijual lagi; Klip HP GPL-3.0. Studio Klip ini implementasi orisinal MIT, installer aslinya tidak diunduh/dibundel.');
+ return {teks:L.join('\n'),klaim:klaim,jumlah:jumlah,subtitleOff:subtitleOff,rasio45:rasio45};
+}
+
+/* ===== Tahap 4: Batch Shorts — jadwal posting ===== */
+function rencanaBatch(durasiMenit,perHari,klipDetik,platform,otak,milik,jumlahDariMomen){
+ if(!milik)return {ok:false,pesan:'Berhenti: hanya potong video milik sendiri atau yang berlisensi. Video orang lain tanpa izin berisiko hak cipta.'};
+ if(!(durasiMenit>0))return {ok:false,pesan:'Durasi video harus lebih dari 0 menit.'};
+ perHari=Math.floor(perHari);
+ if(!(perHari>=1&&perHari<=10))return {ok:false,pesan:'Target per hari 1 sampai 10 klip.'};
+ klipDetik=parseInt(klipDetik,10);
+ if(!(klipDetik>=15&&klipDetik<=600))return {ok:false,pesan:'Durasi tiap klip 15 sampai 600 detik.'};
+ var kapasitas=Math.max(1,Math.floor(durasiMenit*60/klipDetik));
+ var jumlah=(jumlahDariMomen>0)?Math.min(30,kapasitas,Math.floor(jumlahDariMomen)):Math.max(1,Math.min(30,kapasitas,Math.floor(durasiMenit/8)));
+ var hari=Math.ceil(jumlah/perHari);
+ var renderMenit=Math.ceil(jumlah*klipDetik*2/60);
+ var jadwal=[];
+ for(var h=1;h<=hari;h++){var dari=(h-1)*perHari+1,sampai=Math.min(jumlah,h*perHari);
+  jadwal.push('Hari '+h+': klip '+dari+(sampai>dari?'-'+sampai:'')+' ke '+platform);}
+ var otakTeks=otak==='offline'?'Offline Ollama: gratis, tanpa antre unggah ke server, siapkan model lokal dulu.'
+  :otak==='api'?'API key sendiri: cepat, tapi bisa berbayar per pakai. Selama uang masuk US$0, utamakan offline/manual.'
+  :'Manual dari transkrip: gratis, momen dipilih di tahap 1 Studio Klip.';
+ var langkah=[
+  '1. Unduh/siapkan video sendiri (yt-dlp bila link milik sendiri).',
+  '2. Transkrip bertimestamp (Whisper lokal).',
+  '3. Pilih '+jumlah+' momen terbaik di tahap 1 (Momen), urut skor hook tertinggi dulu.',
+  '4. Instruksi motion tahap 2 + gaya/cover/caption tahap 3 per klip.',
+  '5. QC tiap klip: hook 3 detik pertama, subtitle terbaca, tidak dobel momen.',
+  '6. Posting terjadwal, verifikasi live, jangan dobel.'];
+ return {ok:true,jumlah:jumlah,hari:hari,renderMenit:renderMenit,jadwal:jadwal,otakTeks:otakTeks,langkah:langkah};
+}
+function teksBatch(r){
+ return 'Rencana: '+r.jumlah+' klip, cukup '+r.hari+' hari posting, estimasi render lokal ±'+r.renderMenit+' menit.\n\n'+r.otakTeks+'\n\nJadwal:\n'+r.jadwal.join('\n')+'\n\nLangkah:\n'+r.langkah.join('\n');
+}
+
+
+/* ===== Tahap 5: Jasa & cek lisensi (pola 5 repo gratis, jual hasil bukan kode) ===== */
+var JASA_REPO={
+ klip:{nama:'Jasa klip YouTuber/podcaster',repo:'AutoClip (zhouxiaoka/autoclip)',lisensi:'MIT',
+  hasil:'klip pendek vertikal siap posting (momen, takarir, cover, caption)',
+  gerbang:'MIT: boleh komersial, simpan pemberitahuan lisensi. Otak pencari momen tetap pilihan pemakai — manual/offline gratis, API key sendiri bisa berbayar. Hanya video klien yang berizin dipotong.'},
+ massal:{nama:'Video massal brand dari 1 template',repo:'Remotion (remotion-dev/remotion)',lisensi:'lisensi khusus Remotion, bukan MIT',
+  hasil:'video variasi dari satu template (judul/produk/harga diganti per video)',
+  gerbang:'Perorangan/tim sampai 3 orang gratis komersial; perusahaan di atas 3 orang wajib lisensi perusahaan berbayar. Render massal untuk pengguna lain bisa masuk kategori automator berbayar — cek lisensi resmi sebelum quote klien.'},
+ sosmed:{nama:'Admin sosmed banyak akun 1 dashboard',repo:'Postiz (gitroomhq/postiz-app)',lisensi:'AGPL-3.0',
+  hasil:'kalender konten + jadwal posting banyak akun dari satu dashboard',
+  gerbang:'AGPL-3.0: self-host gratis, tapi modifikasi yang ditawarkan lewat jaringan wajib membuka kode sumbernya. Biaya server/database sendiri, persetujuan aplikasi tiap platform bisa lama, token akun klien jangan pernah diminta lewat chat.'},
+ website:{nama:'Website UMKM dibantu agent coding',repo:'OpenHands (OpenHands/OpenHands)',lisensi:'MIT',
+  hasil:'website UMKM (halaman utama, menu/katalog, tombol pesan WhatsApp)',
+  gerbang:'MIT untuk kodenya, tapi agent butuh otak model — API key sendiri bisa berbayar atau model lokal gratis yang disiapkan sendiri. Jalankan di sandbox, jangan beri akses rahasia/akun utama klien, hasil wajib dites manusia.'},
+ novel:{nama:'Bantu susun novel karakter, alur, bab',repo:'MuMuAINovel (xiamuceer-j/MuMuAINovel)',lisensi:'GPL-3.0',
+  hasil:'kerangka karakter, alur, dan draf bab untuk disunting manusia',
+  gerbang:'GPL-3.0: distribusi versi modifikasi wajib mengikuti kewajiban GPL. Teks AI wajib disunting dan diungkapkan sesuai aturan platform penerbitan; jangan janji terbit/laku.'}
+};
+function rupiah(n){return 'Rp'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function buatPenawaranJasa(o){
+ o=o||{};
+ var j=JASA_REPO[o.jenis]||JASA_REPO.klip;
+ var jumlah=Math.max(1,Math.round(+o.jumlah||1));
+ var harga=Math.max(0,+o.harga||0);
+ var total=jumlah*harga;
+ var klien=(o.klien||'').trim();
+ var peringatan='';
+ if(o.jenis==='massal'&&o.ukuranTim==='besar')peringatan='\n⚠️ STOP DULU: perusahaan di atas 3 orang — Remotion wajib lisensi perusahaan berbayar. Jangan quote gratis sebelum lisensinya beres, atau pakai jalur ffmpeg/HyperFrames Studio Klip.';
+ var teks='PENAWARAN JASA — '+j.nama+(klien?' untuk '+klien:'')+'\n'
+  +'Yang dijual: '+jumlah+' hasil — '+j.hasil+'.\n'
+  +(harga>0?'Harga: '+rupiah(harga)+' per hasil × '+jumlah+' = '+rupiah(total)+'.\n':'Harga: belum diisi — tentukan harga per hasil dulu, aplikasi tidak mengarang harga.\n')
+  +'Cara kerja: tahap 1 momen → 2 motion → 3 gaya/cover/caption → 4 jadwal → QC manusia sebelum kirim/posting.\n'
+  +'Syarat: materi milik klien/berlisensi, revisi dan jadwal disepakati di awal, pembayaran/escrow sebelum hasil final diserahkan.\n\n'
+  +'CEK LISENSI DULU — pola '+j.repo+', lisensi '+j.lisensi+'.\n'+j.gerbang+peringatan
+  +'\nKodenya gratis, yang dibayar jasanya. Lisensi bisa berubah — cek repo resmi sebelum kerja klien.';
+ return {ok:true,jenis:o.jenis||'klip',jumlah:jumlah,harga:harga,total:total,peringatan:!!peringatan,teks:teks};
+}
+
+/* ===== Paket lengkap: lima tahap saling mengisi ===== */
+function buatPaket(o){
+ if(!o.milik)return {error:'Centang dulu: video milik sendiri / berlisensi.'};
+ var tolakPaket=sumberDitolak(o.sumber);if(tolakPaket)return {error:tolakPaket};
+ var r=analisa(o.transkrip,o.jumlah||5,o.durasiKlip||60,o.catatan);
+ if(r.error)return {error:r.error};
+ var terkuat=r.klip.slice().sort(function(a,b){return b.skor-a.skor;})[0];
+ var motion=buatInstruksi({milik:true,sumber:o.sumber,mulai:fmtMMSS(terkuat.mulai),selesai:fmtMMSS(terkuat.selesai),
+  vo:o.vo,musik:o.musik,vol:o.vol,aset:o.aset,gaya:o.templateMotion,ref:o.ref,brief:o.brief,bahasa:o.bahasa,font:o.font});
+ if(motion.error)return {error:motion.error};
+ var resep=buatResep(o.gayaKlip||'highlight',o.platformKlip||'tiktok',(o.judul||'').trim()||terkuat.hook,o.topik,true);
+ if(resep.error)return {error:resep.error};
+ var batch=rencanaBatch(o.durasiVideo||60,o.perHari||2,o.durasiKlip||60,o.platformBatch||'TikTok',o.otak||'manual',true,r.klip.length);
+ if(!batch.ok)return {error:batch.pesan};
+ var jasa=buatPenawaranJasa({jenis:o.jenisJasa,jumlah:o.jumlahHasil||r.klip.length,harga:o.hargaHasil,ukuranTim:o.ukuranTim,klien:o.namaKlien});
+ var det=deteksiLink(o.sumber);
+ var teks='===== PAKET LENGKAP STUDIO KLIP MANG OJAY =====\n\n'
+  +(det?'--- SUMBER TERDETEKSI OTOMATIS ---\n'+teksDeteksi(det)+'\n\n':'')
+  +'--- TAHAP 1 MOMEN (Klip Viral) ---\n'+teksMomen(r,o.sumber,o.gayaPotong)+'\n\n'
+  +'--- TAHAP 2 MOTION (Clip Motion, klip terkuat '+fmt(terkuat.mulai)+'–'+fmt(terkuat.selesai)+') ---\n'+motion.teks+'\n\n'
+  +'--- TAHAP 3 GAYA (Gaya Klip) ---\n'+teksResep(resep)+'\n\n'
+  +'--- TAHAP 4 JADWAL (Batch Shorts) ---\n'+teksBatch(batch)+'\n\n'
+  +'--- TAHAP 5 JASA & CEK LISENSI ---\n'+jasa.teks+'\n\n'
+  +'--- PELENGKAP AUTOCLIP ---\n'
+  +'- Satu analisis momen dipakai semua platform; ekspor saja yang beda (hemat kuota model).\n'
+  +'- Smart reframing: bingkai 9:16 mengikuti pembicara, bukan crop tengah; dua pembicara split/ganti bingkai; landscape boleh tetap rasio asli.\n'
+  +'- Takarir terjemahan + baris asli tetap tampil; gaya takarir konsisten satu seri; atau ekspor bersih untuk editor lain.\n'
+  +'- Paket gaya portabel: simpan gaya+cover+caption seri ini, seri berikutnya tinggal pakai.\n'
+  +'- Kalender terbit: klip masuk antrean jadwal tahap 4 + cek anti-dobel sebelum posting, verifikasi live sesudahnya.\n'
+  +'- Pembicara aktif: cocokkan gerak mulut dengan suara, yang ketawa/diam tidak disorot; kamera sumber pindah → bingkai lompat saat itu juga, bukan geser ke ruang kosong (dapur agent).\n'
+  +'- Subtitle naik kelas: kata penting hijau, emoji secukupnya, judul pembuka 2 detik, zoom halus kata pemikat; B-roll film dari video sendiri/Pixabay kunci sendiri, zoom pelan agak gelap (dapur agent).\n'
+  +'- Paket siap posting: tiap klip klip-NN-sampul.jpg + klip-NN-unggahan.txt, caption editable, geser batas ±1 detik render klip itu saja, subtitle ON/OFF, rasio 9:16/4:5, suara -14 LUFS, cek klaim judul terhadap transkrip (dapur agent).\n'
+  +'- Video >40 menit analisa per bagian; cache unduhan/subtitle dipakai ulang; galat jelas per penyebab + langkah perbaiki (dapur agent).\n'
+  +'- Jujur biaya: aplikasi ini lisensi MIT gratis (repo GitHub studio-klip-mang-ojay); otak model pilihan pemakai — manual/offline gratis, API key sendiri bisa berbayar.';
+ return {teks:teks,klip:r.klip,terkuat:terkuat,motion:motion,resep:resep,batch:batch,jasa:jasa};
+}
+
+/* ===== Dapur agent: potong filler per kata (pola video-use MIT, versi offline) ===== */
+var FILLER_KATA={'eee':1,'ee':1,'eh':1,'ehm':1,'umm':1,'um':1,'uh':1,'anu':1,'hmm':1,'mm':1,'yaa':1};
+function detikKata(s){
+ if(/^\d+(\.\d+)?$/.test(s))return parseFloat(s);
+ var p=s.split(':').map(Number);
+ if(p.some(isNaN))return 0;
+ return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];
+}
+function parseKata(teks){
+ var kata=[];
+ String(teks||'').split(/\n+/).forEach(function(baris){
+  var m=baris.match(/\[([\d:.]+)-([\d:.]+)\]\s*(.+)/)||baris.match(/^([\d:.]+)\s+([\d:.]+)\s+(.+)/);
+  if(!m)return;
+  var awal=detikKata(m[1]),akhir=detikKata(m[2]);
+  if(!(akhir>awal))return;
+  var ws=m[3].trim().split(/\s+/);var langkah=(akhir-awal)/ws.length;
+  ws.forEach(function(w,i){kata.push({awal:awal+i*langkah,akhir:awal+(i+1)*langkah,kata:w});});
+ });
+ return kata;
+}
+function rencanaPotongFiller(teks,opsi){
+ opsi=opsi||{};
+ var jedaMaks=opsi.jedaMaks!==undefined?opsi.jedaMaks:0.8;
+ var sisaJeda=opsi.sisaJeda!==undefined?opsi.sisaJeda:0.15;
+ var kata=parseKata(teks).sort(function(a,b){return a.awal-b.awal;});
+ if(!kata.length)return {ok:false,alasan:'Transkrip kata bertimestamp kosong. Pakai whisper lokal atau subtitle sendiri, jangan mengarang.',buang:[],simpan:[]};
+ var buang=[],simpanKata=[];
+ kata.forEach(function(k,i){
+  var bersih=k.kata.toLowerCase().replace(/[.,!?]/g,'');
+  var ulang=i+1<kata.length&&kata[i+1].kata.toLowerCase().replace(/[.,!?]/g,'')===bersih&&bersih.length>2;
+  if(FILLER_KATA[bersih])buang.push({awal:k.awal,akhir:k.akhir,kata:k.kata,alasan:'filler'});
+  else if(ulang)buang.push({awal:k.awal,akhir:k.akhir,kata:k.kata,alasan:'salah mulai / kata diulang'});
+  else simpanKata.push(k);
+ });
+ if(!simpanKata.length)return {ok:false,alasan:'Semua kata terdeteksi filler/ulangan — tidak ada yang bisa disimpan. Periksa transkripnya.',buang:buang,simpan:[]};
+ var simpan=[];
+ simpanKata.forEach(function(k){
+  var last=simpan[simpan.length-1];
+  if(last&&k.awal-last.akhir<=jedaMaks)last.akhir=Math.max(last.akhir,k.akhir);
+  else simpan.push({awal:Math.max(0,k.awal-(simpan.length?sisaJeda:0)),akhir:k.akhir});
+ });
+ var durasiAsli=kata[kata.length-1].akhir-kata[0].awal;
+ var durasiSimpan=simpan.reduce(function(a,s){return a+(s.akhir-s.awal);},0);
+ return {ok:true,buang:buang,simpan:simpan,hematDetik:Math.max(0,Math.round((durasiAsli-durasiSimpan)*100)/100),
+  cekBatas:simpan.map(function(s,i){return 'Batas potong '+(i+1)+': dengar di '+s.awal.toFixed(2)+'s dan '+s.akhir.toFixed(2)+'s — tidak ada bunyi pop/kata terpotong.';})};
+}
+function perintahFfmpegFiller(rencana,masukan,keluaran){
+ if(!rencana.ok||!rencana.simpan.length)return '';
+ masukan=masukan||'masuk.mp4';keluaran=keluaran||'hasil-bersih.mp4';
+ var filter=rencana.simpan.map(function(s,i){
+  return '[0:v]trim='+s.awal.toFixed(2)+':'+s.akhir.toFixed(2)+',setpts=PTS-STARTPTS[v'+i+'];'
+   +'[0:a]atrim='+s.awal.toFixed(2)+':'+s.akhir.toFixed(2)+',asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.03,afade=t=out:st='+Math.max(0,s.akhir-s.awal-0.03).toFixed(2)+':d=0.03[a'+i+']';
+ }).join(';');
+ var gabung=rencana.simpan.map(function(s,i){return '[v'+i+'][a'+i+']';}).join('')+'concat=n='+rencana.simpan.length+':v=1:a=1[v][a]';
+ return 'ffmpeg -i '+quoteShell(masukan)+' -filter_complex "'+filter+';'+gabung+'" -map "[v]" -map "[a]" -c:v libx264 -c:a aac '+quoteShell(keluaran);
+}
+function teksFiller(rencana,masukan){
+ if(!rencana.ok)return rencana.alasan;
+ return 'Dibuang '+rencana.buang.length+' kata ('+rencana.buang.map(function(b){return b.kata+' ['+b.alasan+']';}).join(', ')+').\n'
+  +'Segmen disimpan: '+rencana.simpan.map(function(s){return s.awal.toFixed(2)+'–'+s.akhir.toFixed(2)+'s';}).join(', ')
+  +'\nHemat ±'+rencana.hematDetik+' detik.\n\nCek batas potong (self-eval):\n'+rencana.cekBatas.join('\n')
+  +'\n\nPerintah render (mesin sendiri):\n'+perintahFfmpegFiller(rencana,masukan);
+}
+
+/* ===== Hasilkan video langsung di HP (browser, tanpa server) ===== */
+function validasiRentangVideo(mulai,selesai,durasi){
+ mulai=Number(mulai);selesai=Number(selesai);durasi=Number(durasi);
+ if(!isFinite(mulai)||!isFinite(selesai)||mulai<0)return {error:'Titik mulai tidak valid.'};
+ if(selesai<=mulai)return {error:'Titik selesai harus sesudah titik mulai.'};
+ if(isFinite(durasi)&&durasi>0){
+  if(mulai>=durasi)return {error:'Titik mulai melewati durasi video ('+durasi.toFixed(1)+' detik).'};
+  if(selesai>durasi)selesai=durasi;
+ }
+ if(selesai-mulai<0.5)return {error:'Klip minimal 0,5 detik.'};
+ if(selesai-mulai>600)return {error:'Klip maksimal 10 menit per render VPS.'};
+ return {mulai:mulai,selesai:selesai,durasi:selesai-mulai};
+}
+function hitungBingkai916(lebarVideo,tinggiVideo,mode,lebarHasil,tinggiHasil){
+ lebarVideo=Number(lebarVideo)||16;tinggiVideo=Number(tinggiVideo)||9;
+ lebarHasil=Number(lebarHasil)||720;tinggiHasil=Number(tinggiHasil)||1280;
+ var skalaCover=Math.max(lebarHasil/lebarVideo,tinggiHasil/tinggiVideo);
+ var skalaFit=Math.min(lebarHasil/lebarVideo,tinggiHasil/tinggiVideo);
+ var cover={x:(lebarHasil-lebarVideo*skalaCover)/2,y:(tinggiHasil-tinggiVideo*skalaCover)/2,w:lebarVideo*skalaCover,h:tinggiVideo*skalaCover};
+ var fit={x:(lebarHasil-lebarVideo*skalaFit)/2,y:(tinggiHasil-tinggiVideo*skalaFit)/2,w:lebarVideo*skalaFit,h:tinggiVideo*skalaFit};
+ if(mode==='crop')return {latar:null,depan:cover};
+ if(mode==='fit')return {latar:null,depan:fit};
+ return {latar:cover,depan:fit};
+}
+var MIME_EKSPOR=['video/mp4;codecs=avc1.640028,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'];
+function pilihMimeEkspor(didukung){
+ for(var i=0;i<MIME_EKSPOR.length;i++){if(didukung(MIME_EKSPOR[i]))return MIME_EKSPOR[i];}
+ return '';
+}
+function ekstensiEkspor(mime){return String(mime||'').indexOf('mp4')>=0?'mp4':'webm';}
+function embedDariLink(d,hostHalaman){
+ if(!d||!d.url)return null;
+ var id=String(d.id||'');
+ if(d.platform==='YouTube'&&/^[A-Za-z0-9_-]{6,}$/.test(id)&&!/playlist|kanal/.test(d.jenis))
+  return {src:'https://www.youtube-nocookie.com/embed/'+id+'?rel=0'+(d.mulaiDetik?'&start='+Math.floor(d.mulaiDetik):''),vertikal:d.jenis==='Shorts'};
+ if(d.platform==='TikTok'&&/^\d+$/.test(id))
+  return {src:'https://www.tiktok.com/embed/v2/'+id,vertikal:true};
+ if(d.platform==='Instagram'&&/^[A-Za-z0-9_-]+$/.test(id)&&(d.jenis==='Reels'||d.jenis==='postingan'||d.jenis==='video IGTV'))
+  return {src:'https://www.instagram.com/'+(d.jenis==='Reels'?'reel':'p')+'/'+id+'/embed',vertikal:true};
+ if(d.platform==='Facebook'&&(d.jenis==='video'||d.jenis==='Reels'||d.jenis==='link pendek video'))
+  return {src:'https://www.facebook.com/plugins/video.php?href='+encodeURIComponent(d.url)+'&show_text=false&width=560',vertikal:d.jenis==='Reels'};
+ if(d.platform==='Vimeo'&&/^\d+$/.test(id))
+  return {src:'https://player.vimeo.com/video/'+id,vertikal:false};
+ if(d.platform==='Bilibili'&&/^BV[A-Za-z0-9]+$/.test(id))
+  return {src:'https://player.bilibili.com/player.html?bvid='+id+'&autoplay=0',vertikal:false};
+ if(d.platform==='Rumble'&&d.jenis==='video embed'&&id)
+  return {src:'https://rumble.com/embed/'+id+'/',vertikal:false};
+ if(d.platform==='Twitch'&&d.jenis==='klip'&&id&&hostHalaman)
+  return {src:'https://clips.twitch.tv/embed?clip='+encodeURIComponent(id)+'&parent='+encodeURIComponent(hostHalaman),vertikal:false};
+ return null;
+}
+function pilihJendelaEnergi(energi,detikJendela,langkahDetik){
+ if(!energi||!energi.length)return null;
+ var lebar=Math.max(1,Math.min(energi.length,Math.round(detikJendela/langkahDetik)));
+ var jumlah=0,i;
+ for(i=0;i<lebar;i++)jumlah+=energi[i];
+ var terbaik=0,skorTerbaik=jumlah;
+ for(i=1;i+lebar<=energi.length;i++){
+  jumlah+=energi[i+lebar-1]-energi[i-1];
+  if(jumlah>skorTerbaik){skorTerbaik=jumlah;terbaik=i;}
+ }
+ return {mulai:terbaik*langkahDetik,selesai:(terbaik+lebar)*langkahDetik,skor:skorTerbaik/lebar};
+}
+function namaFileHasil(nama,mime){
+ var bersih=String(nama||'SK-hasil').trim().replace(/\.(mp4|webm|mov|mkv)$/i,'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'-')||'SK-hasil';
+ return bersih+'.'+ekstensiEkspor(mime);
+}
+
+if(typeof document!=='undefined'&&document.getElementById){
+ var $=function(id){return document.getElementById(id);};
+ /* Dapur agent: fungsi momen/motion/gaya/jadwal/jasa tetap di kode, tanpa formulir tampil.
+    Nilai bawaan di sini dipakai agent di belakang layar; permukaan hanya satu bar,
+    preview, style, sorotan, AI Buat Clip, preview hasil, download. */
+ var dapur={transkrip:'',jumlah:5,durasiKlip:60,catatan:'',gayaPotong:'speed',transkripKata:'',
+  mulai:'15:18',selesai:'16:08',vo:'',musik:'',vol:18,aset:'',templateMotion:'L01',ref:'',brief:'',
+  bahasa:'Indonesia',font:'Montserrat',gayaKlip:'editorial',platformKlip:'tiktok',judul:'',topik:'',
+  sumberBroll:'sendiri',subtitleSiap:'on',rasioSiap:'916',durasiVideo:60,perHari:2,klipDetik:60,
+  platformBatch:'TikTok',otak:'manual',jenisJasa:'klip',jumlahHasil:10,hargaHasil:0,
+  ukuranTim:'kecil',namaKlien:''};
+ var klipTerpilih=[];
+ var diubahManual={};
+ function salinTeks(teks,tombol){
+  function berhasil(){var asli=tombol.textContent;tombol.textContent='Tersalin ✓';setTimeout(function(){tombol.textContent=asli;},1600);}
+  function cadangan(){var ta=document.createElement('textarea');ta.value=teks;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+   var ok=false;try{ok=document.execCommand('copy');}catch(e){}ta.remove();
+   if(ok)berhasil();else{tombol.textContent='Gagal menyalin — seleksi manual';setTimeout(function(){tombol.textContent='Salin hasil ini';},2200);}}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(berhasil,cadangan);
+  else cadangan();
+ }
+ function milik(){return $('milik').checked;}
+ try{var brandTersimpan=JSON.parse(localStorage.getItem('studioKlipBrand')||'{}');
+  if(brandTersimpan.namaBrand)$('namaBrand').value=brandTersimpan.namaBrand;
+  if(brandTersimpan.penonton)$('penontonBrand').value=brandTersimpan.penonton;
+  if(brandTersimpan.jamPosting)$('jamPosting').value=brandTersimpan.jamPosting;
+  if(brandTersimpan.starterStyle)$('starterStyle').value=brandTersimpan.starterStyle;
+  if(brandTersimpan.referensi)$('refStyle').value=brandTersimpan.referensi;
+  if(brandTersimpan.tempoKata)$('tempoKata').value=brandTersimpan.tempoKata;
+  if(brandTersimpan.hardCut!==undefined)$('hardCut').value=brandTersimpan.hardCut;
+  if(brandTersimpan.warnaMakna)$('warnaMakna').value=brandTersimpan.warnaMakna;
+  if(brandTersimpan.warnaAksi)$('warnaAksi').value=brandTersimpan.warnaAksi;
+ }catch(e){}
+ $('btnStyleDna').onclick=function(){
+  var o={referensi:$('refStyle').value,namaBrand:$('namaBrand').value,penonton:$('penontonBrand').value,
+   jamPosting:$('jamPosting').value,starterStyle:$('starterStyle').value,labelAi:$('labelAi').checked,kontenAnak:$('kontenAnak').checked,
+   tempoKata:+$('tempoKata').value,hardCut:+$('hardCut').value,warnaMakna:$('warnaMakna').value,warnaAksi:$('warnaAksi').value};
+  $('hasilStyleDna').textContent=buatStyleDNA(o).teks;
+  try{localStorage.setItem('studioKlipBrand',JSON.stringify(o));}catch(e){}
+ };
+ function sumber(){var v=$('sumber').value.trim();return ekstrakUrl(v)||v;}
+ var sumberTerakhir='';
+ function terapkanDeteksi(){
+  var mentah=$('sumber').value.trim();
+  if(mentah!==sumberTerakhir){sumberTerakhir=mentah;$('milik').checked=false;}
+  if(!mentah){$('hasilDeteksi').textContent='Platform dan jenis video terdeteksi otomatis di perangkat ini.';return;}
+  var d=deteksiLink(mentah);
+  $('hasilDeteksi').textContent=teksDeteksi(d);
+  if(d.url&&d.url!==mentah){$('sumber').value=d.url;sumberTerakhir=d.url;}
+  if(d.platformKlip&&!diubahManual.platformKlip)dapur.platformKlip=d.platformKlip;
+  if(d.platformBatch&&!diubahManual.platformBatch)dapur.platformBatch=d.platformBatch;
+  if(d.gayaSaran&&!diubahManual.gayaKlip){dapur.gayaKlip=d.gayaSaran;if(window.__tandaiStyle)window.__tandaiStyle(d.gayaSaran);}
+  if(d.judulSaran&&!dapur.judul.trim())dapur.judul=d.judulSaran;
+  if(d.mulaiDetik!==null&&d.mulaiDetik!==undefined){
+   var dur=+dapur.durasiKlip||60;
+   dapur.mulai=fmtMMSS(d.mulaiDetik);dapur.selesai=fmtMMSS(d.mulaiDetik+dur);
+  }
+  if(!dapur.brief.trim()&&d.platform!=='Belum dikenali')
+   dapur.brief='Klip dari '+d.platform+' ('+d.jenis+'), hook 3 detik pertama paling kuat, tutup dengan ajakan.';
+ }
+ ['input','paste','change'].forEach(function(ev){$('sumber').addEventListener(ev,function(){setTimeout(terapkanDeteksi,0);});});
+ /* ----- Studio video langsung di HP ----- */
+ var videoSumber=$('videoSumber'),urlSumberHp='',urlHasilHp='',mimeHasilHp='',renderBatal=false,sedangRender=false,previewBerhenti=null;
+ var audioCtxHp=null,sumberAudioHp=null,tujuanAudioHp=null,fileTerpilihHp=null;
+ function statusHp(t){$('statusRender').textContent=t;}
+ function persenAman(n){n=Math.round(+n||0);return Math.min(100,Math.max(0,n));}
+ function setProgresAnalisis(persen,detail){
+  persen=persenAman(persen);
+  if($('progresAnalisis'))$('progresAnalisis').value=persen;
+  if($('persenAnalisis'))$('persenAnalisis').textContent=persen+'%';
+  if(detail&&$('detailProgres'))$('detailProgres').textContent='🔎 Analisis '+persen+'% — '+detail;
+  return persen;
+ }
+ function setProgresRender(persen,detail){
+  persen=persenAman(persen);
+  if($('progresRender'))$('progresRender').value=persen;
+  if($('persenRender'))$('persenRender').textContent=persen+'%';
+  if(detail&&$('detailProgres'))$('detailProgres').textContent='🎬 Rendering '+persen+'% — '+detail;
+  return persen;
+ }
+ function resetProgresKerja(detail){
+  setProgresAnalisis(0);setProgresRender(0);
+  if($('detailProgres'))$('detailProgres').textContent=detail||'Tekan AI Buat Clip. Persentase analisis dan rendering tampil di sini.';
+ }
+ function jedaGambar(){return new Promise(function(resolve){requestAnimationFrame(function(){setTimeout(resolve,0);});});}
+ /* ----- Voice over AI: pilihan suara natural + preview dengar ----- */
+ var daftarSuaraVo=[],timerVo=[],voTerakhirInfo='',segmenTerjemahanTerakhir=[],bahasaTerjemahanTerakhir='',caraTerjemahanTerakhir='',urlSubtitleHp='';
+ function statusVo(t){var el=$('statusVo');if(el)el.textContent=t;}
+ function suaraVoTerpilih(){
+  var nilai=$('voSuara')?$('voSuara').value:'';
+  if(nilai){var cocok=daftarSuaraVo.filter(function(v){return (v.name+'|'+v.lang)===nilai;})[0];if(cocok)return cocok;}
+  return pilihSuaraTerbaik(daftarSuaraVo,bahasaTujuanVo());
+ }
+ function bahasaTujuanVo(){return $('bahasaTujuan')?$('bahasaTujuan').value:'';}
+ function bahasaAsalVo(){return $('bahasaAsal')?$('bahasaAsal').value:'auto';}
+ function statusTerjemahan(t){var el=$('statusTerjemahan');if(el)el.textContent=t;}
+ function isiPilihanBahasaDunia(){
+  var sering=['jv','id','en','ar','zh','ja','ko','hi','es','fr','de','pt','ru','th','vi','tr','it','nl','ms','su'];
+  var daerah=['ace','ban','bjn','bug','gor','mad','mak','min','nia','rej','sas'];
+  var semua=daftarBahasaDunia().filter(function(k){return sering.indexOf(k)<0&&daerah.indexOf(k)<0;})
+   .sort(function(a,b){return namaBahasa(a).localeCompare(namaBahasa(b));});
+  function isi(sel,awal){
+   if(!sel)return;var nilai=sel.value;sel.innerHTML='';
+   var o=document.createElement('option');o.value=awal.nilai;o.textContent=awal.label;sel.appendChild(o);
+   [['Sering dipakai',sering],['Bahasa daerah Indonesia',daerah],['Semua bahasa dunia',semua]].forEach(function(grup){
+    var og=document.createElement('optgroup');og.label=grup[0]+' ('+grup[1].length+')';
+    grup[1].forEach(function(kode){
+     var op=document.createElement('option');op.value=kode;op.textContent=namaBahasa(kode)+' ('+kode+')';og.appendChild(op);
+    });
+    sel.appendChild(og);
+   });
+   if(nilai)sel.value=nilai;
+  }
+  isi($('bahasaAsal'),{nilai:'auto',label:'Otomatis deteksi bahasa sumber'});
+  isi($('bahasaTujuan'),{nilai:'',label:'Asli — tanpa terjemah'});
+ }
+ function tampilBahasaTerdeteksi(detail,tujuanOverride){
+  var el=$('bahasaTerdeteksi');if(!el)return;
+  var tujuan=tujuanOverride||bahasaTujuanVo();
+  var tujuanTeks=tujuan?(namaBahasa(tujuan)+' ('+tujuan+')'):'asli — tanpa terjemah';
+  if(!detail||!detail.kode){
+   el.textContent='🔎 Bahasa terdeteksi: belum ada transkrip/subtitle. Bahasa tujuan: '+tujuanTeks+'.';
+   return;
+  }
+  var persen=detail.kepercayaan?(' • keyakinan '+Math.round(detail.kepercayaan*100)+'%'):'';
+  var suaraAsal=daftarSuaraVo.some(function(v){return String(v.lang||'').toLowerCase().split('-')[0]===detail.kode;});
+  var suaraTujuan=tujuan&&daftarSuaraVo.some(function(v){return String(v.lang||'').toLowerCase().split('-')[0]===tujuan;});
+  el.textContent='🔎 Bahasa terdeteksi: '+namaBahasa(detail.kode)+' ('+detail.kode+')'+persen+' • Bahasa tujuan: '+tujuanTeks+
+   ' • Suara TTS sumber: '+(suaraAsal?'tersedia':'belum terbaca')+(tujuan?(' • Suara TTS tujuan: '+(suaraTujuan?'tersedia':'belum terbaca')):'')+
+   (detail.cara?(' • Cara deteksi: '+detail.cara):'')+'.';
+ }
+ async function perbaruiDeteksiBahasa(tujuanOverride){
+  var segmen=segmenDariTranskripPenuh();
+  if(!segmen.length){tampilBahasaTerdeteksi(null,tujuanOverride);return null;}
+  var detail=await deteksiBahasaBrowserDetail(segmen.map(function(x){return x.teks;}).join(' '),bahasaAsalVo());
+  tampilBahasaTerdeteksi(detail,tujuanOverride);
+  return detail;
+ }
+ function isiPilihanSuaraVo(){
+  var sel=$('voSuara');if(!sel)return;
+  var tersimpan='';try{tersimpan=localStorage.getItem('studioKlipVoSuaraJawaMedok')||'';}catch(e){}
+  var nilaiLama=sel.value||tersimpan;
+  daftarSuaraVo=('speechSynthesis' in window)?urutSuaraNatural(window.speechSynthesis.getVoices()||[],bahasaTujuanVo()):[];
+  sel.innerHTML='';
+  var auto=document.createElement('option');auto.value='';
+  var terbaik=pilihSuaraTerbaik(daftarSuaraVo,bahasaTujuanVo());
+  auto.textContent=terbaik?('Otomatis — '+labelSuaraNatural(terbaik)):'Otomatis — Jawa medok Ngapak perempuan bila ada';
+  sel.appendChild(auto);
+  kelompokSuara(daftarSuaraVo,bahasaTujuanVo()).forEach(function(grup){
+   var og=document.createElement('optgroup');og.label=grup.label+' ('+grup.suara.length+')';
+   grup.suara.forEach(function(v){
+    var o=document.createElement('option');o.value=v.name+'|'+v.lang;o.textContent=labelSuaraNatural(v);og.appendChild(o);
+   });
+   sel.appendChild(og);
+  });
+  if(nilaiLama&&daftarSuaraVo.some(function(v){return (v.name+'|'+v.lang)===nilaiLama;}))sel.value=nilaiLama;
+  if(!('speechSynthesis' in window))statusVo('Browser ini tidak menyediakan suara voice over (speechSynthesis). Buka di Chrome Android terbaru, atau pakai suara asli video. Teks transkrip tetap bisa dipakai agent memilih sorotan.');
+  else if(!daftarSuaraVo.length)statusVo('Daftar suara HP sedang dimuat… bila tetap kosong, ketuk Dengar contoh suara; browser akan memakai suara bawaannya.');
+  else{
+   var terpilih=suaraVoTerpilih(),adaJawa=daftarSuaraVo.some(adalahSuaraJawaMedok),tujuan=bahasaTujuanVo();
+   var awalan=(!tujuan||tujuan==='jv')
+    ?(adaJawa?'Suara Jawa medok ditemukan di HP ini. ':'Di HP ini belum terbaca suara Jawa/Ngapak, jadi otomatis memakai perempuan Indonesia paling natural yang tersedia. ')
+    :('Bahasa tujuan '+namaBahasa(tujuan)+': otomatis memilih suara perempuan '+namaBahasa(tujuan)+' paling natural bila tersedia di HP. ');
+   statusVo(daftarSuaraVo.length+' suara TTS HP/browser terbaca dan ditampilkan semua, terkelompok Jawa medok, Natural/Neural, lalu per bahasa. '+awalan+'Suara terpilih: '+labelSuaraNatural(terpilih)+'. Ketuk Dengar contoh suara. Pilihan tetap bisa diganti; bila masih terdengar robot, pilih suara Natural/Neural/Online atau pasang paket suara bahasa tujuan di pengaturan Text-to-speech HP.');
+  }
+ }
+ function teksVoSekarang(){
+  var mulai=parseFloat($('potongMulai').value)||0,selesai=parseFloat($('potongSelesai').value)||0;
+  var transkrip=($('transkripCepat').value||dapur.transkrip||'').trim();
+  return teksVoiceOver(transkrip,mulai,selesai,$('teksHasil').value.trim()||dapur.judul||'');
+ }
+ function bicaraVo(teks,durasiDetik){
+  if(!('speechSynthesis' in window)||!String(teks||'').trim())return false;
+  var u=new SpeechSynthesisUtterance(String(teks).trim());
+  var suara=suaraVoTerpilih();
+  if(suara){u.voice=suara;u.lang=suara.lang||'id-ID';}else u.lang=bahasaTujuanVo()==='jv'?'jv-ID':(bahasaTujuanVo()||'id-ID');
+  u.rate=Math.round(Math.min(1.08,tempoVoiceOver(teks,durasiDetik||0)*0.97)*100)/100;u.pitch=adalahSuaraPerempuan(suara)?1.05:1.0;u.volume=1;
+  window.speechSynthesis.speak(u);
+  return true;
+ }
+ function stopVo(){
+  timerVo.forEach(function(t){clearTimeout(t);});timerVo=[];
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ }
+ function mulaiVoiceOverRender(segmen,durasiDetik){
+  stopVo();
+  if(!segmen.length)return false;
+  var totalTeks=segmen.map(function(x){return x.teks;}).join(' ');
+  segmen.forEach(function(seg){
+   var jeda=Math.max(0,seg.offset*1000);
+   timerVo.push(setTimeout(function(){
+    if(renderBatal)return;
+    bicaraVo(seg.teks,Math.max(2,durasiDetik-seg.offset));
+   },jeda));
+  });
+  voTerakhirInfo='Voice over dibacakan '+labelSuaraNatural(suaraVoTerpilih())+' dari transkrip/subtitle ('+segmen.length+' bagian).';
+  return true;
+ }
+
+ async function deteksiBahasaBrowserDetail(teks,pilihan){
+  if(pilihan&&pilihan!=='auto')return {kode:pilihan,kepercayaan:1,cara:'dipilih pemilik'};
+  try{
+   if('LanguageDetector' in window){
+    var ketersediaan=window.LanguageDetector.availability?await window.LanguageDetector.availability():'available';
+    if(ketersediaan!=='unavailable'){
+     var detektor=await window.LanguageDetector.create();
+     var hasil=await detektor.detect(String(teks||'').slice(0,4000));
+     if(hasil&&hasil.length&&hasil[0].detectedLanguage&&hasil[0].detectedLanguage!=='und'){
+      return {kode:String(hasil[0].detectedLanguage).split('-')[0].toLowerCase(),
+       kepercayaan:typeof hasil[0].confidence==='number'?hasil[0].confidence:null,
+       cara:'LanguageDetector AI bawaan browser'};
+     }
+    }
+   }
+  }catch(e){}
+  return tebakBahasaTeksDetail(teks);
+ }
+ async function deteksiBahasaBrowser(teks,pilihan,tujuan){
+  var detail=await deteksiBahasaBrowserDetail(teks,pilihan);
+  tampilBahasaTerdeteksi(detail,tujuan);
+  return detail.kode;
+ }
+ function batasWaktuJanji(janji,ms,pesan){
+  return Promise.race([janji,new Promise(function(_,tolak){setTimeout(function(){tolak(new Error(pesan));},ms);})]);
+ }
+ async function terjemahkanBrowserSatu(teks,sumber,tujuan,onUnduh){
+  if(!('Translator' in window))throw new Error('Penerjemah AI browser belum tersedia di HP/browser ini');
+  var opsi={sourceLanguage:sumber,targetLanguage:tujuan};
+  var ketersediaan=window.Translator.availability?await batasWaktuJanji(window.Translator.availability(opsi),10000,'cek ketersediaan penerjemah browser melewati 10 detik'): 'available';
+  if(ketersediaan==='unavailable')throw new Error('Pasangan bahasa '+namaBahasa(sumber)+' → '+namaBahasa(tujuan)+' belum didukung penerjemah browser ini');
+  // Batas waktu anti-macet: unduhan paket bahasa yang lambat/macet tidak
+  // boleh memblokir AI Buat Clip; gagal -> subtitle/voice teks asli jujur.
+  var penerjemah=await batasWaktuJanji(window.Translator.create(Object.assign({},opsi,{monitor:function(m){
+   if(m&&m.addEventListener)m.addEventListener('downloadprogress',function(e){
+    if(onUnduh)onUnduh(Math.round((e.loaded||0)*100));
+   });
+  }})),25000,'paket bahasa penerjemah browser belum siap dalam 25 detik (unduhan lambat/macet)');
+  var potongan=String(teks||'').match(/[^.!?\n]+[.!?]?/g)||[String(teks||'')];
+  var hasil=[];
+  for(var i=0;i<potongan.length;i++){
+   var bagian=potongan[i].trim();if(!bagian)continue;
+   while(bagian.length>700){
+    var potong=bagian.lastIndexOf(' ',700);if(potong<200)potong=700;
+    hasil.push(await batasWaktuJanji(penerjemah.translate(bagian.slice(0,potong).trim()),15000,'terjemahan browser melewati 15 detik'));
+    bagian=bagian.slice(potong).trim();
+   }
+   if(bagian)hasil.push(await batasWaktuJanji(penerjemah.translate(bagian),15000,'terjemahan browser melewati 15 detik'));
+  }
+  if(penerjemah.destroy)penerjemah.destroy();
+  return hasil.join(' ').replace(/\s+/g,' ').trim();
+ }
+ async function terjemahkanSegmen(segmen,onProgres,tujuanOverride){
+  var tujuan=tujuanOverride||bahasaTujuanVo();
+  segmen=(segmen||[]).filter(function(x){return String(x.teks||'').trim();});
+  if(!tujuan)return {segmen:segmen,sumber:'asli',tujuan:'',cara:'tanpa terjemah',berhasil:true};
+  if(!segmen.length)throw new Error('Transkrip/subtitle kosong. Isi di Dapur AI atau pakai transkripsi suara browser dulu.');
+  var gabung=segmen.map(function(x){return x.teks;}).join(' ');
+  var sumber=await deteksiBahasaBrowser(gabung,bahasaAsalVo(),tujuan);
+  if(sumber===tujuan){
+   if(!tujuanOverride||tujuanOverride===bahasaTujuanVo()){segmenTerjemahanTerakhir=segmen;bahasaTerjemahanTerakhir=tujuan;caraTerjemahanTerakhir='sudah bahasa tujuan';}
+   return {segmen:segmen,sumber:sumber,tujuan:tujuan,cara:caraTerjemahanTerakhir,berhasil:true};
+  }
+  var hasil=[],cara='';
+  for(var i=0;i<segmen.length;i++){
+   var teks=segmen[i].teks,terjemah='';
+   if(onProgres)onProgres(Math.round(i/segmen.length*100),'menerjemahkan subtitle bagian '+(i+1)+' dari '+segmen.length+' ke '+namaBahasa(tujuan)+'…');
+   if(tujuan==='jv'){
+    var teksIndonesia=teks;
+    if(sumber!=='id'){
+     try{teksIndonesia=await terjemahkanBrowserSatu(teks,sumber,'id',function(p){if(onProgres)onProgres(Math.round(i/segmen.length*100),'mengunduh paket bahasa browser '+p+'%…');});}
+     catch(e){teksIndonesia=teks;}
+    }
+    terjemah=terjemahJawaMedokLokal(teksIndonesia);
+    cara='adaptasi lokal Jawa medok Ngapak (kamus/frasa di perangkat, bukan model cloud; periksa hasilnya)';
+   }else if(sumber==='jv'){
+    var teksBalik=balikJawaMedokKeIndonesia(teks);
+    terjemah=(tujuan==='id')?teksBalik:await terjemahkanBrowserSatu(teksBalik,'id',tujuan,function(p){if(onProgres)onProgres(Math.round(i/segmen.length*100),'mengunduh paket bahasa browser '+p+'%…');});
+    cara='Jawa medok dibalik lokal ke Indonesia, lalu penerjemah AI browser lokal';
+   }else{
+    terjemah=await terjemahkanBrowserSatu(teks,sumber,tujuan,function(p){if(onProgres)onProgres(Math.round(i/segmen.length*100),'mengunduh paket bahasa browser '+p+'%…');});
+    cara='penerjemah AI bawaan browser di perangkat (paket bahasa bisa diunduh sekali, memakai data/storage)';
+   }
+   hasil.push({offset:segmen[i].offset,teks:terjemah||teks});
+   if(onProgres)onProgres(Math.round((i+1)/segmen.length*100),'subtitle '+(i+1)+' dari '+segmen.length+' selesai diterjemahkan.');
+   await jedaGambar();
+  }
+  if(sumber!==tujuan&&tujuan!=='jv'&&hasil.length&&hasil.every(function(x,i){return x.teks===segmen[i].teks;}))
+   throw new Error('Penerjemah browser mengembalikan teks asli tanpa perubahan');
+  if(!tujuanOverride||tujuanOverride===bahasaTujuanVo()){segmenTerjemahanTerakhir=hasil;bahasaTerjemahanTerakhir=tujuan;caraTerjemahanTerakhir=cara;}
+  return {segmen:hasil,sumber:sumber,tujuan:tujuan,cara:cara,berhasil:true};
+ }
+ function tampilHasilTerjemahan(hasil){
+  if(!hasil||!hasil.tujuan){statusTerjemahan('Bahasa tujuan: asli, tanpa terjemah. Subtitle dan voice memakai teks asal.');return;}
+  var contoh=hasil.segmen.slice(0,6).map(function(x){return fmt(x.offset)+' '+x.teks;}).join('\n');
+  statusTerjemahan('✅ Subtitle + voice diterjemahkan '+namaBahasa(hasil.sumber)+' ('+hasil.sumber+') → '+namaBahasa(hasil.tujuan)+' ('+hasil.tujuan+').\nCara: '+hasil.cara+'.\n'+contoh+'\nSaat AI Buat Clip/render, subtitle yang tampil dan voice over memakai hasil ini. Periksa nama/angka sebelum posting.');
+ }
+ async function siapkanSegmenBahasaTujuan(segmen,onProgres,tujuanOverride){
+  var tujuan=tujuanOverride||bahasaTujuanVo();
+  if(!tujuan||!segmen.length)return {segmen:segmen,berhasil:true,tujuan:''};
+  try{
+   var hasil=await terjemahkanSegmen(segmen,onProgres,tujuanOverride);
+   if(!tujuanOverride||tujuanOverride===bahasaTujuanVo())tampilHasilTerjemahan(hasil);
+   return hasil;
+  }catch(e){
+   statusTerjemahan('🛑 Terjemahan '+namaBahasa(tujuan)+' belum bisa: '+(e&&e.message?e.message:e)+'. Gratis lokal/browser hanya bila Chrome/HP mendukung Translator API dan pasangan bahasanya; paket bahasa mungkin perlu diunduh. Subtitle dan voice sementara tetap memakai teks asli — bukan hasil terjemahan. Pilihan lain: tempel subtitle hasil terjemahan sendiri atau pakai agent VPS pemilik.');
+   return {segmen:segmen,berhasil:false,tujuan:tujuan,error:e};
+  }
+ }
+ function segmenDariTranskripPenuh(){
+  var transkrip=($('transkripCepat').value||dapur.transkrip||'').trim();
+  var baris=parseBarisTranskrip(transkrip);
+  if(baris.length)return baris.map(function(b){return {offset:b.t,teks:b.teks};});
+  var teks=teksVoSekarang();
+  return teks?[{offset:0,teks:teks}]:[];
+ }
+ async function dengarContohSuara(){
+  stopVo();isiPilihanSuaraVo();
+  var suara=suaraVoTerpilih();
+  var bahasaBaca=(($('voSuara')&&$('voSuara').value&&suara&&suara.lang)?String(suara.lang).split('-')[0].toLowerCase():(bahasaTujuanVo()||(suara&&suara.lang?String(suara.lang).split('-')[0].toLowerCase():'id')));
+  var mulai=parseFloat($('potongMulai').value)||0,selesai=parseFloat($('potongSelesai').value)||0;
+  var transkrip=($('transkripCepat').value||dapur.transkrip||'').trim();
+  var segmen=segmenVoiceOver(transkrip,mulai,selesai,$('teksHasil').value.trim()||dapur.judul||'');
+  if(segmen.length&&bahasaBaca){
+   statusVo('🌐 Menyiapkan contoh bacaan '+namaBahasa(bahasaBaca)+' dengan '+labelSuaraNatural(suara)+'…');
+   var hasilTerjemah=await siapkanSegmenBahasaTujuan(segmen,function(p,detail){statusTerjemahan('🌐 Terjemahan '+p+'% — '+detail);},bahasaBaca);
+   if(hasilTerjemah.berhasil)segmen=hasilTerjemah.segmen;
+   else segmen=[];
+  }
+  var teks=segmen.map(function(x){return x.teks;}).join(' ');
+  var contoh=teks?teks.slice(0,220):contohSuaraBahasa(bahasaBaca);
+  if(bicaraVo(contoh,0))statusVo('▶ Mendengarkan contoh '+namaBahasa(bahasaBaca)+' dengan '+labelSuaraNatural(suaraVoTerpilih())+'. Ganti pilihan suara untuk langsung mendengar contoh pilihan lain.');
+  else statusVo('Browser ini tidak bisa membacakan voice over. Buka di Chrome Android terbaru atau pilih suara asli video.');
+ }
+ if($('voSuara'))$('voSuara').addEventListener('change',function(){
+  try{localStorage.setItem('studioKlipVoSuaraJawaMedok',this.value);}catch(e){}
+  statusVo('Suara terpilih: '+labelSuaraNatural(suaraVoTerpilih())+'. Contoh suara pilihan ini langsung diputar.');
+  dengarContohSuara();
+ });
+ if($('bahasaTujuan'))$('bahasaTujuan').addEventListener('change',function(){
+  segmenTerjemahanTerakhir=[];bahasaTerjemahanTerakhir='';
+  isiPilihanSuaraVo();perbaruiDeteksiBahasa();
+  statusTerjemahan(this.value?('Bahasa tujuan voice + subtitle: '+namaBahasa(this.value)+'. Ketuk Terjemahkan subtitle & voice, atau langsung AI Buat Clip — agent menerjemahkan sebelum rendering.'):'Bahasa tujuan: asli, tanpa terjemah.');
+ });
+ if($('bahasaAsal'))$('bahasaAsal').addEventListener('change',function(){
+  segmenTerjemahanTerakhir=[];bahasaTerjemahanTerakhir='';
+  perbaruiDeteksiBahasa();
+  statusTerjemahan('Bahasa asal subtitle: '+(this.value==='auto'?'otomatis deteksi bahasa sumber dunia/daerah':namaBahasa(this.value)+' ('+this.value+')')+'. Bahasa terdeteksi dan tujuan tampil di atas tombol Terjemahkan.');
+ });
+ if($('btnTerjemahVo'))$('btnTerjemahVo').onclick=async function(){
+  var segmen=segmenDariTranskripPenuh();
+  if(!bahasaTujuanVo()){statusTerjemahan('Pilih bahasa tujuan dulu. Bila tetap Asli, subtitle dan voice tidak diterjemahkan.');return;}
+  if(!segmen.length){statusTerjemahan('Transkrip/subtitle kosong. Isi di Dapur AI atau pakai transkripsi suara browser dulu.');return;}
+  this.disabled=true;
+  statusTerjemahan('🌐 AI penerjemah bekerja di perangkat/browser…');
+  var hasil=await siapkanSegmenBahasaTujuan(segmen,function(p,detail){statusTerjemahan('🌐 Terjemahan '+p+'% — '+detail);});
+  this.disabled=false;
+  if(hasil.berhasil)isiPilihanSuaraVo();
+ };
+ if($('btnDengarVo'))$('btnDengarVo').onclick=function(){dengarContohSuara();};
+ if($('btnStopVo'))$('btnStopVo').onclick=function(){stopVo();statusVo('Voice over dihentikan.');};
+ if($('voAktif'))$('voAktif').addEventListener('change',function(){
+  statusVo(this.checked?'Voice over AI aktif. Saat AI Buat Clip/render, transkrip/subtitle rentang terpilih dibacakan suara pilihan. Bila transkrip kosong, isi di Dapur AI atau pakai transkripsi suara browser.':'Voice over AI mati. Hasil memakai suara asli video.');
+ });
+ isiPilihanBahasaDunia();
+ isiPilihanSuaraVo();
+ perbaruiDeteksiBahasa();
+ if($('transkripCepat'))$('transkripCepat').addEventListener('input',function(){perbaruiDeteksiBahasa();});
+ if('speechSynthesis' in window&&window.speechSynthesis.addEventListener)window.speechSynthesis.addEventListener('voiceschanged',function(){isiPilihanSuaraVo();perbaruiDeteksiBahasa();});
+ else if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=isiPilihanSuaraVo;
+ function sinkronGeser(){
+  var d=videoSumber.duration||0;
+  if(isFinite(d)&&d>0){$('geserMulai').max=d;$('geserSelesai').max=d;}
+  $('geserMulai').value=$('potongMulai').value;$('geserSelesai').value=$('potongSelesai').value;
+ }
+ function infoSumberHp(nama){
+  var d=videoSumber.duration;
+  $('infoVideo').textContent='Video siap: '+nama+'\nDurasi: '+(isFinite(d)?d.toFixed(1)+' detik':'tidak terbaca')+
+   ' • Ukuran gambar: '+(videoSumber.videoWidth||'?')+'×'+(videoSumber.videoHeight||'?')+
+   '\nAtur mulai/selesai, preview potongan, lalu tekan Buat Video Hasil. Centang kepemilikan di atas wajib sebelum render.';
+  if(isFinite(d)&&d>0){
+   if(+$('potongSelesai').value<=0||+$('potongSelesai').value>d)$('potongSelesai').value=Math.min(30,d).toFixed(1);
+   dapur.durasiVideo=Math.max(1,Math.round(d/60));
+  }
+  sinkronGeser();
+ }
+ function muatVideoHp(src,nama){
+  if(urlHasilHp){URL.revokeObjectURL(urlHasilHp);urlHasilHp='';}
+  $('kotakHasil').hidden=true;$('videoHasil').removeAttribute('src');
+  $('kotakPreviewLink').hidden=true;$('infoVideo').hidden=false;videoSumber.hidden=false;
+  $('infoVideo').textContent='Video masuk: '+nama+'\nMemuat preview…';
+  if(/^blob:/.test(src))videoSumber.removeAttribute('crossorigin');videoSumber.src=src;videoSumber.load();
+  videoSumber.onloadedmetadata=function(){infoSumberHp(nama);};
+  videoSumber.onloadeddata=function(){infoSumberHp(nama);};
+  try{videoSumber.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+  setTimeout(function(){
+   if(videoSumber.src===src&&videoSumber.readyState<1){
+    $('infoVideo').hidden=false;$('infoVideo').textContent='Video belum termuat dalam 15 detik. Bila dari link, servernya lambat/memblokir CORS/login/DRM atau formatnya tidak didukung browser. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas.';
+   }
+  },15000);
+  videoSumber.onerror=function(){
+   $('infoVideo').hidden=false;$('infoVideo').textContent='Video tidak bisa dimuat browser ini. Bila dari link, servernya mungkin memblokir CORS/login/DRM atau formatnya tidak didukung browser. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas.';
+  };
+ }
+ function tandaiStyle(v){document.querySelectorAll('#pilihStyle .chip').forEach(function(c){
+   var aktif=c.dataset.gaya===v;c.classList.toggle('aktif',aktif);c.setAttribute('aria-pressed',aktif?'true':'false');});}
+ function pilihStyle(v){dapur.gayaKlip=v;diubahManual.gayaKlip=true;tandaiStyle(v);
+   $('modeVertikal').value=(v==='sinema'||v==='serifelegan')?'fit':((v==='podcast'||v==='highlight'||v==='gaming'||v==='splitpodcast')?'crop':'blur');
+   $('barHasil').checked=true;}
+ document.querySelectorAll('#pilihStyle .chip').forEach(function(c){c.onclick=function(){pilihStyle(c.dataset.gaya);};});
+ tandaiStyle(dapur.gayaKlip);window.__tandaiStyle=tandaiStyle;
+ var kunciFileTerakhir='';
+ $('fileVideo').addEventListener('click',function(){this.value='';});
+ function tanganiFileVideo(){
+  var f=$('fileVideo').files&&$('fileVideo').files[0];if(!f)return;
+  if(!(/^video\//.test(f.type||'')||/\.(mp4|mov|m4v|webm|mkv|3gp|avi)$/i.test(f.name))){
+   $('infoVideo').hidden=false;
+   $('infoVideo').textContent='🛑 File "'+f.name+'" bukan video, jadi tidak di-insert. Pilih file video milik sendiri (MP4/MOV/WebM/MKV) lewat 📎 di bar atas.';
+   $('fileVideo').value='';return;
+  }
+  var kunci=f.name+'|'+f.size+'|'+(f.lastModified||0);
+  if(kunci===kunciFileTerakhir&&fileTerpilihHp===f)return;
+  kunciFileTerakhir=kunci;fileTerpilihHp=f;
+  if(urlSumberHp)URL.revokeObjectURL(urlSumberHp);
+  urlSumberHp=URL.createObjectURL(f);
+  $('sumber').value=f.name;sumberTerakhir=f.name;$('milik').checked=false;
+  $('hasilDeteksi').textContent=teksDeteksi(deteksiLink(f.name));
+  if(!dapur.judul.trim())dapur.judul=judulDariSlug(f.name);
+  muatVideoHp(urlSumberHp,f.name+' ('+(f.size/1048576).toFixed(1)+' MB)');
+ }
+ $('fileVideo').addEventListener('change',tanganiFileVideo);
+ $('fileVideo').addEventListener('input',tanganiFileVideo);
+ $('btnMuatLink').onclick=function(){
+  var link=sumber();var d=deteksiLink(link);
+  if(!d||d.jenis!=='file video langsung'){
+   $('infoVideo').hidden=false;$('infoVideo').textContent='Link itu terdeteksi '+(d?d.platform+' — '+d.jenis:'kosong')+', bukan file video langsung. Browser tidak bisa mengambil video YouTube/TikTok/Instagram/Facebook karena CORS, login, dan DRM. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas. Hanya link berakhiran .mp4/.webm yang bisa dicoba langsung.';
+   return;
+  }
+  videoSumber.crossOrigin='anonymous';
+  muatVideoHp(link,link);
+ };
+ function tampilPreviewLink(){
+  var mentah=$('sumber').value.trim();var kotak=$('kotakPreviewLink'),wadah=$('previewLink');
+  wadah.innerHTML='';$('btnMuatLink').hidden=true;
+  if(!mentah){kotak.hidden=true;return;}
+  var d=deteksiLink(mentah);
+  if(d&&(d.platform==='File lokal'||(fileTerpilihHp&&mentah===fileTerpilihHp.name))){kotak.hidden=true;return;}
+  var emb=embedDariLink(d,location.hostname);
+  kotak.hidden=false;
+  if(emb){
+   var fr=document.createElement('iframe');
+   fr.src=emb.src;fr.title='Preview '+d.platform;fr.loading='lazy';
+   fr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+   fr.setAttribute('allowfullscreen','');fr.referrerPolicy='strict-origin-when-cross-origin';
+   if(emb.vertikal)fr.className='vertikal';
+   wadah.appendChild(fr);
+   $('infoPreviewLink').textContent='Preview resmi '+d.platform+' ('+d.jenis+') dimuat dari platformnya. Tonton dulu, lalu tempel transkrip untuk AI analisis momen. Preview ini tidak bisa dipotong langsung dari browser (CORS/DRM) — render clip memakai video milik sendiri yang di-insert lewat 📎.';
+  }else if(d.jenis==='file video langsung'){
+   $('btnMuatLink').hidden=false;$('infoPreviewLink').textContent='Link file video langsung terdeteksi. Tekan tombol Muat file video dari link ini di atas untuk preview dan render, bila servernya mengizinkan CORS.';
+  }else{
+   $('infoPreviewLink').textContent='Platform '+d.platform+' ('+d.jenis+') tidak menyediakan preview embed yang bisa dimuat di sini, atau linknya link pendek/profil. Buka videonya di aplikasi platform, salin link video penuhnya, atau unduh video milik sendiri lewat cara resmi lalu insert lewat 📎 di bar atas.';
+  }
+ }
+ ['input','paste','change'].forEach(function(ev){$('sumber').addEventListener(ev,function(){setTimeout(tampilPreviewLink,0);});});
+ function terimaFileMasuk(f){if(!f)return;try{var dt=new DataTransfer();dt.items.add(f);$('fileVideo').files=dt.files;}catch(e){}$('fileVideo').dispatchEvent(new Event('change'));}
+ var barMasuk=$('barMasuk');
+ ['dragenter','dragover'].forEach(function(ev){barMasuk.addEventListener(ev,function(e){e.preventDefault();barMasuk.classList.add('serret');});});
+ ['dragleave','drop'].forEach(function(ev){barMasuk.addEventListener(ev,function(e){e.preventDefault();barMasuk.classList.remove('serret');});});
+ barMasuk.addEventListener('drop',function(e){var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)terimaFileMasuk(f);});
+ $('sumber').addEventListener('paste',function(e){var f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0];if(f&&/^video\//.test(f.type)){e.preventDefault();terimaFileMasuk(f);}});
+ $('transkripCepat').addEventListener('input',function(){dapur.transkrip=this.value;});
+ function tampilSorotan(hasil){
+  var panel=$('panelSorotan');if(!panel||!hasil)return;
+  var html='<h3 style="margin:18px 0 4px">⭐ Agent Sorotan — yang dipilih &amp; yang dilewati</h3>';
+  html+='<p class="sub">'+hasil.ringkasan+' Skor dari hook transkrip, bukan jaminan viral.</p>';
+  html+='<pre>⭐ SOROTAN TERPILIH\n'+hasil.sorotan.map(function(k,i){
+   return (k.terbaik?'🏆 ':'')+(i+1)+'. '+fmt(k.mulai)+'–'+fmt(k.selesai)+' • skor '+k.skor+(k.terbaik?' • CLIP TERBAIK pilihan agent':'')+'\n   “'+k.hook+'”\n   Alasan: '+k.alasan+'.';
+  }).join('\n')+'</pre>';
+  html+='<pre>⏭️ BAGIAN DILEWATI\n'+(hasil.dilewati.length?hasil.dilewati.map(function(d){
+   return '• '+fmt(d.mulai)+'–'+fmt(d.selesai)+' • skor '+d.skor+' — '+d.alasan+'.\n  “'+d.contoh+'”';
+  }).join('\n'):'Tidak ada bagian di luar sorotan pada transkrip ini.')+'</pre>';
+  panel.innerHTML=html;
+ }
+ function tampilSorotanAV(hasil){
+  var panel=$('panelSorotan');if(!panel||!hasil)return;
+  var t=hasil.terbaik;
+  panel.innerHTML='<h3 style="margin:18px 0 4px">⭐ Agent Sorotan — suara + gerak</h3>'
+   +'<p class="sub">Agent menilai energi suara dan gerak antar-frame video yang bisa diputar browser ini. Skor 0–100, bukan jaminan viral.</p>'
+   +'<pre>🏆 CLIP TERBAIK pilihan agent\n'+fmt(t.mulai)+'–'+fmt(t.selesai)
+   +' • Skor suara '+t.skorSuara+' • Skor gerak '+t.skorGerak+' • Skor gabungan '+t.skor
+   +'\nAlasan: '+t.alasan+'.</pre>'
+   +'<pre>⏭️ BAGIAN DILEWATI\n'+(hasil.dilewati.length?hasil.dilewati.map(function(d){
+     return '• '+fmt(d.mulai)+'–'+fmt(d.selesai)+' • Skor suara '+d.skorSuara+' • Skor gerak '+d.skorGerak
+      +' • Skor gabungan '+d.skor+' — '+d.alasan+'.';}).join('\n')
+     :'Tidak ada jendela lain di luar sorotan.')+'</pre>';
+ }
+ function teksSkorGabungan(k){
+  function nilai(v){return (v===null||v===undefined)?'—':v;}
+  return 'Skor gabungan '+k.skor+' • Transkrip '+nilai(k.skorTranskrip)+' • Suara '+nilai(k.skorSuara)+' • Gerak '+nilai(k.skorGerak);
+ }
+ function tampilSorotanGabungan(hasil){
+  var panel=$('panelSorotan');if(!panel||!hasil)return;
+  panel.innerHTML='<h3 style="margin:18px 0 4px">⭐ Agent Sorotan — transkrip + suara + gerak</h3>'
+   +'<p class="sub">'+hasil.ringkasan+' Bobot transkrip 50%, suara 25%, gerak 25% (yang tidak terbaca tidak dihitung). Skor bukan jaminan viral.</p>'
+   +'<pre>⭐ SOROTAN TERPILIH\n'+hasil.sorotan.map(function(k,i){
+     return (k.terbaik?'🏆 ':'')+(i+1)+'. '+fmt(k.mulai)+'–'+fmt(k.selesai)+' • '+teksSkorGabungan(k)
+      +(k.terbaik?' • CLIP TERBAIK pilihan agent':'')
+      +(k.hook?'\n   “'+k.hook+'”':'')+'\n   Alasan: '+k.alasan+'.';
+    }).join('\n')+'</pre>'
+   +'<pre>⏭️ BAGIAN DILEWATI\n'+(hasil.dilewati.length?hasil.dilewati.map(function(d){
+     return '• '+fmt(d.mulai)+'–'+fmt(d.selesai)+' • '+teksSkorGabungan(d)+' — '+d.alasan+'.'
+      +(d.hook?'\n  “'+d.hook+'”':'');}).join('\n')
+     :'Tidak ada bagian lain di luar sorotan.')+'</pre>'
+   +((hasil.jendelaAV&&hasil.jendelaAV.length)?'<pre>🎞️ SKOR GERAK PER BAGIAN (antar-frame)\n'
+     +hasil.jendelaAV.map(function(j){
+       var bar='█'.repeat(Math.round((j.skorGerak||0)/10))+'░'.repeat(10-Math.round((j.skorGerak||0)/10));
+       return fmt(j.mulai)+'–'+fmt(j.selesai)+' '+bar+' gerak '+j.skorGerak+' • suara '+j.skorSuara;
+      }).join('\n')+'</pre>':'');
+ }
+ var sorotanTerakhir=null;
+ function payloadAgentDariLayar(){
+  var d=deteksiLink(sumber());
+  return buatPayloadAgent({sumber:sumber(),platform:d?d.platform:'',jenis:d?d.jenis:'',
+   durasiVideoDetik:(isFinite(videoSumber.duration)&&videoSumber.duration>0)?Math.round(videoSumber.duration):null,
+   durasiKlipDetik:+dapur.durasiKlip||60,style:dapur.gayaKlip,fokus:dapur.catatan,
+   transkrip:$('transkripCepat').value.trim()||dapur.transkrip.trim(),
+   sorotan:sorotanTerakhir?sorotanTerakhir.sorotan:[],dilewati:sorotanTerakhir?sorotanTerakhir.dilewati:[]});
+ }
+ function pakaiJawabanAgent(data){
+  $('potongMulai').value=data.mulai;$('potongSelesai').value=data.selesai;
+  dapur.mulai=fmtMMSS(data.mulai);dapur.selesai=fmtMMSS(data.selesai);
+  if(data.hook){$('teksHasil').value=data.hook;if(!dapur.judul.trim())dapur.judul=data.hook;}
+  sinkronGeser();
+  $('statusAgentSendiri').textContent='✅ Jawaban agent dipakai: clip '+fmt(data.mulai)+'–'+fmt(data.selesai)
+   +(data.hook?' — “'+data.hook+'”':'')+'.\nAlasan agent: '+data.alasan
+   +'\nTekan AI Buat Clip paling bawah untuk render preview hasil, lalu download.';
+  $('hasilAiKlip').textContent='Agent sendiri memilih clip '+fmt(data.mulai)+'–'+fmt(data.selesai)+'. Alasan: '+data.alasan;
+ }
+ try{$('alamatAgent').value=localStorage.getItem('studioKlipAlamatAgent')||'';}catch(e){}
+ $('alamatAgent').addEventListener('change',function(){
+  try{localStorage.setItem('studioKlipAlamatAgent',this.value.trim());}catch(e){}
+ });
+ $('btnSalinTugasAgent').onclick=function(){
+  if(!milik()){$('statusAgentSendiri').textContent='Centang kepemilikan/lisensi dulu sebelum menyalin tugas agent.';return;}
+  salinTeks(JSON.stringify(payloadAgentDariLayar(),null,2),$('btnSalinTugasAgent'));
+  $('statusAgentSendiri').textContent='Tugas agent disalin. Tempel ke agent pemilik (mis. Hermes/LightVela di VPS), lalu tempel jawaban JSON-nya di kolom jawaban dan tekan Pakai jawaban agent.';
+ };
+ $('btnKirimAgent').onclick=async function(){
+  if(!milik()){$('statusAgentSendiri').textContent='Centang kepemilikan/lisensi dulu sebelum mengirim ke agent sendiri.';return;}
+  var cek=validasiAlamatAgent($('alamatAgent').value);
+  if(!cek.ok){$('statusAgentSendiri').textContent='🛑 '+cek.error;return;}
+  try{localStorage.setItem('studioKlipAlamatAgent',cek.url);}catch(e){}
+  $('statusAgentSendiri').textContent='📡 Mengirim tugas analisis ke agent sendiri di '+cek.url+' … (file video tidak dikirim)';
+  try{
+   var resp=await fetch(cek.url,{method:'POST',mode:'cors',credentials:'omit',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(payloadAgentDariLayar())});
+   var teksJawaban=await resp.text();
+   if(!resp.ok)throw new Error('agent membalas HTTP '+resp.status);
+   $('jawabanAgent').value=teksJawaban;
+   var data=parseJawabanAgent(teksJawaban);
+   if(data.error){$('statusAgentSendiri').textContent='🛑 '+data.error;return;}
+   pakaiJawabanAgent(data);
+  }catch(err){
+   $('statusAgentSendiri').textContent='🛑 Tidak bisa menghubungi agent sendiri ('+(err&&err.message?err.message:err)+'). '
+    +'Pastikan HP dan VPS sama-sama di Tailscale pemilik, alamatnya HTTPS Tailscale Serve, dan agent mengizinkan CORS dari studio-klip.pages.dev. '
+    +'Jangan buka port VPS ke publik dan jangan taruh token di aplikasi ini. Jalur aman lain: Salin tugas → tempel ke agent pemilik → tempel jawaban JSON di sini.';
+  }
+ };
+ $('btnPakaiJawabanAgent').onclick=function(){
+  var data=parseJawabanAgent($('jawabanAgent').value);
+  if(data.error){$('statusAgentSendiri').textContent='🛑 '+data.error;return;}
+  pakaiJawabanAgent(data);
+ };
+ var pengenalSuara=null,sedangTranskripsi=false;
+ $('btnTranskripsiBrowser').onclick=function(){
+  var tombol=$('btnTranskripsiBrowser');
+  if(sedangTranskripsi&&pengenalSuara){pengenalSuara.stop();return;}
+  if(!dukunganTranskripsiBrowser(window)){
+   $('statusTranskripsi').textContent='🛑 Browser ini tidak menyediakan pengenalan suara (SpeechRecognition). Pakai Chrome terbaru bila tersedia, tempel transkrip/subtitle, atau salin tugas ke agent sendiri/VPS untuk transkripsi whisper di mesin pemilik.';
+   return;
+  }
+  if(!milik()){$('statusTranskripsi').textContent='Centang kepemilikan/lisensi dulu sebelum transkripsi.';return;}
+  if(!videoSumber.src){$('statusTranskripsi').textContent='Insert video lewat 📎 dulu. Preview link platform tidak bisa dibaca suaranya browser (CORS/login/DRM).';return;}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  pengenalSuara=new SR();
+  pengenalSuara.lang='id-ID';pengenalSuara.continuous=true;pengenalSuara.interimResults=false;
+  var segmen=[],transkripLama=$('transkripCepat').value.trim();
+  pengenalSuara.onresult=function(ev){
+   for(var i=ev.resultIndex;i<ev.results.length;i++){
+    if(ev.results[i].isFinal){
+     var teksHasil=ev.results[i][0].transcript.trim();
+     if(teksHasil)segmen.push({t:Math.max(0,videoSumber.currentTime-2),teks:teksHasil});
+    }
+   }
+   if(segmen.length){
+    var gabung=formatTranskripSuara(segmen);
+    var gabungPenuh=transkripLama?(transkripLama+'\n'+gabung):gabung;
+    $('transkripCepat').value=gabungPenuh;dapur.transkrip=gabungPenuh;
+    $('statusTranskripsi').textContent='🎙 Transkripsi browser berjalan… '+segmen.length+' baris tertangkap. Tekan tombol lagi untuk berhenti.';
+   }
+  };
+  pengenalSuara.onerror=function(ev){
+   $('statusTranskripsi').textContent='🛑 Transkripsi browser berhenti: '+(ev.error||'tidak diketahui')
+    +'. Bila izin mikrofon ditolak, izinkan mikrofon untuk situs ini. Bila network, layanan suara browser tidak terjangkau — tempel transkrip atau pakai agent sendiri/VPS.';
+  };
+  pengenalSuara.onend=function(){
+   sedangTranskripsi=false;tombol.textContent='🎙 Transkripsi suara browser (bila tersedia)';
+   if(segmen.length)$('statusTranskripsi').textContent='✅ Transkripsi browser selesai: '+segmen.length+' baris ditambahkan ke kolom transkrip tanpa menghapus transkrip lama. Periksa/koreksi dulu, lalu tekan AI Buat Clip — agent menggabungkannya dengan skor suara + gerak.';
+  };
+  videoSumber.onended=function(){if(sedangTranskripsi&&pengenalSuara)pengenalSuara.stop();};
+  try{
+   pengenalSuara.start();sedangTranskripsi=true;
+   tombol.textContent='⏹ Berhenti transkripsi';
+   $('statusTranskripsi').textContent='🎙 Mendengarkan lewat mikrofon sambil video diputar. Dekatkan suara video ke mikrofon. Di Chrome suara bisa diproses layanan Google.';
+   videoSumber.currentTime=0;
+   var janji=videoSumber.play();if(janji&&janji.catch)janji.catch(function(){});
+  }catch(e){
+   sedangTranskripsi=false;
+   $('statusTranskripsi').textContent='🛑 Pengenalan suara browser tidak bisa dimulai: '+e.message;
+  }
+ };
+ function setAgent(nama,ikon,teks){
+  var li=document.querySelector('#statusAgent li[data-agent="'+nama+'"]');
+  if(li)li.textContent=ikon+' '+teks;
+ }
+ var tokenAnalisaAi=0;
+ function resetSemuaDariAwal(){
+  tokenAnalisaAi++;renderBatal=true;stopVo();
+  if(sedangTranskripsi&&pengenalSuara){try{pengenalSuara.stop();}catch(e){}sedangTranskripsi=false;}
+  sumberTerakhir='';fileTerpilihHp=null;kunciFileTerakhir='';
+  $('fileVideo').value='';$('milik').checked=false;$('btnMuatLink').hidden=true;
+  $('hasilDeteksi').textContent='Platform dan jenis video terdeteksi otomatis di perangkat ini.';
+  try{videoSumber.pause();}catch(e){}
+  videoSumber.onloadedmetadata=null;videoSumber.onloadeddata=null;videoSumber.onerror=null;videoSumber.onseeked=null;videoSumber.onended=null;
+  videoSumber.removeAttribute('src');videoSumber.removeAttribute('crossorigin');videoSumber.hidden=true;try{videoSumber.load();}catch(e){}
+  if(urlSumberHp){URL.revokeObjectURL(urlSumberHp);urlSumberHp='';}
+  $('kotakPreviewLink').hidden=true;$('previewLink').innerHTML='';$('infoPreviewLink').textContent='';
+  $('infoVideo').hidden=true;$('infoVideo').textContent='';
+  $('hasilAiKlip').textContent='Hasil analisis sorotan dan clip terbaik pilihan agent tampil di sini.';
+  $('daftarKlipAi').innerHTML='';$('panelSorotan').innerHTML='';
+  var videoHasil=$('videoHasil');try{videoHasil.pause();}catch(e){}
+  videoHasil.removeAttribute('src');try{videoHasil.load();}catch(e){}
+  $('kotakHasil').hidden=true;$('infoHasil').textContent='';$('namaHasil').value='SK-hasil';
+  $('btnUnduhHasil').href='#';$('btnUnduhHasil').download='SK-hasil.webm';
+  $('btnUnduhSubtitle').hidden=true;$('btnUnduhSubtitle').href='#';$('btnUnduhSubtitle').download='SK-subtitle.srt';
+  if(urlHasilHp){URL.revokeObjectURL(urlHasilHp);urlHasilHp='';}
+  if(urlSubtitleHp){URL.revokeObjectURL(urlSubtitleHp);urlSubtitleHp='';}
+  mimeHasilHp='';klipTerpilih=[];segmenTerjemahanTerakhir=[];bahasaTerjemahanTerakhir='';caraTerjemahanTerakhir='';voTerakhirInfo='';
+  $('transkripCepat').value='';dapur.transkrip='';dapur.judul='';dapur.brief='';
+  $('jawabanAgent').value='';$('statusAgentSendiri').textContent='Render VPS belum disambung. Isi alamat Tailscale Serve agent VPS pemilik agar AI Buat Clip bisa render di VPS.';
+  $('potongMulai').value=0;$('potongSelesai').value=30;$('geserMulai').value=0;$('geserSelesai').value=30;$('teksHasil').value='';
+  tampilBahasaTerdeteksi(null);
+  statusTerjemahan(bahasaTujuanVo()?('Bahasa tujuan voice + subtitle: '+namaBahasa(bahasaTujuanVo())+'. Tempel/insert video baru untuk mulai dari awal.'):'Bahasa tujuan: asli, tanpa terjemah.');
+  resetProgresKerja('Bar dikosongkan. Tempel link atau insert video baru untuk mulai dari awal.');
+  statusHp('Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS privat pemilik dan menerima hasil.');
+  setAgent('deteksi','✅','Agent Pendeteksi — siap, tempel link atau insert video');
+  setAgent('momen','✅','Agent Momen — siap menganalisis sorotan');
+  setAgent('motion','✅','Agent Motion & Gaya — siap mengikuti style pilihan');
+  setAgent('jadwal','✅','Agent Jadwal & Jasa — siap di belakang layar');
+  setAgent('render','✅','Agent Pembuat Clip — siap membuat clip');
+ }
+ ['input','change'].forEach(function(ev){$('sumber').addEventListener(ev,function(){
+  if(!$('sumber').value.trim())resetSemuaDariAwal();
+ });});
+ async function analisaSuaraFile(token){
+  if(!fileTerpilihHp)return null;
+  if(fileTerpilihHp.size>60*1048576){
+   setProgresAnalisis(42,'file besar, analisis suara penuh dilewati agar tidak macet — lanjut membaca gerak…');
+   setAgent('momen','🔎','Agent Momen: file besar, suara penuh dilewati agar tidak macet; lanjut gerak + transkrip bila ada.');
+   return null;
+  }
+  var detak=null;
+  try{
+   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+   setProgresAnalisis(14,'membaca suara video…');await jedaGambar();
+   var mulaiBaca=Date.now(),persenDetak=14;
+   detak=setInterval(function(){
+    if(token!==tokenAnalisaAi){clearInterval(detak);return;}
+    persenDetak=Math.min(21,persenDetak+1);
+    var detik=Math.round((Date.now()-mulaiBaca)/1000);
+    setProgresAnalisis(persenDetak,'membaca suara video… '+detik+' detik, batas aman 12 detik lalu lanjut gerak bila belum selesai.');
+    setAgent('momen','🔎','Agent Momen: membaca suara video '+persenDetak+'% ('+detik+' detik)…');
+   },1000);
+   var ctx=new AC();
+   var buf=await Promise.race([
+    (async function(){return ctx.decodeAudioData(await fileTerpilihHp.arrayBuffer());})(),
+    new Promise(function(resolve){setTimeout(function(){resolve(null);},12000);})
+   ]);
+   clearInterval(detak);detak=null;
+   if(token!==tokenAnalisaAi){if(ctx.close)ctx.close();return null;}
+   if(!buf){
+    if(ctx.close)ctx.close();
+    setProgresAnalisis(42,'suara belum terbaca dalam batas aman, lanjut membaca gerak agar tidak macet…');
+    setAgent('momen','🔎','Agent Momen: suara dilewati karena batas aman, lanjut gerak + transkrip bila ada.');
+    return null;
+   }
+   setProgresAnalisis(22,'suara terbaca, menghitung energi tiap bagian…');await jedaGambar();
+   var data=buf.getChannelData(0),langkah=0.5,per=Math.floor(buf.sampleRate*langkah),energi=[];
+   var totalBagian=Math.max(1,Math.ceil(data.length/per)),nomorBagian=0;
+   for(var i=0;i<data.length;i+=per){
+    if(token!==tokenAnalisaAi){if(ctx.close)ctx.close();return null;}
+    var jml=0,n=Math.min(per,data.length-i);
+    for(var j=0;j<n;j+=8){var v=data[i+j];jml+=v*v;}
+    energi.push(Math.sqrt(jml/Math.max(1,n/8)));
+    nomorBagian++;
+    if(nomorBagian%8===0||nomorBagian===totalBagian){
+     var persenSuara=22+Math.round(18*nomorBagian/totalBagian);
+     setProgresAnalisis(persenSuara,'menghitung energi suara bagian '+nomorBagian+' dari '+totalBagian+'…');
+     setAgent('momen','🔎','Agent Momen: energi suara '+persenSuara+'% — bagian '+nomorBagian+' dari '+totalBagian+'.');
+     await jedaGambar();
+    }
+   }
+   if(ctx.close)ctx.close();
+   setProgresAnalisis(42,'analisis suara selesai, lanjut membaca gerak video…');
+   return {energi:energi,langkah:langkah,durasi:buf.duration};
+  }catch(e){if(detak)clearInterval(detak);return null;}
+ }
+ async function analisaGerakVideo(token){
+  if(!videoSumber.src||!isFinite(videoSumber.duration)||videoSumber.duration<=0)return null;
+  var durasi=videoSumber.duration;
+  var jumlahSampel=Math.max(12,Math.min(56,Math.ceil(durasi/0.5)));
+  var langkah=durasi/jumlahSampel;
+  var canvas=document.createElement('canvas');canvas.width=64;canvas.height=36;
+  var ctx=canvas.getContext('2d',{willReadFrequently:true});
+  var posisiAwal=videoSumber.currentTime,sedangPutar=!videoSumber.paused;
+  var bisuAwal=videoSumber.muted,kecepatanAwal=videoSumber.playbackRate;
+  var sebelum=null,gerak=[],gagalBaca=false;
+  function ambilSampel(waktu){
+   try{
+    ctx.drawImage(videoSumber,0,0,64,36);
+    var piksel=ctx.getImageData(0,0,64,36).data;
+    var kini=new Float32Array(64*36);
+    for(var i=0,j=0;i<piksel.length;i+=4,j++)kini[j]=(piksel[i]+piksel[i+1]+piksel[i+2])/765;
+    if(sebelum){var jml=0;for(var k=0;k<kini.length;k++)jml+=Math.abs(kini[k]-sebelum[k]);
+     gerak.push(jml/kini.length);}
+    else gerak.push(0);
+    sebelum=kini;
+   }catch(e){gagalBaca=true;gerak.push(0);}
+  }
+  try{
+   setProgresAnalisis(44,'membaca gerak antar-frame dari '+jumlahSampel+' sampel tersebar di seluruh video…');await jedaGambar();
+   videoSumber.pause();videoSumber.muted=true;
+   for(var n=0;n<jumlahSampel;n++){
+    if(token!==tokenAnalisaAi)break;
+    var waktu=Math.min(Math.max(0,durasi-0.05),n*langkah);
+    await new Promise(function(resolve){
+     var batas=setTimeout(function(){videoSumber.onseeked=null;resolve();},500);
+     videoSumber.onseeked=function(){videoSumber.onseeked=null;clearTimeout(batas);resolve();};
+     try{videoSumber.currentTime=waktu;}catch(e){clearTimeout(batas);resolve();}
+    });
+    ambilSampel(waktu);
+    var persenGerak=44+Math.round(34*(n+1)/jumlahSampel);
+    setProgresAnalisis(persenGerak,'membaca gerak sampel '+(n+1)+' dari '+jumlahSampel+' pada '+fmt(waktu)+' dari '+fmt(durasi)+'…');
+    setAgent('momen','🔎','Agent Momen: gerak antar-frame '+persenGerak+'% — sampel '+(n+1)+' dari '+jumlahSampel+'.');
+    if(n%4===0)await jedaGambar();
+   }
+   if(token!==tokenAnalisaAi)return null;
+   if(gerak.filter(function(x){return x>0;}).length<2&&!gagalBaca&&durasi<=30){
+    // Cadangan video pendek yang seek-nya tidak menggambar frame: putar cepat maks 8 detik.
+    sebelum=null;gerak=[];
+    videoSumber.playbackRate=4;
+    await new Promise(function(resolve){
+     var batas=setTimeout(resolve,Math.min(8000,(durasi/4)*1000+2000));
+     videoSumber.currentTime=0;
+     var cek=setInterval(function(){
+      ambilSampel(videoSumber.currentTime);
+      var p=44+Math.round(34*Math.min(1,videoSumber.currentTime/durasi));
+      setProgresAnalisis(p,'memutar cepat untuk membaca gerak pada '+fmt(videoSumber.currentTime)+' dari '+fmt(durasi)+'…');
+      if(videoSumber.ended||videoSumber.currentTime>=durasi-0.05){clearInterval(cek);clearTimeout(batas);resolve();}
+     },100);
+     var janji=videoSumber.play();if(janji&&janji.catch)janji.catch(function(){clearInterval(cek);clearTimeout(batas);resolve();});
+    });
+    langkah=Math.max(0.25,durasi/Math.max(1,gerak.length));
+   }
+  }catch(e){gerak=null;}
+  videoSumber.pause();
+  videoSumber.muted=bisuAwal;videoSumber.playbackRate=kecepatanAwal||1;
+  try{videoSumber.currentTime=Math.min(posisiAwal,Math.max(0,durasi-0.05));}catch(e){}
+  if(sedangPutar&&token===tokenAnalisaAi)videoSumber.play().catch(function(){});
+  if(gagalBaca||!gerak||gerak.length<2)return null;
+  setProgresAnalisis(80,'analisis gerak selesai, agent memilih sorotan terbaik…');
+  return {gerak:gerak,langkah:langkah,durasi:durasi};
+ }
+ $('btnAiKlip').onclick=async function(){
+  if(sedangRender){$('hasilAiKlip').textContent='Agent Pembuat Clip masih merender. Tunggu selesai atau batalkan dulu di Atur manual.';return;}
+  var tokenAi=++tokenAnalisaAi;
+  setAgent('deteksi','🔎','Agent Pendeteksi: memeriksa link/file…');
+  setAgent('momen','🔎','Agent Momen: siap, analisis dimulai sesudah deteksi.');
+  setAgent('motion','🎨','Agent Motion & Gaya: siap, mengikuti sorotan terpilih.');
+  setAgent('jadwal','🗓️','Agent Jadwal & Jasa: siap di belakang layar.');
+  setAgent('render','🎬','Agent Pembuat Clip: siap, render sesudah analisis.');
+  resetProgresKerja('AI mulai bekerja…');setProgresAnalisis(2,'memeriksa video dan kepemilikan…');
+  if($('kotakProgres'))$('kotakProgres').scrollIntoView({behavior:'smooth',block:'nearest'});
+  if(!milik()){
+   setAgent('deteksi','🛑','Agent Pendeteksi berhenti — centang kepemilikan/lisensi dulu.');
+   setProgresAnalisis(0,'berhenti — centang kepemilikan/lisensi dulu.');
+   $('hasilAiKlip').textContent='Centang dulu: video ini milik saya / saya berlisensi memotongnya.';$('milik').focus();return;
+  }
+  var d=deteksiLink(sumber());
+  tampilPreviewLink();
+  setAgent('deteksi','✅','Agent Pendeteksi: '+(fileTerpilihHp?('file '+fileTerpilihHp.name):(d?d.platform+' — '+d.jenis:'belum ada sumber'))+' dikenali, preview ditampilkan.');
+  setProgresAnalisis(8,'video dikenali, agent membaca transkrip/suara/gerak…');await jedaGambar();
+  var teks=$('transkripCepat').value.trim()||dapur.transkrip.trim();
+  var rentang=null,hook='',caraMomen='';
+  var klipTranskrip=[];
+  if(teks){
+   var r=analisa(teks,+dapur.jumlah||5,+dapur.durasiKlip||60,dapur.catatan);
+   if(r.error){setAgent('momen','🛑','Agent Momen: '+r.error);$('hasilAiKlip').textContent=r.error;return;}
+   klipTranskrip=r.klip;setProgresAnalisis(12,'transkrip terbaca, lanjut analisis suara dan gerak…');await jedaGambar();
+  }
+  var suara=null,gerakHasil=null,gerakArr=[],langkahAV=0.5;
+  if(videoSumber.src){
+   setAgent('momen','🔎','Agent Momen: menganalisis '+(teks?'transkrip + ':'')+'suara + gerak antar-frame…');
+   var hasilAV=await Promise.race([
+    (async function(){
+     var suaraDalam=await analisaSuaraFile(tokenAi);
+     var gerakDalam=(tokenAi===tokenAnalisaAi)?await analisaGerakVideo(tokenAi):null;
+     return {suara:suaraDalam,gerakHasil:gerakDalam};
+    })(),
+    new Promise(function(resolve){setTimeout(function(){resolve(null);},45000);})
+   ]);
+   if(!hasilAV){
+    tokenAnalisaAi++;
+    setProgresAnalisis(82,'batas aman analisis 45 detik tercapai, agent lanjut memilih sorotan dari data yang ada agar tidak macet…');
+    setAgent('momen','🔎','Agent Momen: batas aman analisis tercapai, lanjut memilih sorotan dari transkrip/data yang ada.');
+    try{videoSumber.pause();}catch(e){}
+    suara=null;gerakHasil=null;
+   }else{suara=hasilAV.suara;gerakHasil=hasilAV.gerakHasil;}
+   langkahAV=(suara&&suara.langkah)||(gerakHasil&&gerakHasil.langkah)||0.5;
+   gerakArr=gerakHasil?gerakHasil.gerak:[];
+   if(gerakHasil&&suara&&Math.abs(gerakHasil.langkah-suara.langkah)>0.01){
+    gerakArr=[];var nSampel=Math.ceil((suara.durasi||gerakHasil.durasi)/suara.langkah);
+    for(var gi=0;gi<nSampel;gi++)gerakArr.push(gerakHasil.gerak[Math.min(gerakHasil.gerak.length-1,Math.floor(gi*suara.langkah/gerakHasil.langkah))]||0);
+   }
+  }
+  if(!videoSumber.src)setProgresAnalisis(70,'preview link/transkrip dianalisis tanpa membaca file video…');
+  setProgresAnalisis(Math.max(82,+$('progresAnalisis').value||0),'menggabungkan skor transkrip, suara, dan gerak…');await jedaGambar();
+  var gabungan=gabungSorotan({transkrip:teks,klipTranskrip:klipTranskrip,
+   energi:suara?suara.energi:[],gerak:gerakArr,langkah:langkahAV,
+   durasiKlip:+dapur.durasiKlip||60,jumlah:+dapur.jumlah||5,catatan:dapur.catatan,
+   durasiVideo:(suara&&suara.durasi)||(gerakHasil&&gerakHasil.durasi)||videoSumber.duration||0});
+  if(gabungan&&gabungan.terbaik&&gabungan.terbaik.skor>0){
+   sorotanTerakhir=gabungan;
+   klipTerpilih=gabungan.sorotan;
+   rentang={mulai:gabungan.terbaik.mulai,selesai:gabungan.terbaik.selesai};
+   hook=gabungan.terbaik.hook||'';
+   caraMomen='dari skor gabungan '+gabungan.terbaik.skor+' ('+gabungan.terbaik.sumberSkor.join(' + ')+': transkrip '+
+    (gabungan.terbaik.skorTranskrip===null?'—':gabungan.terbaik.skorTranskrip)+', suara '+
+    (gabungan.terbaik.skorSuara===null?'—':gabungan.terbaik.skorSuara)+', gerak '+
+    (gabungan.terbaik.skorGerak===null?'—':gabungan.terbaik.skorGerak)+')';
+   var daftar=$('daftarKlipAi');daftar.innerHTML='';
+   gabungan.sorotan.forEach(function(k,i){
+    var b=document.createElement('button');b.className='salin';
+    b.textContent='Momen '+(i+1)+' • '+fmt(k.mulai)+'–'+fmt(k.selesai)+' • skor gabungan '+k.skor+(k.hook?' — '+k.hook:'');
+    b.onclick=function(){
+     $('potongMulai').value=k.mulai;$('potongSelesai').value=k.selesai;sinkronGeser();
+     statusHp('Rentang momen '+(i+1)+' dipakai. Tekan AI Buat Clip lagi atau render manual di Atur manual.');
+    };
+    daftar.appendChild(b);
+   });
+   tampilSorotanGabungan(gabungan);
+  }else if(teks&&klipTranskrip.length){
+   sorotanTerakhir=null;klipTerpilih=klipTranskrip;
+   var terkuat=klipTranskrip.slice().sort(function(a,b){return b.skor-a.skor;})[0];
+   rentang={mulai:terkuat.mulai,selesai:terkuat.selesai};hook=terkuat.hook;
+   caraMomen='dari transkrip, '+klipTranskrip.length+' momen ditemukan, terkuat skor '+terkuat.skor+' (bukan jaminan viral)';
+   tampilSorotan(analisaSorotan(teks,klipTranskrip,dapur.catatan));
+  }
+  if(!rentang&&videoSumber.src&&isFinite(videoSumber.duration)&&videoSumber.duration>0){
+   rentang={mulai:0,selesai:Math.min(30,videoSumber.duration)};
+   caraMomen='awal video (transkrip kosong dan suara/gerak tidak terbaca)';
+  }
+  if(!rentang){
+   setAgent('momen','🛑','Agent Momen: butuh transkrip bertimestamp atau video yang di-insert lewat 📎. Preview link saja tidak bisa dibaca suaranya (CORS/login/DRM).');
+   setProgresAnalisis(100,'analisis selesai — insert video sendiri atau tempel transkrip untuk membuat clip.');
+   $('hasilAiKlip').textContent='Agent sudah menampilkan preview link. Untuk membuat clip: insert video milik sendiri lewat 📎, atau tempel transkrip bertimestamp lalu tekan AI Buat Clip lagi.';
+   return;
+  }
+  setProgresAnalisis(88,'sorotan terbaik terpilih, agent menyiapkan style dan motion…');
+  setAgent('momen','✅','Agent Momen: clip '+fmt(rentang.mulai)+'–'+fmt(rentang.selesai)+' dipilih '+caraMomen+'.');
+  $('potongMulai').value=rentang.mulai;$('potongSelesai').value=rentang.selesai;
+  dapur.mulai=fmtMMSS(rentang.mulai);dapur.selesai=fmtMMSS(rentang.selesai);
+  if(hook&&!$('teksHasil').value.trim())$('teksHasil').value=hook;
+  if(hook&&!dapur.judul.trim())dapur.judul=hook;
+  sinkronGeser();
+  // Motion + gaya + jadwal + jasa di belakang layar
+  var gayaDipakai=(d&&d.gayaSaran)||dapur.gayaKlip;
+  try{dapur.gayaKlip=gayaDipakai;}catch(e){}
+  var instruksi=buatInstruksi({milik:true,sumber:sumber(),mulai:fmtMMSS(rentang.mulai),selesai:fmtMMSS(rentang.selesai),
+   musik:dapur.musik.trim(),vol:dapur.vol,gaya:dapur.templateMotion,brief:dapur.brief.trim(),
+   bahasa:dapur.bahasa.trim(),font:dapur.font.trim()});
+  var resep=buatResep(gayaDipakai,dapur.platformKlip,dapur.judul||hook,dapur.topik,true);
+  var guidelineAngka=angkaGuideline({tempoKata:+$('tempoKata').value,hardCut:+$('hardCut').value,warnaMakna:$('warnaMakna').value,warnaAksi:$('warnaAksi').value});
+  var konsistensi=cekKonsistensiStyle({teks:hook||'',durasiDetik:rentang.selesai-rentang.mulai,tempoKata:guidelineAngka.tempoKata,hardCut:guidelineAngka.hardCut,warnaMakna:guidelineAngka.warnaMakna,warnaAksi:guidelineAngka.warnaAksi});
+  setProgresAnalisis(93,'style dan motion siap, agent menyusun jadwal/jasa di belakang layar…');
+  setAgent('motion','✅','Agent Motion & Gaya: guideline angka dibaca di awal sesi ('+guidelineAngka.tempoKata+' kata/detik, '+guidelineAngka.hardCut+' hard cut), gaya '+gayaDipakai+', teks hasil '+(hook?'dari hook terkuat':'manual/kosong')+', cover+caption disiapkan di belakang layar.');
+  var durMenit=isFinite(videoSumber.duration)&&videoSumber.duration>0?videoSumber.duration/60:(+dapur.durasiVideo||60);
+  var jadwal=rencanaBatch(durMenit,+dapur.perHari||2,Math.round(rentang.selesai-rentang.mulai)||60,dapur.platformBatch,dapur.otak,true,klipTerpilih.length);
+  var jasa=buatPenawaranJasa({jenis:dapur.jenisJasa,jumlah:+dapur.jumlahHasil||1,harga:+dapur.hargaHasil||0,ukuranTim:dapur.ukuranTim,klien:dapur.namaKlien});
+  setProgresAnalisis(97,'jadwal dan jasa siap, analisis hampir selesai…');
+  setAgent('jadwal','✅','Agent Jadwal & Jasa: '+(jadwal.ok?(jadwal.jumlah+' klip, '+jadwal.hari+' hari posting'):'jadwal perlu data')+'; penawaran jasa disiapkan'+((+dapur.hargaHasil)>0?' dengan harga pemilik.':' (harga belum diisi pemilik).'));
+  $('hasilAiKlip').textContent='Agent selesai menganalisis. Clip '+fmt(rentang.mulai)+'–'+fmt(rentang.selesai)+(hook?' — “'+hook+'”':'')+'.\nMotion+gaya: '+(resep.error?resep.error:('cover “'+resep.cover+'”, caption disiapkan agent di belakang layar'))+'.\nJadwal: '+(jadwal.ok?jadwal.jumlah+' klip / '+jadwal.hari+' hari':'-')+'. Jasa: '+(jasa.peringatan?'cek lisensi agent di belakang layar':'penawaran disiapkan agent di belakang layar')+'.\n'+konsistensi.teks;
+  setProgresAnalisis(100,'analisis selesai, sorotan terbaik sudah dipilih.');
+  if(!videoSumber.src){
+   setProgresRender(0,'menunggu video di-insert lewat 📎 untuk rendering.');
+   setAgent('render','🛑','Agent Pembuat Clip: menunggu video di-insert lewat 📎 — link platform tidak bisa diekstrak browser (CORS/login/DRM). Rentang momen sudah terisi.');
+   $('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});$('sumber').focus();return;
+  }
+  setProgresRender(0,'mengirim ke VPS untuk rendering vertikal 9:16…');
+  setAgent('render','🎬','Agent Pembuat Clip: mengirim file ke VPS dan merender vertikal 9:16 di VPS…');
+  await $('btnRenderHp').onclick();
+  if(!$('kotakHasil').hidden)setAgent('render','✅','Agent Pembuat Clip: selesai — preview hasil di bawah, putar dulu sebelum unduh.');
+  else setAgent('render','🛑','Agent Pembuat Clip: render belum berhasil, lihat status render di bawah.');
+ };
+ ['potongMulai','potongSelesai'].forEach(function(id){$(id).addEventListener('input',sinkronGeser);});
+ $('geserMulai').addEventListener('input',function(){$('potongMulai').value=this.value;});
+ $('geserSelesai').addEventListener('input',function(){$('potongSelesai').value=this.value;});
+ $('btnTandaiMulai').onclick=function(){$('potongMulai').value=videoSumber.currentTime.toFixed(1);sinkronGeser();};
+ $('btnTandaiSelesai').onclick=function(){$('potongSelesai').value=videoSumber.currentTime.toFixed(1);sinkronGeser();};
+ function putarRentang(mulai,selesai,selesaiCb){
+  return new Promise(function(resolve,reject){
+   var beres=false;
+   function selesaiPutar(hasil){if(beres)return;beres=true;videoSumber.removeEventListener('timeupdate',cek);resolve(hasil);}
+   function cek(){
+    if(renderBatal){videoSumber.pause();selesaiPutar('batal');return;}
+    if(selesaiCb)selesaiCb(videoSumber.currentTime);
+    if(videoSumber.currentTime>=selesai-0.03){videoSumber.pause();selesaiPutar('selesai');}
+   }
+   videoSumber.addEventListener('timeupdate',cek);
+   videoSumber.onended=function(){selesaiPutar('selesai');};
+   function mulaiPutar(){
+    var p=videoSumber.play();
+    if(p&&p.catch)p.catch(function(e){selesaiPutar('gagal');reject(e);});
+   }
+   if(Math.abs(videoSumber.currentTime-mulai)>0.05){
+    videoSumber.onseeked=function(){videoSumber.onseeked=null;mulaiPutar();};
+    videoSumber.currentTime=mulai;
+   }else mulaiPutar();
+  });
+ }
+ $('btnPreviewPotongan').onclick=function(){
+  if(!videoSumber.src){$('infoVideo').hidden=false;$('infoVideo').textContent='Insert video dulu lewat 📎 di bar atas.';return;}
+  var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
+  if(r.error){statusHp(r.error);return;}
+  renderBatal=false;
+  statusHp('Preview potongan '+r.mulai.toFixed(1)+'–'+r.selesai.toFixed(1)+' detik diputar di video sumber di atas.');
+  putarRentang(r.mulai,r.selesai,null).then(function(){statusHp('Preview potongan selesai. Bila pas, tekan Buat Video Hasil 9:16.');});
+ };
+ function gambarHasil(ctx,lebar,tinggi,mode,teks,bar,progres,subtitle){
+  ctx.fillStyle='#000';ctx.fillRect(0,0,lebar,tinggi);
+  var b=hitungBingkai916(videoSumber.videoWidth,videoSumber.videoHeight,mode,lebar,tinggi);
+  if(b.latar){
+   try{ctx.filter='blur(28px) brightness(0.65)';}catch(e){}
+   ctx.drawImage(videoSumber,b.latar.x-40,b.latar.y-40,b.latar.w+80,b.latar.h+80);
+   try{ctx.filter='none';}catch(e){}
+  }
+  ctx.drawImage(videoSumber,b.depan.x,b.depan.y,b.depan.w,b.depan.h);
+  function gambarTeksHasil(nilai,ukuran,batasKarakter,yBawah,warna){
+   if(!String(nilai||'').trim())return;
+   ctx.font='bold '+Math.round(lebar*ukuran)+'px system-ui,sans-serif';
+   ctx.textAlign='center';ctx.textBaseline='bottom';
+   var kata=String(nilai).split(/\s+/),baris=[],skrg='';
+   kata.forEach(function(k){if((skrg+' '+k).trim().length>batasKarakter){if(skrg.trim())baris.push(skrg.trim());skrg=k;}else skrg+=' '+k;});
+   if(skrg.trim())baris.push(skrg.trim());
+   baris=baris.slice(0,3);
+   var tinggiBaris=Math.round(lebar*(ukuran+0.018));
+   ctx.fillStyle='rgba(0,0,0,0.55)';
+   ctx.fillRect(18,yBawah-baris.length*tinggiBaris-12,lebar-36,baris.length*tinggiBaris+18);
+   baris.forEach(function(t,i){
+    var y=yBawah-(baris.length-1-i)*tinggiBaris;
+    ctx.lineWidth=7;ctx.strokeStyle='rgba(0,0,0,0.9)';ctx.strokeText(t,lebar/2,y);
+    ctx.fillStyle=warna;ctx.fillText(t,lebar/2,y);
+   });
+  }
+  if(subtitle){
+   if(teks&&teks!==subtitle)gambarTeksHasil(teks,0.05,30,Math.round(tinggi*0.16),'#ffc400');
+   gambarTeksHasil(subtitle,0.047,34,tinggi-58,'#fff');
+  }else gambarTeksHasil(teks,0.055,28,tinggi-70,'#fff');
+  if(bar){ctx.fillStyle='rgba(255,255,255,0.35)';ctx.fillRect(0,tinggi-10,lebar,10);
+   ctx.fillStyle='#ffc400';ctx.fillRect(0,tinggi-10,lebar*Math.min(1,Math.max(0,progres)),10);}
+ }
+ var jobRenderVps='',xhrUploadVps=null;
+ function alamatRenderVps(){
+  var cek=validasiAlamatAgent($('alamatAgent').value);
+  if(!cek.ok)return cek;
+  var u=new URL(cek.url);
+  u.pathname=u.pathname.replace(/\/clip\/?$/,'').replace(/\/$/,'');
+  u.search='';u.hash='';
+  return {ok:true,url:u.href.replace(/\/$/,''),tailnet:cek.tailnet,lokal:cek.lokal};
+ }
+ function b64Opsi(o){
+  var b=btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  return b.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ }
+ $('btnBatalRender').onclick=async function(){
+  renderBatal=true;stopVo();
+  if(xhrUploadVps){try{xhrUploadVps.abort();}catch(e){}}
+  var a=alamatRenderVps();
+  if(a.ok&&jobRenderVps){
+   try{await fetch(a.url+'/render/'+jobRenderVps+'/cancel',{method:'POST',mode:'cors',credentials:'omit'});}catch(e){}
+  }
+  statusHp('Render VPS dibatalkan…');
+ };
+ $('btnRenderHp').onclick=async function(){
+  if(sedangRender)return false;
+  if(!fileTerpilihHp){statusHp('Insert file video milik sendiri dulu lewat 📎 di bar atas. Render di VPS butuh file-nya; preview link platform tidak bisa diambil browser (CORS/login/DRM).');$('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  if(!milik()){statusHp('Centang dulu: video ini milik saya / saya berlisensi memotongnya.');$('milik').focus();return false;}
+  var alamat=alamatRenderVps();
+  if(!alamat.ok){
+   $('pengaturanLanjutan').open=true;$('agentSendiri').open=true;
+   setProgresRender(0,'render VPS belum tersambung — isi alamat agent VPS di Dapur AI.');
+   statusHp('🛑 Render tidak dikerjakan di HP. Sambungkan dulu agent render VPS pemilik: isi alamat Tailscale Serve (mis. https://hermes-wb.nama-tailnet.ts.net/clip) di Dapur AI → Agent + Render VPS. Gerbang pemilik: login Tailscale di VPS node hermes-wb dan HP satu tailnet, lalu tailscale serve ke 127.0.0.1:8791. Jangan buka port publik, jangan taruh token di alamat.');
+   $('alamatAgent').focus();return false;
+  }
+  var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
+  if(r.error){statusHp(r.error);return false;}
+  var res=$('resolusiHasil').value.split('x'),lebar=+res[0],tinggi=+res[1];
+  var mode=$('modeVertikal').value,teks=$('teksHasil').value.trim()||dapur.judul.trim(),bar=$('barHasil').checked;
+  var transkripVo=($('transkripCepat').value||dapur.transkrip||'').trim();
+  var segmenAsli=segmenVoiceOver(transkripVo,r.mulai,r.selesai,teks);
+  var hasilBahasa={segmen:segmenAsli,berhasil:true,tujuan:''};
+  sedangRender=true;renderBatal=false;jobRenderVps='';
+  $('btnRenderHp').disabled=true;$('btnBatalRender').hidden=false;
+  try{
+   if(bahasaTujuanVo()&&segmenAsli.length){
+    setProgresRender(1,'AI penerjemah menyiapkan subtitle '+namaBahasa(bahasaTujuanVo())+' sebelum kirim ke VPS…');
+    hasilBahasa=await siapkanSegmenBahasaTujuan(segmenAsli,function(p,detail){
+     setProgresRender(1+Math.round(p*0.04),detail);
+     statusTerjemahan('🌐 Terjemahan '+p+'% — '+detail);
+    });
+   }
+   var segmenSubtitleHasil=(hasilBahasa.segmen||segmenAsli).map(function(s){
+    // segmenVoiceOver/terjemahan memakai {offset relatif rentang, teks};
+    // sebagian jalur lama memakai {t absolut}. Keduanya diterima agar
+    // subtitle benar-benar dibakar VPS dan .srt bisa diunduh.
+    var mulaiSeg=(s.offset!=null)?+s.offset:((+s.t||0)-r.mulai);
+    return {mulai:Math.max(0,mulaiSeg),selesai:Math.min(r.durasi,mulaiSeg+3),teks:s.teks};
+   }).filter(function(s){return s.teks&&s.selesai>s.mulai;});
+   var opsi={milik:true,mulai:r.mulai,selesai:r.selesai,mode:mode,lebar:lebar,tinggi:tinggi,
+    teks:teks,bar:bar,style:dapur.gayaKlip,segmenSubtitle:segmenSubtitleHasil};
+   setProgresRender(2,'mengirim file milik ke VPS pemilik ('+(fileTerpilihHp.size/1048576).toFixed(1)+' MB)… HP tidak merender.');
+   statusHp('Mengirim file ke VPS privat pemilik untuk render ffmpeg. HP hanya menunggu hasil.');
+   var job=await new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest();xhrUploadVps=xhr;
+    xhr.open('POST',alamat.url+'/render',true);
+    xhr.setRequestHeader('Content-Type',fileTerpilihHp.type||'video/mp4');
+    xhr.setRequestHeader('X-Studio-Opsi',b64Opsi(opsi));
+    xhr.upload.onprogress=function(e){
+     if(e.lengthComputable)setProgresRender(2+Math.round(e.loaded/e.total*28),
+      'upload ke VPS '+Math.round(e.loaded/e.total*100)+'% — HP tidak merender…');
+    };
+    xhr.onload=function(){
+     var data={};try{data=JSON.parse(xhr.responseText||'{}');}catch(e){}
+     if(xhr.status>=200&&xhr.status<300&&data.id)resolve(data);
+     else reject(new Error(data.error||('VPS membalas HTTP '+xhr.status)));
+    };
+    xhr.onerror=function(){reject(new Error('tidak bisa menghubungi agent render VPS. Pastikan HP dan VPS satu Tailscale, alamat Serve benar, dan service studio-klip-agent jalan di VPS.'));};
+    xhr.onabort=function(){reject(new Error('upload dibatalkan'));};
+    xhr.send(fileTerpilihHp);
+   });
+   jobRenderVps=job.id;
+   var status={status:job.status,persen:0,detail:job.detail||''};
+   while(!renderBatal){
+    var resp=await fetch(alamat.url+'/render/'+jobRenderVps,{mode:'cors',credentials:'omit',cache:'no-store'});
+    status=await resp.json().catch(function(){return {};});
+    if(!resp.ok)throw new Error(status.error||('cek status VPS HTTP '+resp.status));
+    var pRender=30+Math.round((+status.persen||0)*0.62);
+    setProgresRender(pRender,(status.detail||'VPS merender')+' (render VPS '+(status.persen||0)+'%)');
+    if(status.status==='selesai')break;
+    if(status.status==='gagal')throw new Error(status.detail||'render VPS gagal');
+    if(status.status==='dibatalkan')throw new Error('render dibatalkan');
+    await new Promise(function(res2){setTimeout(res2,1200);});
+   }
+   if(renderBatal)throw new Error('render dibatalkan');
+   setProgresRender(94,'render VPS selesai, menyiapkan preview hasil (streaming, durasi panjang tidak membebani HP)…');
+   var urlFileHasil=alamat.url+'/render/'+jobRenderVps+'/file';
+   var ukuranHasil=+status.ukuran||0;
+   if(urlHasilHp&&/^blob:/.test(urlHasilHp))URL.revokeObjectURL(urlHasilHp);
+   mimeHasilHp='video/mp4';urlHasilHp=urlFileHasil;
+   $('kotakHasil').hidden=false;
+   var vHasil=$('videoHasil');
+   await new Promise(function(resolve){
+    var selesaiJanji=false;
+    function beres(){if(!selesaiJanji){selesaiJanji=true;resolve();}}
+    var batas=setTimeout(beres,20000);
+    vHasil.onloadeddata=function(){
+     clearTimeout(batas);
+     try{if(vHasil.duration>0.2)vHasil.currentTime=Math.min(0.1,vHasil.duration/2);}catch(e){}
+     beres();
+    };
+    vHasil.onerror=function(){
+     clearTimeout(batas);
+     // Cadangan: ambil sebagai blob bertipe MP4 tegas bila streaming Range ditolak browser/proxy.
+     fetch(urlFileHasil,{mode:'cors',credentials:'omit'}).then(function(rf){
+      if(!rf.ok)throw new Error('HTTP '+rf.status);
+      return rf.blob();
+     }).then(function(blob){
+      if(!blob.size)throw new Error('hasil kosong');
+      urlHasilHp=URL.createObjectURL(new Blob([blob],{type:'video/mp4'}));
+      vHasil.onerror=null;vHasil.src=urlHasilHp;vHasil.load();
+      $('btnUnduhHasil').href=urlHasilHp;
+      beres();
+     }).catch(function(){
+      $('infoHasil').textContent='⚠️ Preview belum bisa diputar di browser ini, tetapi file hasil ada di VPS — ketuk Unduh Video Hasil, atau buka halaman ini di Chrome lalu ulangi.';
+      beres();
+     });
+    };
+    vHasil.removeAttribute('crossorigin');
+    vHasil.src=urlFileHasil;
+    vHasil.load();
+   });
+   $('namaHasil').value='SK-'+Math.random().toString(16).slice(2,8);
+   // Download lintas-origin (pages.dev -> VPS/Tailscale): atribut download
+   // diabaikan browser, jadi minta agent mengirim Content-Disposition
+   // attachment lewat ?unduh=1. Preview tetap streaming tanpa parameter.
+   $('btnUnduhHasil').href=/^https?:/.test(urlHasilHp)?urlHasilHp+'?unduh=1&nama='+encodeURIComponent(namaFileHasil($('namaHasil').value,mimeHasilHp)):urlHasilHp;
+   $('btnUnduhHasil').download=namaFileHasil($('namaHasil').value,mimeHasilHp);
+   var unduhSubtitle=$('btnUnduhSubtitle');
+   if(segmenSubtitleHasil.length){
+    if(urlSubtitleHp)URL.revokeObjectURL(urlSubtitleHp);
+    urlSubtitleHp=URL.createObjectURL(new Blob([formatSubtitleSrt(segmenSubtitleHasil.map(function(s){return {t:s.mulai,teks:s.teks};}),r.durasi)],{type:'text/plain;charset=utf-8'}));
+    unduhSubtitle.href=urlSubtitleHp;unduhSubtitle.hidden=false;
+   }else unduhSubtitle.hidden=true;
+   $('infoHasil').textContent='✅ Hasil render VPS: '+lebar+'×'+tinggi+' MP4, '+r.durasi.toFixed(1)+' detik, '+(ukuranHasil?(ukuranHasil/1048576).toFixed(1)+' MB':'ukuran tidak dilaporkan VPS')+'. Dirender ffmpeg di VPS LightVela pemilik, bukan di HP. Suara asli dinormalkan -14 LUFS'+(segmenSubtitleHasil.length?', subtitle dibakar di VPS':'')+'. Voice over suara HP hanya untuk preview dengar, tidak masuk file VPS.';
+   $('kotakHasil').hidden=false;
+   setProgresRender(100,'rendering VPS selesai — preview hasil siap diputar sebelum download.');
+   statusHp('Selesai. Preview hasil render VPS ada di bawah — putar dulu sebelum unduh.');
+   $('kotakHasil').scrollIntoView({behavior:'smooth'});
+   return true;
+  }catch(e){
+   setProgresRender($('progresRender')?$('progresRender').value:0,'render VPS gagal — lihat pesan di bawah.');
+   statusHp('Render VPS gagal: '+(e&&e.message?e.message:e)+' HP tidak mengambil alih render berat.');
+   return false;
+  }finally{
+   sedangRender=false;xhrUploadVps=null;
+   $('btnRenderHp').disabled=false;$('btnBatalRender').hidden=true;
+  }
+ };
+ $('namaHasil').addEventListener('input',function(){
+  if(!urlHasilHp)return;
+  $('btnUnduhHasil').download=namaFileHasil(this.value,mimeHasilHp);
+  if(/^https?:/.test(urlHasilHp))$('btnUnduhHasil').href=urlHasilHp+'?unduh=1&nama='+encodeURIComponent(namaFileHasil(this.value,mimeHasilHp));
+ });
+}
+/* ===== Style DNA + Brand (pola tutorial AI video editor, ditulis ulang orisinal) ===== */
+var ELEMEN_STYLE_DNA=['Tempo potongan (detik per adegan)','Hook 3 detik pertama','Struktur skrip','Palet warna (hex dari frame asli)','Tipografi headline','Satu kata berwarna di headline','Layout kartu UI','Caption: gaya, posisi, kata penting','Timing animasi masuk/keluar','Transisi antar adegan','Musik latar + ducking','Sound effect penekanan','Loudness akhir (-14 LUFS standar YouTube)','Voice over: sumber + nada','CTA penutup','Do & don\'t khas channel'];
+function buatStyleDNA(o){
+ o=o||{};
+ var refs=String(o.referensi||'').split(/\n+/).map(function(x){return ekstrakUrl(x)||x.trim();}).filter(Boolean);
+ var brand=String(o.namaBrand||'').trim()||'(nama brand belum diisi)';
+ var penonton=String(o.penonton||'').trim()||'(penonton+nada belum diisi)';
+ var jam=/^\d{2}:\d{2}$/.test(o.jamPosting||'')?o.jamPosting:'16:00';
+ var starter=o.starterStyle||'Editorial';
+ var angka=angkaGuideline(o);
+ var baris=[];
+ baris.push('STYLE GUIDELINE — '+brand);
+ baris.push('Referensi: '+refs.length+' video'+(refs.length<3?' — PERINGATAN: kurang dari 3, satu video bisa kebetulan; pakai 3 video dari channel yang sama agar polanya terbukti.':' — pola 3 referensi, bukan kebetulan satu video.'));
+ refs.forEach(function(r,i){var d=deteksiLink(r);baris.push('  '+(i+1)+'. '+(d?d.platform+' ('+d.jenis+')':'link')+' — '+r);});
+ baris.push('Brand: '+brand+' | Penonton+nada: '+penonton+' | Posting harian '+jam+' WIB, maks 1 video/hari/brand | Konten anak: '+(o.kontenAnak?'ya':'tidak')+' | Label AI: '+(o.labelAi?'ya, wajib ditampilkan':'tidak dipilih — periksa aturan platform sebelum posting'));
+ baris.push('GUIDELINE ANGKA (dibaca agent di awal tiap sesi, jangan ditebak ulang): tempo '+angka.tempoKata+' kata/detik | sekitar '+angka.hardCut+' hard cut per video | warna makna '+angka.warnaMakna+' | warna aksi '+angka.warnaAksi+'.');
+ baris.push('Starter style: '+starter+' (boleh disesuaikan dari screenshot referensi: ambil palet+elemennya saja, bukan logo/produknya; versi asli tetap aman, hasil sesuaian diberi nama baru).');
+ baris.push('');
+ baris.push('CHECKLIST STYLE DNA — 16 ELEMEN:');
+ ELEMEN_STYLE_DNA.forEach(function(el,i){baris.push('  '+(i+1)+'. '+el);});
+ baris.push('');
+ baris.push('TERUKUR (bisa dibuktikan dari file): tempo potongan, palet warna hex dari frame, loudness, durasi adegan — ukur dengan ffmpeg di mesin sendiri.');
+ baris.push('TEBAKAN (wajib dicek ulang manusia): font persis, sound effect persis, niat kreator — jangan diklaim pasti.');
+ baris.push('');
+ baris.push('3 GERBANG APPROVE — berhenti dan minta persetujuan sebelum lanjut, agar kredit/waktu tidak kebuang:');
+ baris.push('  Gerbang 1 NASKAH: tampilkan naskah + arahan visual dulu; voice over dibuat sesudah approve. Cek pengucapan VO dengan transkrip (whisper lokal) sebelum lanjut.');
+ baris.push('  Gerbang 2 STORYBOARD: tiap adegan ada frame + kalimat VO + keterangan visual; tonton preview utuh, perbaiki yang kurang kontras/rapi, baru approve.');
+ baris.push('  Gerbang 3 VIDEO FINAL: render + musik dicampur ke -14 LUFS; sesudah approve masuk folder ekspor lengkap judul, deskripsi, tag, jadwal posting '+jam+'.');
+ baris.push('Setup alat di mesin sendiri (sekali, dites satu per satu): ffmpeg, yt-dlp, whisper, Remotion/HyperFrames. Agent boleh memasang yang kurang sesudah izin; error dibaca lalu diperbaiki, bukan diteruskan membabi buta.');
+ return {teks:baris.join('\n'),jumlahReferensi:refs.length,cukupReferensi:refs.length>=3,elemen:ELEMEN_STYLE_DNA.length,angka:angka};
+}
+function angkaGuideline(o){
+ o=o||{};
+ var tempo=+o.tempoKata;if(!(tempo>=0.5&&tempo<=6))tempo=2.3;
+ var cut=Math.round(+o.hardCut);if(!(cut>=0&&cut<=30))cut=3;
+ function hex(v,d){v=String(v||'').trim();return /^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():d;}
+ return {tempoKata:Math.round(tempo*10)/10,hardCut:cut,warnaMakna:hex(o.warnaMakna,'#2563eb'),warnaAksi:hex(o.warnaAksi,'#f97316')};
+}
+function cekKonsistensiStyle(o){
+ o=o||{};var angka=angkaGuideline(o);
+ var durasi=+o.durasiDetik||0;
+ var kata=(o.jumlahKata!==undefined)?+o.jumlahKata:String(o.teks||'').trim().split(/\s+/).filter(Boolean).length;
+ if(!(durasi>0)||!(kata>0))return {terukur:false,angka:angka,teks:'Konsistensi style: tempo belum terukur (butuh transkrip/hook + durasi klip); guideline angka tetap dibaca agent: '+angka.tempoKata+' kata/detik, '+angka.hardCut+' hard cut, makna '+angka.warnaMakna+', aksi '+angka.warnaAksi+'.'};
+ var tempoAktual=Math.round(kata/durasi*10)/10;
+ var selisih=Math.abs(tempoAktual-angka.tempoKata);
+ var status=selisih<=0.4?'konsisten dengan guideline':(tempoAktual>angka.tempoKata?'lebih cepat dari guideline — longgarkan jeda/kurangi kata':'lebih lambat dari guideline — pangkas jeda/filler');
+ return {terukur:true,angka:angka,tempoAktual:tempoAktual,konsisten:selisih<=0.4,
+  teks:'Konsistensi style: tempo klip '+tempoAktual+' kata/detik vs guideline '+angka.tempoKata+' — '+status+'; target sekitar '+angka.hardCut+' hard cut, warna makna '+angka.warnaMakna+', warna aksi '+angka.warnaAksi+'.'};
+}
+if(typeof module!=='undefined')module.exports={deteksiLink:deteksiLink,teksDeteksi:teksDeteksi,ekstrakUrl:ekstrakUrl,analisa:analisa,perintahPotong:perintahPotong,teksMomen:teksMomen,
+ buatInstruksi:buatInstruksi,TEMPLATE_MOTION:TEMPLATE_MOTION,buatResep:buatResep,teksResep:teksResep,
+ rencanaNaikKelas:rencanaNaikKelas,emojiUntuk:emojiUntuk,cekKlaimJudul:cekKlaimJudul,rencanaSiapPosting:rencanaSiapPosting,rencanaBatch:rencanaBatch,teksBatch:teksBatch,buatPaket:buatPaket,buatPenawaranJasa:buatPenawaranJasa,JASA_REPO:JASA_REPO,rupiah:rupiah,fmt:fmt,fmtMMSS:fmtMMSS,parseWaktu:parseWaktu,
+ parseKata:parseKata,rencanaPotongFiller:rencanaPotongFiller,perintahFfmpegFiller:perintahFfmpegFiller,teksFiller:teksFiller,quoteShell:quoteShell,sumberDitolak:sumberDitolak,warnaAss:warnaAss,
+ validasiRentangVideo:validasiRentangVideo,pilihJendelaEnergi:pilihJendelaEnergi,hitungBingkai916:hitungBingkai916,pilihMimeEkspor:pilihMimeEkspor,ekstensiEkspor:ekstensiEkspor,namaFileHasil:namaFileHasil,embedDariLink:embedDariLink,analisaSorotan:analisaSorotan,pilihSorotanAV:pilihSorotanAV,skorJendelaAV:skorJendelaAV,buatStyleDNA:buatStyleDNA,ELEMEN_STYLE_DNA:ELEMEN_STYLE_DNA,angkaGuideline:angkaGuideline,cekKonsistensiStyle:cekKonsistensiStyle,gabungSorotan:gabungSorotan,validasiAlamatAgent:validasiAlamatAgent,buatPayloadAgent:buatPayloadAgent,parseJawabanAgent:parseJawabanAgent,formatTranskripSuara:formatTranskripSuara,dukunganTranskripsiBrowser:dukunganTranskripsiBrowser,adalahSuaraJawaMedok:adalahSuaraJawaMedok,adalahSuaraPerempuan:adalahSuaraPerempuan,skorSuaraNatural:skorSuaraNatural,urutSuaraNatural:urutSuaraNatural,pilihSuaraTerbaik:pilihSuaraTerbaik,labelSuaraNatural:labelSuaraNatural,contohSuaraBahasa:contohSuaraBahasa,kelompokSuara:kelompokSuara,segmenVoiceOver:segmenVoiceOver,teksVoiceOver:teksVoiceOver,tempoVoiceOver:tempoVoiceOver,namaBahasa:namaBahasa,tebakBahasaTeks:tebakBahasaTeks,tebakBahasaTeksDetail:tebakBahasaTeksDetail,daftarBahasaDunia:daftarBahasaDunia,namaBahasa:namaBahasa,terjemahJawaMedokLokal:terjemahJawaMedokLokal,balikJawaMedokKeIndonesia:balikJawaMedokKeIndonesia,formatSubtitleSrt:formatSubtitleSrt,pilihSubtitleAktif:pilihSubtitleAktif};
+</script></body></html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=Studio Klip agent analisis + render ffmpeg VPS (loopback saja)
+After=network.target
+
+[Service]
+WorkingDirectory=/workspace/studio-klip-agent
+ExecStart=/usr/bin/python3 /workspace/studio-klip-agent/studio_klip_agent.py
+Restart=on-failure
+Environment=STUDIO_KLIP_AGENT_PORT=8791
+Environment=OLLAMA_URL=http://127.0.0.1:11434
+Environment=STUDIO_KLIP_MODEL=llama3.2:3b
+Environment=STUDIO_KLIP_RENDER_DIR=/workspace/studio-klip-agent/render
+Environment=STUDIO_KLIP_MAX_UPLOAD_MB=300
+
+[Install]
+WantedBy=multi-user.target
