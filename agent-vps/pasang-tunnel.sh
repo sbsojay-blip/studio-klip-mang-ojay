@@ -19,10 +19,11 @@ if ! command -v cloudflared >/dev/null 2>&1; then
 fi
 cloudflared --version
 
-# Agent wajib token lewat tunnel; pairing dibuka 10 menit dari sekarang.
+# Mode amal publik tanpa token (keputusan pemilik 2026-12-22):
+# pengaman di agent = 1 render sekali jalan, batas upload/durasi,
+# rate limit per IP, hasil kedaluwarsa. Sisa pairing/token lama dibersihkan.
 mkdir -p "$DIR/render"
-python3 -c "import time; open('$DIR/pairing-sampai.txt','w').write(str(time.time()+600))"
-chmod 600 "$DIR/pairing-sampai.txt" 2>/dev/null || true
+rm -f "$DIR/pairing-sampai.txt" "$DIR/token-hash.txt"
 
 cp studio-klip-agent.service /etc/systemd/system/
 cp studio-klip-tunnel.service /etc/systemd/system/
@@ -30,7 +31,11 @@ systemctl daemon-reload
 systemctl enable --now studio-klip-agent.service
 systemctl restart studio-klip-agent.service
 systemctl enable --now studio-klip-tunnel.service
-systemctl restart studio-klip-tunnel.service
+# Jangan restart tunnel yang sudah jalan: alamat trycloudflare akan berubah
+# dan alamat terisi di aplikasi jadi basi. Restart hanya bila belum aktif.
+if ! systemctl is-active --quiet studio-klip-tunnel.service; then
+  systemctl restart studio-klip-tunnel.service
+fi
 
 for i in $(seq 1 30); do
   [ -s "$DIR/tunnel-url.txt" ] && break
@@ -38,4 +43,4 @@ for i in $(seq 1 30); do
 done
 echo "HEALTH_LOKAL=$(curl -s http://127.0.0.1:8791/health || true)"
 echo "TUNNEL_URL=$(cat "$DIR/tunnel-url.txt" 2>/dev/null || echo BELUM_ADA)"
-echo "PAIRING=terbuka 10 menit; pemilik isi TUNNEL_URL di Dapur AI lalu ketuk Buat & pasangkan token"
+echo "MODE=publik tanpa token (amal); alamat tunnel sudah terisi di aplikasi"

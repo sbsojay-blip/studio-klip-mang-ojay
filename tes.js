@@ -62,7 +62,7 @@ cek('paket motion memakai rentang klip terkuat',p.teks.includes('klip terkuat '+
 cek('paket judul gaya dari hook terkuat',p.resep.cover===p.terkuat.hook.toUpperCase().slice(0,60));
 cek('paket jadwal memakai jumlah klip tahap1',p.batch.jumlah===3);
 cek('paket tanpa milik ditolak',!!e.buatPaket({milik:false,transkrip:transkrip}).error);
-cek('fetch hanya ke agent sendiri pemilik, tanpa API key tertanam',html.includes('fetch(cek.url')&&html.includes("alamat.url+'/render/")&&html.includes('tidak ada di kode aplikasi publik'));
+cek('fetch hanya ke agent sendiri pemilik, tanpa API key tertanam',html.includes('fetch(cek.url')&&html.includes("alamat.url+'/render/")&&html.includes('tanpa secret di kode aplikasi ini'));
 cek('menu tahap 1-5 tidak tampil di permukaan',!html.includes('data-tahap')&&!html.includes('>1 Momen<')&&!html.includes('Pengaturan lanjutan')&&html.includes('<summary>🍳 Dapur AI (opsional)</summary>'));
 cek('paket berisi pelengkap AutoClip',p.teks.includes('PELENGKAP AUTOCLIP')&&p.teks.includes('Smart reframing'));
 cek('footer MIT + repo studio-klip-mang-ojay',html.includes('lisensi MIT')&&html.includes('https://github.com/sbsojay-blip/studio-klip-mang-ojay"')&&html.includes('>github.com/sbsojay-blip/studio-klip-mang-ojay</a>')&&!html.includes('repo sementara Private'));
@@ -293,7 +293,7 @@ cek('jawaban agent rentang rusak ditolak',!!e.parseJawabanAgent('{"mulai":130,"s
 cek('format transkrip suara browser',e.formatTranskripSuara([{t:5,teks:'Halo dunia'},{t:70,teks:'Rahasia besar'}]).includes('00:01:10 Rahasia besar'));
 cek('dukungan transkripsi browser jujur',e.dukunganTranskripsiBrowser({webkitSpeechRecognition:function(){}})&&!e.dukunganTranskripsiBrowser({}));
 cek('UI transkripsi browser + agent sendiri satu tools',html.includes('id="btnTranskripsiBrowser"')&&html.includes('id="agentSendiri"')&&html.includes('id="btnKirimAgent"')&&html.includes('id="btnPakaiJawabanAgent"')&&html.indexOf('id="btnAiKlip"')<html.indexOf('id="kotakHasil"')&&html.indexOf('id="pengaturanLanjutan"')<html.indexOf('id="agentSendiri"')&&html.indexOf('id="agentSendiri"')<html.indexOf('id="btnAiKlip"'));
-cek('UI agent VPS tunnel token tanpa port publik',html.includes('Cloudflare Quick Tunnel')&&html.includes('Buat & pasangkan token')&&html.includes('HP hanya mengirim file video milik sendiri'));
+cek('UI agent VPS tunnel publik tanpa token filter kuota',html.includes('Cloudflare Quick Tunnel')&&html.includes('gratis untuk umum (amal) tanpa token')&&html.includes('maksimal 5 render per hari per alamat IP')&&html.includes('statusKuotaRender')&&html.includes('Sisa jatah render hari ini')&&!html.includes('btnPairAgent'));
 cek('alamat agent quick tunnel diterima',e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').ok&&e.validasiAlamatAgent(H+'nama-acak.trycloudflare.com/clip').tunnel);
 cek('UI skor gabungan transkrip suara gerak',html.includes('transkrip + suara + gerak')&&html.includes('Skor gabungan')&&html.includes('tampilSorotanGabungan'));
 cek('dapur AI tertutup di atas AI Buat Clip',html.includes('🍳 Dapur AI')&&html.indexOf('id="panelSorotan"')<html.indexOf('id="pengaturanLanjutan"')&&html.indexOf('id="pengaturanLanjutan"')<html.indexOf('id="styleDnaBrand"')&&html.indexOf('id="aturManual"')<html.indexOf('id="btnAiKlip"')&&html.indexOf('id="btnAiKlip"')<html.indexOf('id="videoHasil"')&&html.indexOf('id="videoHasil"')<html.indexOf('id="btnUnduhHasil"'));

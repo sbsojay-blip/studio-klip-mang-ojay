@@ -69,7 +69,7 @@ Panel Style DNA + Brand (pola tutorial AI video editor @fuad.makarim, ditulis ul
 
 - **Transkripsi suara browser** (di Dapur AI): bila browser menyediakan SpeechRecognition, video yang di-insert diputar dan didengarkan lewat mikrofon HP; hasil masuk kolom transkrip bertimestamp. Jujur: di Chrome pengenalan suara bisa diproses layanan Google — jangan untuk video rahasia. Bila tidak tersedia, aplikasi memberi pesan jelas dan jalur tempel transkrip/agent sendiri.
 - **Sorotan gabungan**: agent lokal menilai transkrip (50%) + energi suara (25%) + gerak antar-frame (25%), menampilkan sorotan terpilih vs bagian dilewati beserta skor komponen dan alasan.
-- **Agent sendiri/VPS LightVela-Hermes-Ollama tanpa Tailscale**: paket `agent-vps/` bridge loopback + Cloudflare Quick Tunnel gratis (`trycloudflare.com`, tanpa domain/port publik) + token pemilik pairing dari HP (VPS simpan hash saja, tanpa secret di aplikasi publik). Alamat tunnel berubah tiap restart; isi alamat baru di Dapur AI, token HP tetap. Langkah: `agent-vps/README.md`, pasang via `agent-vps/pasang-tunnel.sh` oleh HQ bot.
+- **Agent sendiri/VPS LightVela-Hermes-Ollama tanpa Tailscale, gratis publik tanpa token (amal)**: paket `agent-vps/` bridge loopback + Cloudflare Quick Tunnel gratis (`trycloudflare.com`, tanpa domain/port publik/secret). Filter: maks 5 render/hari/IP, satu antrean sekali jalan, file maks 100 MB, klip maks 3 menit, hasil kedaluwarsa 1 jam; sisa jatah tampil di aplikasi. Alamat tunnel terisi bawaan, berubah tiap tunnel restart. Langkah: `agent-vps/README.md`, pasang via `agent-vps/pasang-tunnel.sh` oleh HQ bot.
 
 ## Progress, voice Jawa medok, dan AI penerjemah
 

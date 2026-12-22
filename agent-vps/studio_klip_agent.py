@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Agent analisis sorotan Studio Klip untuk VPS pemilik.
 
-Keamanan:
+Keamanan mode amal publik (keputusan pemilik 2026-12-22):
 - Hanya bind 127.0.0.1 (tidak pernah port publik dari script ini).
-- Tidak ada token/API key/secret di script maupun aplikasi publik.
-  Token pemilik dibuat di HP saat pairing, tersimpan hanya di HP itu;
-  VPS menyimpan hash SHA-256-nya saja.
-- Akses dari HP lewat Cloudflare Quick Tunnel (trycloudflare, gratis,
-  tanpa domain, tanpa port publik) dengan token pemilik, atau jalur
-  privat lain milik pemilik. Bukan port-forward publik.
+- Tanpa token/API key/secret sama sekali: render gratis untuk umum
+  lewat Cloudflare Quick Tunnel (trycloudflare, gratis, tanpa domain,
+  tanpa port publik). Bukan port-forward publik.
+- Anti-penyalahgunaan: satu render sekali jalan (job aktif lain ditolak
+  429, bukan antre menumpuk), batas upload, batas durasi sumber/clip,
+  rate limit per IP untuk render dan analisis, hasil kedaluwarsa
+  otomatis, sumber dihapus sesudah render.
 - Analisis hanya JSON kecil. Render menerima file video milik pemilik yang
   dikirim eksplisit dari aplikasi, dirender ffmpeg di VPS (tanpa shell),
   sumber dihapus sesudah render, hasil kedaluwarsa otomatis.
@@ -36,37 +37,21 @@ PORT = int(os.environ.get("STUDIO_KLIP_AGENT_PORT", "8791"))
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 MODEL = os.environ.get("STUDIO_KLIP_MODEL", "llama3.2:3b")
 MAX_BODY = 64 * 1024
-MAX_UPLOAD = int(os.environ.get("STUDIO_KLIP_MAX_UPLOAD_MB", "300")) * 1024 * 1024
+MAX_UPLOAD = int(os.environ.get("STUDIO_KLIP_MAX_UPLOAD_MB", "100")) * 1024 * 1024
+MAX_DURASI_SUMBER = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_SUMBER_DETIK", "3600"))
+MAX_DURASI_CLIP = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_CLIP_DETIK", "180"))
+RATE_RENDER_PER_HARI = int(os.environ.get("STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"))
+RATE_CLIP_PER_JAM = int(os.environ.get("STUDIO_KLIP_RATE_CLIP_PER_JAM", "10"))
 RENDER_DIR = os.environ.get("STUDIO_KLIP_RENDER_DIR", os.path.join(tempfile.gettempdir(), "studio-klip-render"))
-HASIL_TTL = int(os.environ.get("STUDIO_KLIP_HASIL_TTL_DETIK", "7200"))
+HASIL_TTL = int(os.environ.get("STUDIO_KLIP_HASIL_TTL_DETIK", "3600"))
 JOBS = {}
 JOBS_LOCK = threading.Lock()
 RENDER_SEMAPHORE = threading.BoundedSemaphore(1)
 ORIGIN_IZIN = {"https://studio-klip.pages.dev"}
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TOKEN_HASH_FILE = os.environ.get("STUDIO_KLIP_TOKEN_HASH_FILE", os.path.join(BASE_DIR, "token-hash.txt"))
-PAIR_FILE = os.environ.get("STUDIO_KLIP_PAIR_FILE", os.path.join(BASE_DIR, "pairing-sampai.txt"))
-WAJIB_TOKEN = os.environ.get("STUDIO_KLIP_WAJIB_TOKEN", "1") == "1"
-AUTH_GAGAL = {}
-AUTH_LOCK = threading.Lock()
+RATE = {}
+RATE_LOCK = threading.Lock()
+ANALISIS_SEMAPHORE = threading.BoundedSemaphore(1)
 
-
-def token_hash():
-    h = os.environ.get("STUDIO_KLIP_TOKEN_HASH", "").strip().lower()
-    if re.fullmatch(r"[0-9a-f]{64}", h):
-        return h
-    try:
-        h = open(TOKEN_HASH_FILE).read().strip().lower()
-    except OSError:
-        return ""
-    return h if re.fullmatch(r"[0-9a-f]{64}", h) else ""
-
-
-def pairing_terbuka():
-    try:
-        return float(open(PAIR_FILE).read().strip()) > time.time()
-    except Exception:
-        return False
 
 
 def origin_diizinkan(origin):
@@ -114,7 +99,7 @@ def validasi_jawaban(data, payload):
         k = data["klip"][0]
     mulai = float(k["mulai"])
     selesai = float(k["selesai"])
-    if mulai < 0 or not selesai > mulai or selesai - mulai > 600:
+    if mulai < 0 or not selesai > mulai or selesai - mulai > MAX_DURASI_CLIP:
         raise ValueError("rentang clip dari model tidak valid")
     durasi = payload.get("durasiVideoDetik")
     if durasi and selesai > float(durasi) + 1:
@@ -211,12 +196,14 @@ def _render_job(job_id, sumber, opsi):
                     return
             _job_update(job_id, status="rendering", persen=1, detail="ffmpeg VPS mulai merender")
             durasi_total, ada_audio = _ffprobe(sumber)
+            if durasi_total > MAX_DURASI_SUMBER:
+                raise ValueError(f"video sumber terlalu panjang (maks {MAX_DURASI_SUMBER//60} menit)")
             mulai = max(0.0, float(opsi.get("mulai") or 0))
             selesai = float(opsi.get("selesai") or min(durasi_total, mulai + 30))
             if durasi_total:
                 selesai = min(selesai, durasi_total)
-            if selesai <= mulai or selesai - mulai > 600:
-                raise ValueError("rentang render tidak valid (maks 10 menit)")
+            if selesai <= mulai or selesai - mulai > MAX_DURASI_CLIP:
+                raise ValueError(f"rentang render tidak valid (maks {MAX_DURASI_CLIP} detik)")
             opsi["mulai"], opsi["selesai"] = mulai, selesai
             teks = str(opsi.get("teks") or "").strip()[:160]
             if teks:
@@ -285,36 +272,26 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):  # jangan log isi payload
         pass
 
-    def lewat_tunnel(self):
-        return bool(self.headers.get("Cf-Connecting-IP") or
-                    self.headers.get("X-Forwarded-For") or
-                    "trycloudflare.com" in (self.headers.get("Host") or ""))
+    def ip_klien(self):
+        return (self.headers.get("Cf-Connecting-IP") or
+                (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip() or
+                self.client_address[0])
 
-    def auth_ok(self):
-        h = token_hash()
-        if not h:
-            # Belum pairing: hanya boleh dari loopback langsung (tes/HQ),
-            # tidak pernah lewat tunnel publik.
-            return not (WAJIB_TOKEN and self.lewat_tunnel())
-        auth = self.headers.get("Authorization", "")
-        token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
-        if token and hmac.compare_digest(hashlib.sha256(token.encode()).hexdigest(), h):
-            return True
-        # Tes lokal HQ di loopback tanpa header tunnel tetap bisa health.
-        return not self.lewat_tunnel() and self.path.rstrip("/") in ("", "/health")
+    def rate_ok(self, jenis, batas, jendela=3600):
+        """True bila IP ini masih di bawah batas dalam jendela detik itu."""
+        kunci = (jenis, self.ip_klien()); kini = time.time()
+        with RATE_LOCK:
+            daftar = [t for t in RATE.get(kunci, []) if kini - t < jendela]
+            if len(daftar) >= batas:
+                RATE[kunci] = daftar; return False
+            daftar.append(kini); RATE[kunci] = daftar; return True
 
-    def tolak_auth(self):
-        ip = self.headers.get("Cf-Connecting-IP") or self.client_address[0]
-        kini = time.time()
-        with AUTH_LOCK:
-            daftar = [t for t in AUTH_GAGAL.get(ip, []) if kini - t < 600]
-            daftar.append(kini); AUTH_GAGAL[ip] = daftar
-            if len(daftar) > 30:
-                self.kirim_json(429, {"error": "terlalu banyak percobaan token, coba lagi nanti"}); return
-        self.kirim_json(401, {"error": "token pemilik belum dipasangkan/salah. Di Dapur AI ketuk Buat & pasangkan token saat jendela pairing dibuka."})
-
-    def sig_file(self, job_id, exp):
-        return hmac.new(token_hash().encode(), f"{job_id}:{exp}".encode(), hashlib.sha256).hexdigest()
+    def sisa_render_hari_ini(self):
+        kunci = ("render", self.ip_klien()); kini = time.time()
+        with RATE_LOCK:
+            daftar = [t for t in RATE.get(kunci, []) if kini - t < 86400]
+            RATE[kunci] = daftar
+            return max(0, RATE_RENDER_PER_HARI - len(daftar))
 
     def kirim_json(self, kode, obj):
         body = json.dumps(obj, ensure_ascii=False).encode()
@@ -336,7 +313,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", origin)
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Studio-Opsi, X-Studio-Nama")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Studio-Opsi, X-Studio-Nama")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Max-Age", "600")
         self.send_header("Content-Length", "0")
@@ -347,20 +324,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         jalur = self.path.split("?")[0].rstrip("/")
-        # File hasil boleh memakai tanda tangan singkat dari status
-        # terautentikasi, agar preview/download streaming tetap jalan
-        # tanpa menaruh token pemilik di URL.
-        sig_ok = False
-        mfile = re.fullmatch(r"/render/([0-9a-f]{32})/file", jalur)
-        if mfile and token_hash():
-            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
-            try:
-                exp = int(q.get("exp", ["0"])[0])
-                sig_ok = exp > time.time() and hmac.compare_digest(q.get("sig", [""])[0], self.sig_file(mfile.group(1), exp))
-            except Exception:
-                sig_ok = False
-        if not sig_ok and not self.auth_ok():
-            self.tolak_auth(); return
         if jalur in ("", "/health"):
             ollama_ok = False
             try:
@@ -372,8 +335,18 @@ class Handler(BaseHTTPRequestHandler):
                                   "ollama": ollama_ok, "model": MODEL,
                                   "renderVps": bool(shutil.which("ffmpeg")),
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
-                                  "tokenTerpasang": bool(token_hash()),
-                                  "pairingTerbuka": pairing_terbuka()})
+                                  "publikTanpaToken": True,
+                                  "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
+                                  "sisaRenderHariIni": self.sisa_render_hari_ini(),
+                                  "maksDurasiClipDetik": MAX_DURASI_CLIP,
+                                  "maksDurasiSumberDetik": MAX_DURASI_SUMBER,
+                                  "hasilTtlDetik": HASIL_TTL})
+        elif jalur == "/kuota":
+            self.kirim_json(200, {"ok": True,
+                                  "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
+                                  "sisaRenderHariIni": self.sisa_render_hari_ini(),
+                                  "maksUploadMB": MAX_UPLOAD // 1048576,
+                                  "maksDurasiClipDetik": MAX_DURASI_CLIP})
         elif self.path.startswith("/render/"):
             self.tangani_render_get()
         else:
@@ -397,10 +370,6 @@ class Handler(BaseHTTPRequestHandler):
                        "persen": job.get("persen", 0),
                        "detail": job.get("detail", ""),
                        "ukuran": job.get("ukuran")}
-            if job.get("status") == "selesai" and token_hash():
-                exp = int(time.time()) + 7200
-                balasan["fileExp"] = exp
-                balasan["fileSig"] = self.sig_file(job_id, exp)
             self.kirim_json(200, balasan); return
         if bagian[2] != "file" or job.get("status") != "selesai" or not job.get("hasil") or not os.path.exists(job["hasil"]):
             self.kirim_json(404, {"error": "hasil render belum siap"}); return
@@ -467,7 +436,19 @@ class Handler(BaseHTTPRequestHandler):
             float(opsi.get("mulai") or 0); float(opsi.get("selesai") or 0)
         except Exception:
             self.kirim_json(400, {"error": "opsi render tidak valid / kepemilikan belum dicentang"}); return
+        try:
+            if float(opsi.get("selesai") or 0) - float(opsi.get("mulai") or 0) > MAX_DURASI_CLIP:
+                self.kirim_json(400, {"error": f"clip maks {MAX_DURASI_CLIP} detik"}); return
+        except (TypeError, ValueError):
+            self.kirim_json(400, {"error": "rentang render tidak valid"}); return
         _job_bersih_kedaluwarsa()
+        with JOBS_LOCK:
+            sibuk = any(j.get("status") in ("antre", "rendering") for j in JOBS.values())
+        if sibuk:
+            self.kirim_json(429, {"error": "satu antrean render sedang jalan, coba lagi sebentar lagi", "sisaRenderHariIni": self.sisa_render_hari_ini()}); return
+        if not self.rate_ok("render", RATE_RENDER_PER_HARI, 86400):
+            self.kirim_json(429, {"error": f"jatah {RATE_RENDER_PER_HARI} render hari ini untuk alamat IP ini sudah habis, coba lagi besok",
+                                  "sisaRenderHariIni": 0}); return
         os.makedirs(RENDER_DIR, exist_ok=True)
         job_id = uuid.uuid4().hex
         sumber = os.path.join(RENDER_DIR, job_id + "-sumber.video")
@@ -488,32 +469,10 @@ class Handler(BaseHTTPRequestHandler):
                             "sumber": sumber}
         threading.Thread(target=_render_job, args=(job_id, sumber, opsi), daemon=True).start()
         self.kirim_json(202, {"id": job_id, "status": "antre", "persen": 0,
+                              "sisaRenderHariIni": self.sisa_render_hari_ini(),
                               "detail": "file diterima VPS, antre render ffmpeg"})
 
     def do_POST(self):
-        if self.path.rstrip("/") == "/pair":
-            if self.headers.get("Origin") and not origin_diizinkan(self.headers["Origin"]):
-                self.kirim_json(403, {"error": "origin tidak diizinkan"}); return
-            if not pairing_terbuka():
-                self.kirim_json(403, {"error": "jendela pairing tertutup. Minta HQ membuka pairing 10 menit, lalu ketuk lagi."}); return
-            try:
-                panjang = int(self.headers.get("Content-Length") or 0)
-                data = json.loads(self.rfile.read(min(panjang, 4096)).decode())
-                token = str(data.get("token") or "")
-            except Exception:
-                token = ""
-            if len(token) < 32:
-                self.kirim_json(400, {"error": "token pairing tidak valid"}); return
-            tmp = TOKEN_HASH_FILE + ".tmp"
-            with open(tmp, "w") as f:
-                f.write(hashlib.sha256(token.encode()).hexdigest() + "\n")
-            os.chmod(tmp, 0o600); os.replace(tmp, TOKEN_HASH_FILE)
-            try: os.unlink(PAIR_FILE)
-            except OSError: pass
-            self.kirim_json(200, {"ok": True, "detail": "token pemilik terpasang; VPS hanya menyimpan hash-nya"})
-            return
-        if not self.auth_ok():
-            self.tolak_auth(); return
         if self.path.rstrip("/") == "/render":
             self.tangani_render_post(); return
         m = re.fullmatch(r"/render/([0-9a-f]{32})/cancel", self.path.rstrip("/"))
@@ -549,6 +508,10 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(payload, dict) or payload.get("tugas") != "analisa-sorotan-studio-klip":
             self.kirim_json(400, {"error": "tugas tidak dikenali"})
             return
+        if not self.rate_ok("clip", RATE_CLIP_PER_JAM):
+            self.kirim_json(429, {"error": f"batas {RATE_CLIP_PER_JAM} analisis per jam per IP, coba lagi nanti"}); return
+        if not ANALISIS_SEMAPHORE.acquire(blocking=False):
+            self.kirim_json(429, {"error": "analisis lain sedang jalan, coba lagi sebentar lagi"}); return
         # Batasi yang diteruskan ke model; abaikan field lain dari pengirim.
         bersih = {k: payload.get(k) for k in (
             "sumber", "platform", "jenis", "durasiVideoDetik", "durasiKlipDetik",
@@ -563,6 +526,8 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             self.kirim_json(502, {"error": "agent VPS gagal menganalisis: " + str(e)[:200]})
             return
+        finally:
+            ANALISIS_SEMAPHORE.release()
         self.kirim_json(200, jawaban)
 
 

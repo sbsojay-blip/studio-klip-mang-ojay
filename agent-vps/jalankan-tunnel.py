@@ -4,8 +4,10 @@
 Tanpa domain, tanpa akun, tanpa port publik: cloudflared membuka koneksi
 keluar ke Cloudflare dan memberi alamat acak https://*.trycloudflare.com.
 Alamat berubah tiap tunnel restart; alamat terakhir ditulis ke
-tunnel-url.txt agar HQ bisa melaporkannya. Keamanan bukan dari alamat
-acak ini, melainkan token pemilik (pairing) di studio_klip_agent.py.
+tunnel-url.txt agar HQ bisa melaporkannya. Mode amal publik tanpa token
+(keputusan pemilik): pengaman anti-penyalahgunaan di studio_klip_agent.py
+(satu render sekali jalan, batas upload/durasi, rate limit per IP,
+hasil kedaluwarsa).
 """
 import os
 import re
