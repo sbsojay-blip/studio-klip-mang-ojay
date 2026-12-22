@@ -67,7 +67,7 @@ label.ikonMasuk{margin:0}
 .barMasuk.serret{border-color:#22c55e;background:#12241a}
 </style></head><body><main>
 <h1>🎬 Studio Klip Mang Ojay</h1>
-<p class="sub">Agent AI mendeteksi sorotan dan memilih clip terbaik; rendering dikerjakan VPS pemilik, bukan HP. File milik hanya dikirim ke VPS lewat tunnel HTTPS saat render. Render gratis untuk umum (amal) 5x/hari tanpa token; pemilik memakai 1 token selamanya untuk tanpa batas.</p>
+<p class="sub">Agent AI mendeteksi sorotan dan memilih clip terbaik; rendering dikerjakan VPS pemilik, bukan HP. File milik dikirim ke VPS lewat tunnel HTTPS saat render; link platform milik/berlisensi diambil yt-dlp di VPS sesudah checkbox dicentang. Render gratis untuk umum (amal) 5x/hari tanpa token; pemilik memakai 1 token selamanya untuk tanpa batas.</p>
 <div class="warn">⚠️ Hanya video milik sendiri atau berlisensi memotong/mengunggahnya. Klip orang lain tanpa izin bisa kena hak cipta.</div>
 
 <div class="masuk" id="satuTempatMasuk">
@@ -77,7 +77,7 @@ label.ikonMasuk{margin:0}
 <input id="fileVideo" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.3gp,.avi" aria-label="Insert video dari HP">
 <input id="sumber" inputmode="url" autocomplete="off" placeholder="Tempel link video, atau ketuk 📎 insert video">
 </div>
-<p class="petunjukMasuk">Ketuk 📎 untuk insert video sendiri dari galeri/file HP, atau tempel link di bar.</p>
+<p class="petunjukMasuk">Ketuk 📎 untuk insert video sendiri, atau tempel link satu video platform milik/berlisensi lalu centang kepemilikan.</p>
 <pre id="hasilDeteksi" aria-live="polite">Platform dan jenis video terdeteksi otomatis di perangkat ini.</pre>
 <label class="milikBaris"><input id="milik" type="checkbox" style="width:auto"> Video ini milik saya / saya berlisensi memotongnya</label>
 <button id="btnMuatLink" class="salin" hidden>▶ Muat file video dari link ini</button>
@@ -137,7 +137,7 @@ label.ikonMasuk{margin:0}
 <pre id="statusTranskripsi" aria-live="polite">Bila browser mendukung pengenalan suara, tombol ini memutar video yang di-insert dan mendengarkan lewat mikrofon HP — dekatkan suara video ke mikrofon, ruangan sepi lebih akurat. Di Chrome pengenalan suara bisa diproses layanan Google, jadi jangan pakai untuk video rahasia. Bila tidak tersedia, tempel transkrip/subtitle di kolom atas.</pre>
 </details>
 <details id="agentSendiri"><summary>🤖 Render VPS amal + token pemilik — rendering di VPS, bukan di HP</summary>
-<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela</b>, bukan di HP, dan <b>gratis untuk umum (amal) tanpa token</b>: maksimal 5 render per hari per alamat IP. <b>Pemilik</b> mengetuk tombol <b>Buat token pemilik selamanya</b> di bawah (sekali saja; token dibuat acak di HP ini dan tersimpan di HP ini) untuk render <b>tanpa batas</b> — tidak perlu mengambil file dari VPS dan token tidak lewat chat. Satu antrean sekali jalan, file maksimal 100 MB, hasil klip maksimal 3 menit, hasil kedaluwarsa 1 jam. Jalur: <b>Cloudflare Quick Tunnel gratis</b> (tanpa domain, tanpa port publik). Alamat tunnel di bawah sudah terisi — langsung AI Buat Clip.</p>
+<p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela</b>, bukan di HP, dan <b>gratis untuk umum (amal) tanpa token</b>: maksimal 5 render per hari per alamat IP. <b>Pemilik</b> mengetuk tombol <b>Buat token pemilik selamanya</b> di bawah (sekali saja; token dibuat acak di HP ini dan tersimpan di HP ini) untuk render <b>tanpa batas</b> — tidak perlu mengambil file dari VPS dan token tidak lewat chat. Satu antrean sekali jalan, file/unduhan link maksimal 100 MB, hasil klip maksimal 3 menit, hasil kedaluwarsa 1 jam. Link platform diambil yt-dlp resmi di VPS (tanpa login/cookie/DRM bypass). Jalur: <b>Cloudflare Quick Tunnel gratis</b> (tanpa domain, tanpa port publik). Alamat tunnel di bawah sudah terisi — langsung AI Buat Clip.</p>
 <label for="alamatAgent">Alamat agent + render VPS (sudah terisi; publik gratis tanpa token)</label>
 <input id="alamatAgent" inputmode="url" autocomplete="off" value="https://basic-residence-works-vegas.trycloudflare.com/clip" placeholder="https://nama-acak.trycloudflare.com/clip">
 <pre id="statusKuotaRender" aria-live="polite">Sisa jatah render hari ini: mengecek ke VPS… (publik maks 5 render/hari/IP; token pemilik tanpa batas)</pre>
@@ -221,8 +221,8 @@ label.ikonMasuk{margin:0}
 <li data-agent="jadwal">✅ Agent Jadwal &amp; Jasa — siap di belakang layar</li>
 <li data-agent="render">✅ Agent Pembuat Clip — siap membuat clip</li>
 </ol>
-<small>Analisis sorotan ringan berjalan di perangkat ini; <b>rendering berat di VPS LightVela pemilik</b> lewat Cloudflare Quick Tunnel gratis tanpa token (amal), tanpa secret di kode aplikasi ini. Link platform tidak bisa diekstrak browser (CORS/login/DRM); render memakai file video milik sendiri yang di-insert lewat 📎 lalu dikirim ke VPS pemilik.</small>
-<pre id="statusRender" aria-live="polite">Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS pemilik lewat tunnel dan menerima hasil.</pre>
+<small>Analisis sorotan ringan berjalan di perangkat ini; <b>rendering berat di VPS LightVela pemilik</b> lewat Cloudflare Quick Tunnel gratis tanpa token (amal), tanpa secret di kode aplikasi ini. Link platform milik/berlisensi diambil yt-dlp di VPS sesudah checkbox dicentang; file insert dikirim ke VPS lewat tunnel.</small>
+<pre id="statusRender" aria-live="polite">Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP mengirim file milik atau link milik/berlisensi ke VPS lewat tunnel dan menerima hasil.</pre>
 <div id="kotakHasil" hidden>
 <h3 style="margin:20px 0 4px">✅ Preview hasil — putar dulu sebelum unduh</h3>
 <video id="videoHasil" controls playsinline preload="auto"></video>
@@ -237,7 +237,7 @@ label.ikonMasuk{margin:0}
 
 <footer style="margin-top:18px;text-align:center"><small>Studio Klip Mang Ojay — lisensi MIT. Kode: <a href="https://github.com/sbsojay-blip/studio-klip-mang-ojay" style="color:#ffc400">github.com/sbsojay-blip/studio-klip-mang-ojay</a>.</small></footer>
 
-<p><small>Video file milik dikirim ke VPS pemilik untuk dirender; HP tidak render berat. Link platform tidak bisa diekstrak browser (CORS/login/DRM) — insert video milik sendiri lewat 📎. Skor sorotan bukan jaminan viral.</small></p>
+<p><small>Video file milik dikirim ke VPS untuk dirender; link platform milik/berlisensi diambil yt-dlp di VPS. HP tidak render berat. Skor sorotan bukan jaminan viral.</small></p>
 
 </main>
 <script>
@@ -246,6 +246,12 @@ function quoteShell(s){return "'"+String(s==null?'':s).replace(/'/g,"'\\''")+"'"
 function sumberDitolak(sumber){var d=deteksiLink(sumber);if(!d)return 'Isi bar video sumber dulu: tempel link atau ketuk 📎 insert video.';
  if(/profil|kanal|playlist|foto|Story|teks tanpa link|link tidak valid|dokumen/.test(d.jenis)||(/^halaman /.test(d.jenis)&&d.jenis!=='halaman web'))return 'Link itu terdeteksi '+d.platform+' — '+d.jenis+', bukan satu video. Buka videonya lalu tempel link video itu.';
  return '';}
+function linkBisaRender(sumber){
+ var d=deteksiLink(sumber);
+ if(!d||!d.url||sumberDitolak(sumber))return null;
+ if(d.platform==='File lokal'||d.platform==='Belum dikenali')return null;
+ return d;
+}
 function fmt(d){d=Math.max(0,Math.round(d));var h=Math.floor(d/3600),m=Math.floor(d%3600/60),s=d%60;function z(n){return String(n).padStart(2,'0');}return z(h)+':'+z(m)+':'+z(s);}
 function fmtMMSS(d){d=Math.max(0,Math.round(d));return String(Math.floor(d/60)).padStart(2,'0')+':'+String(d%60).padStart(2,'0');}
 
@@ -270,7 +276,7 @@ function judulDariSlug(slug){
  if(slug.length<8||/^\d+$/.test(slug))return '';
  return slug.charAt(0).toUpperCase()+slug.slice(1);
 }
-var BATAS_DETEKSI='Deteksi hanya membaca bentuk link di perangkat ini — tidak membuka, mengunduh, atau mengirim link ke server. Isi video, durasi, dan judul asli tidak bisa dibaca dari sini: platform bisa memblokir lewat CORS, login, akun privat, atau DRM. Mengunduh/memotong tetap lewat yt-dlp/ffmpeg di mesin sendiri, hanya untuk video milik sendiri/berlisensi.';
+var BATAS_DETEKSI='Deteksi awal membaca bentuk link di perangkat ini. Sesudah checkbox milik/berlisensi dan AI Buat Clip, link dikirim ke agent VPS dan yt-dlp di VPS mengambil potongannya; platform bisa menolak VPS, login, akun privat, atau DRM.';
 var EKSTENSI_MEDIA={mp4:'video',mov:'video',webm:'video',mkv:'video',avi:'video',m4v:'video',mp3:'audio',wav:'audio',m4a:'audio',ogg:'audio',flac:'audio',jpg:'gambar',jpeg:'gambar',png:'gambar',webp:'gambar'};
 function deteksiLink(input){
  var mentah=String(input||'').trim();if(!mentah)return null;
@@ -284,8 +290,8 @@ function deteksiLink(input){
  var host=u.hostname.toLowerCase().replace(/^(www\.|m\.|mobile\.|music\.)/,'');
  var seg=u.pathname.split('/').filter(Boolean).map(function(x){try{return decodeURIComponent(x);}catch(e){return x;}});
  var q=u.searchParams;
- var d={platform:'Situs umum',jenis:'halaman web',id:'',url:url,host:host,pengguna:'',mulaiDetik:parseDetikParam(q.get('t')||q.get('start')||q.get('time_continue')),judulSaran:'',platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Platform khusus tidak dikenali; link tetap bisa dicoba yt-dlp di mesin sendiri bila isinya video publik milik/berlisensi.',batas:BATAS_DETEKSI};
- function hasil(platform,jenis,id,pengguna,pk,pb,gaya,catatan){d.platform=platform;d.jenis=jenis;d.id=id||'';d.pengguna=pengguna||'';d.platformKlip=pk||'';d.platformBatch=pb||'';d.gayaSaran=gaya||'';d.catatan=catatan||('Platform '+platform+' dikenali dari bentuk link; unduh/potong tetap lewat yt-dlp/ffmpeg di mesin sendiri, hanya untuk video milik sendiri/berlisensi.');return d;}
+ var d={platform:'Situs umum',jenis:'halaman web',id:'',url:url,host:host,pengguna:'',mulaiDetik:parseDetikParam(q.get('t')||q.get('start')||q.get('time_continue')),judulSaran:'',platformKlip:'',platformBatch:'',gayaSaran:'',catatan:'Platform khusus tidak dikenali; host di luar daftar platform agent VPS akan ditolak jujur; pakai link platform terdaftar atau insert file.',batas:BATAS_DETEKSI};
+ function hasil(platform,jenis,id,pengguna,pk,pb,gaya,catatan){d.platform=platform;d.jenis=jenis;d.id=id||'';d.pengguna=pengguna||'';d.platformKlip=pk||'';d.platformBatch=pb||'';d.gayaSaran=gaya||'';d.catatan=catatan||('Platform '+platform+' dikenali dari bentuk link; sesudah checkbox milik/berlisensi, yt-dlp+ffmpeg di VPS mengambil dan memotongnya.');return d;}
  var namaFile=seg.length?seg[seg.length-1]:'';
  var ext2=((namaFile.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||'').toLowerCase();
  if(host==='youtu.be'||host==='youtube.com'||host==='youtube-nocookie.com'){
@@ -380,7 +386,7 @@ function deteksiLink(input){
  if(sld==='mediafire')return hasil('MediaFire','file',seg[1]||'','','','','','File MediaFire milik sendiri/berlisensi saja; hati-hati iklan/unduhan palsu.');
  if(EKSTENSI_MEDIA[ext2]){
   d.judulSaran=judulDariSlug(namaFile);
-  return hasil('File langsung','file '+EKSTENSI_MEDIA[ext2]+' langsung',namaFile,'','','','','Link langsung ke file media di '+host+'; bisa diunduh yt-dlp/curl di mesin sendiri bila milik/berlisensi.');
+  return hasil('File langsung','file '+EKSTENSI_MEDIA[ext2]+' langsung',namaFile,'','','','','Link langsung ke file media di '+host+'; diambil yt-dlp VPS bila host terdaftar dan milik/berlisensi.');
  }
  d.judulSaran=judulDariSlug(namaFile);
  return d;
@@ -394,7 +400,7 @@ function teksDeteksi(d){
  if(d.mulaiDetik!==null&&d.mulaiDetik!==undefined)L.push('Waktu mulai dari link: '+fmt(d.mulaiDetik)+' → tahap 2 terisi mulai dari situ.');
  if(d.platformBatch)L.push('Tujuan posting terisi otomatis: '+d.platformBatch+(d.gayaSaran?' • gaya saran tahap 3: '+d.gayaSaran:''));
  if(d.catatan)L.push(d.catatan);
- L.push('🔒 Dibaca di perangkat ini saja. Link platform bisa terblokir CORS/login/DRM.');
+ L.push('🔒 Deteksi di perangkat ini. Render link hanya sesudah checkbox milik/berlisensi; yt-dlp VPS bisa ditolak platform/login/DRM.');
  return L.join('\n');
 }
 
@@ -1851,11 +1857,11 @@ if(typeof document!=='undefined'&&document.getElementById){
   try{videoSumber.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
   setTimeout(function(){
    if(videoSumber.src===src&&videoSumber.readyState<1){
-    $('infoVideo').hidden=false;$('infoVideo').textContent='Video belum termuat dalam 15 detik. Bila dari link, servernya lambat/memblokir CORS/login/DRM atau formatnya tidak didukung browser. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas.';
+    $('infoVideo').hidden=false;$('infoVideo').textContent='Video belum termuat dalam 15 detik di browser. Untuk link platform, centang milik/berlisensi lalu AI Buat Clip — yt-dlp VPS yang mengambilnya.';
    }
   },15000);
   videoSumber.onerror=function(){
-   $('infoVideo').hidden=false;$('infoVideo').textContent='Video tidak bisa dimuat browser ini. Bila dari link, servernya mungkin memblokir CORS/login/DRM atau formatnya tidak didukung browser. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas.';
+   $('infoVideo').hidden=false;$('infoVideo').textContent='Video tidak bisa dimuat browser ini. Untuk link platform, centang milik/berlisensi lalu AI Buat Clip — yt-dlp VPS yang mengambilnya.';
   };
  }
  function tandaiStyle(v){document.querySelectorAll('#pilihStyle .chip').forEach(function(c){
@@ -1889,7 +1895,7 @@ if(typeof document!=='undefined'&&document.getElementById){
  $('btnMuatLink').onclick=function(){
   var link=sumber();var d=deteksiLink(link);
   if(!d||d.jenis!=='file video langsung'){
-   $('infoVideo').hidden=false;$('infoVideo').textContent='Link itu terdeteksi '+(d?d.platform+' — '+d.jenis:'kosong')+', bukan file video langsung. Browser tidak bisa mengambil video YouTube/TikTok/Instagram/Facebook karena CORS, login, dan DRM. Unduh dulu video milik sendiri lewat cara resmi platform, lalu insert lewat 📎 di bar atas. Hanya link berakhiran .mp4/.webm yang bisa dicoba langsung.';
+   $('infoVideo').hidden=false;$('infoVideo').textContent='Link itu terdeteksi '+(d?d.platform+' — '+d.jenis:'kosong')+', bukan file video langsung. Tombol muat langsung hanya untuk file video. Link platform dirender lewat yt-dlp VPS: centang milik/berlisensi lalu tekan AI Buat Clip.';
    return;
   }
   videoSumber.crossOrigin='anonymous';
@@ -1910,11 +1916,11 @@ if(typeof document!=='undefined'&&document.getElementById){
    fr.setAttribute('allowfullscreen','');fr.referrerPolicy='strict-origin-when-cross-origin';
    if(emb.vertikal)fr.className='vertikal';
    wadah.appendChild(fr);
-   $('infoPreviewLink').textContent='Preview resmi '+d.platform+' ('+d.jenis+') dimuat dari platformnya. Tonton dulu, lalu tempel transkrip untuk AI analisis momen. Preview ini tidak bisa dipotong langsung dari browser (CORS/DRM) — render clip memakai video milik sendiri yang di-insert lewat 📎.';
+   $('infoPreviewLink').textContent='Preview resmi '+d.platform+' ('+d.jenis+') dimuat dari platformnya. Tonton dulu. Centang milik/berlisensi lalu AI Buat Clip: yt-dlp VPS mengambil potongan link dan ffmpeg VPS merendernya. Transkrip opsional membantu AI memilih momen.';
   }else if(d.jenis==='file video langsung'){
    $('btnMuatLink').hidden=false;$('infoPreviewLink').textContent='Link file video langsung terdeteksi. Tekan tombol Muat file video dari link ini di atas untuk preview dan render, bila servernya mengizinkan CORS.';
   }else{
-   $('infoPreviewLink').textContent='Platform '+d.platform+' ('+d.jenis+') tidak menyediakan preview embed yang bisa dimuat di sini, atau linknya link pendek/profil. Buka videonya di aplikasi platform, salin link video penuhnya, atau unduh video milik sendiri lewat cara resmi lalu insert lewat 📎 di bar atas.';
+   $('infoPreviewLink').textContent='Platform '+d.platform+' ('+d.jenis+') tidak menyediakan preview embed yang bisa dimuat di sini, atau linknya link pendek/profil. Bila ini satu video milik/berlisensi, centang kepemilikan lalu AI Buat Clip — yt-dlp VPS mencoba mengambilnya. Link profil/playlist tetap ditolak.';
   }
  }
  ['input','paste','change'].forEach(function(ev){$('sumber').addEventListener(ev,function(){setTimeout(tampilPreviewLink,0);});});
@@ -2123,7 +2129,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   tampilBahasaTerdeteksi(null);
   statusTerjemahan(bahasaTujuanVo()?('Bahasa tujuan voice + subtitle: '+namaBahasa(bahasaTujuanVo())+'. Tempel/insert video baru untuk mulai dari awal.'):'Bahasa tujuan: asli, tanpa terjemah.');
   resetProgresKerja('Bar dikosongkan. Tempel link atau insert video baru untuk mulai dari awal.');
-  statusHp('Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP hanya upload file milik ke VPS pemilik lewat tunnel dan menerima hasil.');
+  statusHp('Hasil render VPS berupa MP4 9:16 (ffmpeg, suara asli dinormalkan -14 LUFS, subtitle dibakar bila ada). HP tidak merender; HP mengirim file milik atau link milik/berlisensi ke VPS lewat tunnel dan menerima hasil.');
   setAgent('deteksi','✅','Agent Pendeteksi — siap, tempel link atau insert video');
   setAgent('momen','✅','Agent Momen — siap menganalisis sorotan');
   setAgent('motion','✅','Agent Motion & Gaya — siap mengikuti style pilihan');
@@ -2260,7 +2266,7 @@ if(typeof document!=='undefined'&&document.getElementById){
   setAgent('motion','🎨','Agent Motion & Gaya: siap, mengikuti sorotan terpilih.');
   setAgent('jadwal','🗓️','Agent Jadwal & Jasa: siap di belakang layar.');
   setAgent('render','🎬','Agent Pembuat Clip: siap, render sesudah analisis.');
-  resetProgresKerja('AI mulai bekerja…');setProgresAnalisis(2,'memeriksa video dan kepemilikan…');setProgresRender(0,'menunggu analisis sorotan selesai, baru upload + render di VPS…');
+  resetProgresKerja('AI mulai bekerja…');setProgresAnalisis(2,'memeriksa video dan kepemilikan…');setProgresRender(0,'menunggu analisis sorotan selesai, baru kirim ke VPS untuk unduh/render…');
   if($('kotakProgres'))$('kotakProgres').scrollIntoView({behavior:'smooth',block:'nearest'});
   if(!milik()){
    setAgent('deteksi','🛑','Agent Pendeteksi berhenti — centang kepemilikan/lisensi dulu.');
@@ -2341,10 +2347,20 @@ if(typeof document!=='undefined'&&document.getElementById){
    rentang={mulai:0,selesai:Math.min(30,videoSumber.duration)};
    caraMomen='awal video (transkrip kosong dan suara/gerak tidak terbaca)';
   }
+  if(!rentang&&linkBisaRender(sumber())){
+   var dLink=linkBisaRender(sumber());
+   var mulaiLink=(dLink.mulaiDetik!==null&&dLink.mulaiDetik!==undefined)?dLink.mulaiDetik:(parseFloat($('potongMulai').value)||0);
+   var selesaiManual=parseFloat($('potongSelesai').value)||0;
+   var durasiLink=Math.min(180,Math.max(5,+dapur.durasiKlip||60));
+   var selesaiLink=(selesaiManual>mulaiLink&&!(dLink.mulaiDetik!=null&&(parseFloat($('potongMulai').value)||0)===0))
+    ?selesaiManual:(mulaiLink+durasiLink);
+   rentang={mulai:mulaiLink,selesai:Math.min(selesaiLink,mulaiLink+180)};
+   caraMomen='rentang link '+(dLink.mulaiDetik!=null?'dari waktu mulai di link':'bawaan/manual')+' (transkrip kosong; atur rentang di Dapur AI bila mau momen lain)';
+  }
   if(!rentang){
-   setAgent('momen','🛑','Agent Momen: butuh transkrip bertimestamp atau video yang di-insert lewat 📎. Preview link saja tidak bisa dibaca suaranya (CORS/login/DRM).');
-   setProgresAnalisis(100,'analisis selesai — insert video sendiri atau tempel transkrip untuk membuat clip.');
-   $('hasilAiKlip').textContent='Agent sudah menampilkan preview link. Untuk membuat clip: insert video milik sendiri lewat 📎, atau tempel transkrip bertimestamp lalu tekan AI Buat Clip lagi.';
+   setAgent('momen','🛑','Agent Momen: tempel link satu video milik/berlisensi atau insert video lewat 📎.');
+   setProgresAnalisis(100,'analisis berhenti — sumber belum satu video yang bisa dirender.');
+   $('hasilAiKlip').textContent=sumberDitolak(sumber())||'Tempel link satu video milik/berlisensi atau insert video lewat 📎, lalu tekan AI Buat Clip lagi.';
    return;
   }
   setProgresAnalisis(88,'sorotan terbaik terpilih, agent menyiapkan style dan motion…');
@@ -2372,13 +2388,10 @@ if(typeof document!=='undefined'&&document.getElementById){
   setAgent('jadwal','✅','Agent Jadwal & Jasa: '+(jadwal.ok?(jadwal.jumlah+' klip, '+jadwal.hari+' hari posting'):'jadwal perlu data')+'; penawaran jasa disiapkan'+((+dapur.hargaHasil)>0?' dengan harga pemilik.':' (harga belum diisi pemilik).'));
   $('hasilAiKlip').textContent='Agent selesai menganalisis. Clip '+fmt(rentang.mulai)+'–'+fmt(rentang.selesai)+(hook?' — “'+hook+'”':'')+'.\nMotion+gaya: '+(resep.error?resep.error:('cover “'+resep.cover+'”, caption disiapkan agent di belakang layar'))+'.\nJadwal: '+(jadwal.ok?jadwal.jumlah+' klip / '+jadwal.hari+' hari':'-')+'. Jasa: '+(jasa.peringatan?'cek lisensi agent di belakang layar':'penawaran disiapkan agent di belakang layar')+'.\n'+konsistensi.teks;
   setProgresAnalisis(100,'analisis selesai, sorotan terbaik sudah dipilih.');
-  if(!videoSumber.src){
-   setProgresRender(0,'menunggu video di-insert lewat 📎 untuk rendering.');
-   setAgent('render','🛑','Agent Pembuat Clip: menunggu video di-insert lewat 📎 — link platform tidak bisa diekstrak browser (CORS/login/DRM). Rentang momen sudah terisi.');
-   $('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});$('sumber').focus();return;
-  }
   setProgresRender(0,'mengirim ke VPS untuk rendering vertikal 9:16…');
-  setAgent('render','🎬','Agent Pembuat Clip: mengirim file ke VPS dan merender vertikal 9:16 di VPS…');
+  setAgent('render','🎬',fileTerpilihHp
+   ?'Agent Pembuat Clip: mengirim file ke VPS dan merender vertikal 9:16 di VPS…'
+   :'Agent Pembuat Clip: yt-dlp VPS mengambil potongan link, lalu ffmpeg VPS merender 9:16…');
   var renderBerhasil=await $('btnRenderHp').onclick();
   if(renderBerhasil===true&&!$('kotakHasil').hidden)setAgent('render','✅','Agent Pembuat Clip: selesai — preview hasil di bawah, putar dulu sebelum unduh.');
   else setAgent('render','🛑','Agent Pembuat Clip: render belum berhasil, lihat status render di bawah.');
@@ -2483,7 +2496,8 @@ if(typeof document!=='undefined'&&document.getElementById){
  };
  $('btnRenderHp').onclick=async function(){
   if(sedangRender)return false;
-  if(!fileTerpilihHp){setProgresRender(0,'render belum jalan — insert file video milik sendiri dulu lewat 📎 (link saja tidak bisa dirender).');statusHp('Insert file video milik sendiri dulu lewat 📎 di bar atas. Render di VPS butuh file-nya; preview link platform tidak bisa diambil browser (CORS/login/DRM).');$('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});return false;}
+  var deteksiSumberLink=fileTerpilihHp?null:linkBisaRender(sumber());
+  if(!fileTerpilihHp&&!deteksiSumberLink){setProgresRender(0,'render belum jalan — insert file video milik sendiri lewat 📎 atau tempel link satu video milik/berlisensi.');statusHp(sumberDitolak(sumber())||'Insert file video milik sendiri lewat 📎 atau tempel link satu video platform milik/berlisensi di bar atas.');$('barMasuk').scrollIntoView({behavior:'smooth',block:'center'});return false;}
   if(!milik()){setProgresRender(0,'render belum jalan — centang kepemilikan/lisensi dulu.');statusHp('Centang dulu: video ini milik saya / saya berlisensi memotongnya.');$('milik').focus();return false;}
   var alamat=alamatRenderVps();
   if(!alamat.ok){
@@ -2492,8 +2506,9 @@ if(typeof document!=='undefined'&&document.getElementById){
    statusHp('🛑 Render tidak dikerjakan di HP. Alamat tunnel VPS tidak valid; periksa Dapur AI → Render VPS amal.');
    $('alamatAgent').focus();return false;
   }
-  var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,videoSumber.duration);
+  var r=validasiRentangVideo($('potongMulai').value,$('potongSelesai').value,fileTerpilihHp?videoSumber.duration:NaN);
   if(r.error){setProgresRender(0,'render belum jalan — '+r.error);statusHp(r.error);return false;}
+  if(r.durasi>180){setProgresRender(0,'render belum jalan — klip maksimal 3 menit.');statusHp('Klip maksimal 3 menit per render VPS.');return false;}
   var res=$('resolusiHasil').value.split('x'),lebar=+res[0],tinggi=+res[1];
   var mode=$('modeVertikal').value,teks=$('teksHasil').value.trim()||dapur.judul.trim(),bar=$('barHasil').checked;
   var transkripVo=($('transkripCepat').value||dapur.transkrip||'').trim();
@@ -2538,15 +2553,26 @@ if(typeof document!=='undefined'&&document.getElementById){
     var dataCek=await respCek.json().catch(function(){return {};});
     if(!respCek.ok)throw new Error(dataCek.error||('tunnel VPS membalas HTTP '+respCek.status+' saat dicek — alamat tunnel mungkin sudah berubah/mati, minta alamat baru ke HQ lalu isi di Dapur AI'));
     if(dataCek.pemilik||dataCek.sisaRenderHariIni!=null)tampilKuotaRender(dataCek.sisaRenderHariIni,5,dataCek.pemilik);
+    if(deteksiSumberLink&&dataCek.renderLink!==true)throw new Error('agent VPS belum punya render link/yt-dlp — HQ perlu memasang paket Studio Klip terbaru di VPS');
     if(!dataCek.pemilik&&dataCek.sisaRenderHariIni===0)throw new Error('jatah 5 render hari ini untuk alamat IP ini sudah habis, coba lagi besok');
    }catch(eCek){
     if(eCek&&eCek.name==='AbortError')throw new Error('tunnel VPS tidak menjawab dalam 12 detik — alamat tunnel mungkin sudah berubah/mati, minta alamat baru ke HQ lalu isi di Dapur AI');
     if(eCek instanceof TypeError)throw new Error('tunnel VPS tidak terjangkau dari HP ini (jaringan/Cloudflare memblokir) — coba jaringan lain, atau minta alamat tunnel baru ke HQ');
     throw eCek;
    }
+   var job;
+   if(deteksiSumberLink){
+    setProgresRender(2,'tunnel VPS hidup, mengirim link milik/berlisensi ke yt-dlp VPS… HP tidak merender.');
+    statusHp('Link dikirim ke agent VPS lewat tunnel. yt-dlp VPS mengunduh potongannya, ffmpeg VPS merender; HP hanya menunggu hasil.');
+    var respLink=await fetch(alamat.url+'/render-link',{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',
+     headers:Object.assign({'Content-Type':'application/json'},headerTokenPemilik()),
+     body:JSON.stringify({milik:true,url:deteksiSumberLink.url,opsi:opsi})});
+    job=await respLink.json().catch(function(){return {};});
+    if(!respLink.ok||!job.id)throw new Error(job.error||('VPS membalas HTTP '+respLink.status+' saat menerima link'));
+   }else{
    setProgresRender(2,'tunnel VPS hidup, mengirim file milik ('+(fileTerpilihHp.size/1048576).toFixed(1)+' MB)… HP tidak merender.');
    statusHp('Mengirim file ke VPS pemilik lewat tunnel untuk render ffmpeg. HP hanya menunggu hasil.');
-   var job=await new Promise(function(resolve,reject){
+   job=await new Promise(function(resolve,reject){
     var xhr=new XMLHttpRequest();xhrUploadVps=xhr;
     var mulaiUpload=Date.now(),byteTerakhir=0,waktuByteTerakhir=Date.now(),uploadPersen=0,uploadSelesai=false;
     var detakUpload=setInterval(function(){
@@ -2584,6 +2610,7 @@ if(typeof document!=='undefined'&&document.getElementById){
     xhr.onabort=function(){if(!uploadSelesai){beresUpload();reject(new Error('upload dibatalkan'));}};
     xhr.send(fileTerpilihHp);
    });
+   }
    jobRenderVps=job.id;if(job.pemilik||job.sisaRenderHariIni!=null)tampilKuotaRender(job.sisaRenderHariIni,5,job.pemilik);
    try{localStorage.setItem('studioKlipJobRender',JSON.stringify({id:job.id,url:alamat.url,durasi:r.durasi,lebar:lebar,tinggi:tinggi,segmen:segmenSubtitleHasil}));}catch(e){}
    var status={status:job.status,persen:0,detail:job.detail||''};
@@ -2606,7 +2633,7 @@ if(typeof document!=='undefined'&&document.getElementById){
     status=await resp.json().catch(function(){return {};});
     if(!resp.ok)throw new Error(status.error||('cek status VPS HTTP '+resp.status));
     var pRender=30+Math.round((+status.persen||0)*0.62);
-    setProgresRender(pRender,(status.detail||'VPS merender')+' (render VPS '+(status.persen||0)+'%)');
+    setProgresRender(pRender,(status.detail||'VPS bekerja')+' (progres VPS '+(status.persen||0)+'%)');
     if(status.status==='selesai')break;
     if(status.status==='gagal')throw new Error(status.detail||'render VPS gagal');
     if(status.status==='dibatalkan')throw new Error('render dibatalkan');
@@ -2772,6 +2799,6 @@ function cekKonsistensiStyle(o){
 if(typeof module!=='undefined')module.exports={deteksiLink:deteksiLink,teksDeteksi:teksDeteksi,ekstrakUrl:ekstrakUrl,analisa:analisa,perintahPotong:perintahPotong,teksMomen:teksMomen,
  buatInstruksi:buatInstruksi,TEMPLATE_MOTION:TEMPLATE_MOTION,buatResep:buatResep,teksResep:teksResep,
  rencanaNaikKelas:rencanaNaikKelas,emojiUntuk:emojiUntuk,cekKlaimJudul:cekKlaimJudul,rencanaSiapPosting:rencanaSiapPosting,rencanaBatch:rencanaBatch,teksBatch:teksBatch,buatPaket:buatPaket,buatPenawaranJasa:buatPenawaranJasa,JASA_REPO:JASA_REPO,rupiah:rupiah,fmt:fmt,fmtMMSS:fmtMMSS,parseWaktu:parseWaktu,
- parseKata:parseKata,rencanaPotongFiller:rencanaPotongFiller,perintahFfmpegFiller:perintahFfmpegFiller,teksFiller:teksFiller,quoteShell:quoteShell,sumberDitolak:sumberDitolak,warnaAss:warnaAss,
+ parseKata:parseKata,rencanaPotongFiller:rencanaPotongFiller,perintahFfmpegFiller:perintahFfmpegFiller,teksFiller:teksFiller,quoteShell:quoteShell,sumberDitolak:sumberDitolak,linkBisaRender:linkBisaRender,warnaAss:warnaAss,
  validasiRentangVideo:validasiRentangVideo,pilihJendelaEnergi:pilihJendelaEnergi,hitungBingkai916:hitungBingkai916,pilihMimeEkspor:pilihMimeEkspor,ekstensiEkspor:ekstensiEkspor,namaFileHasil:namaFileHasil,embedDariLink:embedDariLink,analisaSorotan:analisaSorotan,pilihSorotanAV:pilihSorotanAV,skorJendelaAV:skorJendelaAV,buatStyleDNA:buatStyleDNA,ELEMEN_STYLE_DNA:ELEMEN_STYLE_DNA,angkaGuideline:angkaGuideline,cekKonsistensiStyle:cekKonsistensiStyle,gabungSorotan:gabungSorotan,validasiAlamatAgent:validasiAlamatAgent,buatPayloadAgent:buatPayloadAgent,parseJawabanAgent:parseJawabanAgent,formatTranskripSuara:formatTranskripSuara,dukunganTranskripsiBrowser:dukunganTranskripsiBrowser,adalahSuaraJawaMedok:adalahSuaraJawaMedok,adalahSuaraPerempuan:adalahSuaraPerempuan,skorSuaraNatural:skorSuaraNatural,urutSuaraNatural:urutSuaraNatural,pilihSuaraTerbaik:pilihSuaraTerbaik,labelSuaraNatural:labelSuaraNatural,contohSuaraBahasa:contohSuaraBahasa,kelompokSuara:kelompokSuara,segmenVoiceOver:segmenVoiceOver,teksVoiceOver:teksVoiceOver,tempoVoiceOver:tempoVoiceOver,namaBahasa:namaBahasa,tebakBahasaTeks:tebakBahasaTeks,tebakBahasaTeksDetail:tebakBahasaTeksDetail,daftarBahasaDunia:daftarBahasaDunia,namaBahasa:namaBahasa,terjemahJawaMedokLokal:terjemahJawaMedokLokal,balikJawaMedokKeIndonesia:balikJawaMedokKeIndonesia,formatSubtitleSrt:formatSubtitleSrt,pilihSubtitleAktif:pilihSubtitleAktif};
 </script></body></html>

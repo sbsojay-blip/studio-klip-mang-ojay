@@ -164,5 +164,28 @@ cek('render 0% selalu berketerangan tahap/alasan',
 cek('agent terima prefiks /clip/ dari app cache lama',
   agent.includes('_normalkan_jalur') && agent.includes('startswith("/clip/")'));
 
+// Render dari link platform (pemilik menegaskan harus bisa, 2026-12-22):
+// checkbox milik -> POST /render-link -> yt-dlp VPS -> ffmpeg VPS ->
+// preview/download yang sama; kuota amal/token pemilik tidak berubah.
+cek('render link endpoint dan alur yt-dlp ke ffmpeg',
+  html.includes("alamat.url+'/render-link'") &&
+  agent.includes('def tangani_render_link_post') &&
+  agent.includes('def _render_link_job') &&
+  agent.includes('"--download-sections"') &&
+  agent.includes('_render_job(job_id, sumber, opsi_render)'));
+cek('render link host tertutup anti-SSRF dan tanpa login cookie',
+  agent.includes('HOST_LINK_IZIN') &&
+  agent.includes('def validasi_url_link') &&
+  !agent.includes('--cookies') &&
+  !agent.includes('cookies-from-browser'));
+cek('render link progres unduh lalu render tidak mundur',
+  agent.includes('status="mengunduh"') &&
+  agent.includes('_persenAwal=45') &&
+  html.includes('yt-dlp VPS mengunduh potongannya'));
+cek('render link kuota amal dan token pemilik tetap',
+  agent.includes('def tangani_render_link_post') &&
+  agent.includes('rate_ok("render", RATE_RENDER_PER_HARI, 86400)') &&
+  html.includes('headerTokenPemilik()'));
+
 console.log(lulus + '/' + (lulus + gagal) + ' lulus');
 process.exit(gagal ? 1 : 0);

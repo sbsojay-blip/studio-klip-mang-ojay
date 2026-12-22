@@ -19,6 +19,21 @@ if ! command -v cloudflared >/dev/null 2>&1; then
 fi
 cloudflared --version
 
+# yt-dlp resmi untuk render dari link platform milik/berlisensi.
+# Diperbarui tiap installer jalan agar extractor platform tidak basi.
+echo "Memasang/memperbarui yt-dlp resmi..."
+if curl -fsSL -o /usr/local/bin/yt-dlp.tmp \
+  "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp"; then
+  chmod +x /usr/local/bin/yt-dlp.tmp
+  mv /usr/local/bin/yt-dlp.tmp /usr/local/bin/yt-dlp
+elif ! command -v yt-dlp >/dev/null 2>&1; then
+  (apt-get update -qq && apt-get install -y -qq yt-dlp) || {
+    echo "ERROR: yt-dlp gagal dipasang; render dari link belum bisa jalan" >&2
+    exit 1
+  }
+fi
+echo "YTDLP_VERSION=$(yt-dlp --version)"
+
 # Mode amal publik tanpa token 5 render/hari/IP + token pemilik opsional
 # satu untuk selamanya (keputusan pemilik 2026-12-22). Pemilik TIDAK
 # mengambil file token dari VPS: tombol "Buat token pemilik selamanya"

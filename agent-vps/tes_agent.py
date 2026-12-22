@@ -70,6 +70,32 @@ def main():
     _kuncifile = os.path.join(_tmpdir, "kunci-tanda-file.txt")
     with open(_kuncifile, "w") as _f:
         _f.write("kunci-tanda-tes-bukan-secret\n")
+    # yt-dlp tiruan lokal: membuktikan alur link->unduh->render tanpa
+    # mengunduh video platform sungguhan / tanpa klaim lisensi.
+    _ytdlp_tiruan = os.path.join(_tmpdir, "yt-dlp-tiruan")
+    with open(_ytdlp_tiruan, "w") as _f:
+        _f.write('''#!/usr/bin/env python3
+import re, subprocess, sys
+args = sys.argv[1:]
+if "--skip-download" in args:
+    print("12\\tFalse\\tVideo uji milik sendiri")
+    raise SystemExit(0)
+template = args[args.index("-o") + 1]
+durasi = 4.0
+if "--download-sections" in args:
+    m = re.search(r"\\*([0-9.]+)-([0-9.]+)", args[args.index("--download-sections") + 1])
+    if m:
+        durasi = max(1.0, float(m.group(2)) - float(m.group(1)))
+print("[download]  50.0% of 1.00MiB", flush=True)
+tujuan = template.replace("%(ext)s", "mp4")
+subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+                "-f", "lavfi", "-i", f"testsrc2=size=640x360:rate=30:duration={durasi}",
+                "-f", "lavfi", "-i", f"sine=frequency=330:duration={durasi}",
+                "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", tujuan], check=True)
+print("[download] 100% of 1.00MiB", flush=True)
+''')
+    os.chmod(_ytdlp_tiruan, 0o755)
     env = dict(os.environ,
                STUDIO_KLIP_TOKEN_HASH_FILE=_hashfile,
                STUDIO_KLIP_PAIRING_FILE=os.path.join(_tmpdir, "pairing-sampai.txt"),
@@ -77,6 +103,7 @@ def main():
                STUDIO_KLIP_RENDER_DIR=os.path.join(_tmpdir, "render"),
                STUDIO_KLIP_AGENT_PORT="18791",
                STUDIO_KLIP_RATE_RENDER_PER_HARI="2",
+               STUDIO_KLIP_YTDLP=_ytdlp_tiruan,
                OLLAMA_URL=f"http://127.0.0.1:{ollama.server_address[1]}")
     proc = subprocess.Popen(
         [sys.executable, os.path.join(HERE, "studio_klip_agent.py")],
@@ -92,6 +119,7 @@ def main():
         assert health["publikTanpaToken"] is True and health["maksUploadMB"] == 100, health
         assert health["maksDurasiClipDetik"] == 180 and health["hasilTtlDetik"] == 3600, health
         assert isinstance(health.get("tts"), list) and health["maksAntre"] == 1, health
+        assert health["ytDlp"] is True and health["renderLink"] is True, health
         # Lewat tunnel TANPA token diterima (mode amal publik).
         tunnel = {"Cf-Connecting-IP": "203.0.113.9", "Host": "acak.trycloudflare.com"}
         kode, _, health = minta("http://127.0.0.1:18791/health", headers_tambahan=tunnel)
@@ -313,6 +341,61 @@ def main():
                 time.sleep(0.25)
             assert st_cancel["status"] == "dibatalkan", st_cancel
 
+        # Render dari link platform: yt-dlp tiruan lokal membuat video
+        # uji sendiri; tidak ada unduhan platform/klaim lisensi di tes.
+        def render_link_uji(ip, headers_ekstra=None):
+            payload_link = {
+                "milik": True,
+                "url": "https://www.youtube.com/watch?v=VIDEO_UJI_01",
+                "opsi": {"milik": True, "mulai": 2, "selesai": 5,
+                         "mode": "blur", "lebar": 720, "tinggi": 1280,
+                         "teks": "", "bar": True}}
+            headers_link = {"Cf-Connecting-IP": ip}
+            if headers_ekstra:
+                headers_link.update(headers_ekstra)
+            kode_link, _, job_link = minta(
+                "http://127.0.0.1:18791/render-link", payload_link,
+                origin="https://studio-klip.pages.dev",
+                headers_tambahan=headers_link)
+            assert kode_link == 202 and job_link["status"] == "mengunduh", (kode_link, job_link)
+            st_link = {}
+            for _ in range(240):
+                _, _, st_link = minta(
+                    f"http://127.0.0.1:18791/render/{job_link['id']}")
+                if st_link["status"] in ("selesai", "gagal", "dibatalkan"):
+                    break
+                time.sleep(0.25)
+            assert st_link["status"] == "selesai" and st_link["persen"] == 100, st_link
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:18791/render/{job_link['id']}/file"
+                    f"?sig={st_link['fileSig']}&exp={st_link['fileExp']}&unduh=1&nama=SK-link.mp4",
+                    timeout=30) as r:
+                assert "attachment" in r.headers.get("Content-Disposition", "")
+                data_link = r.read()
+            assert len(data_link) > 10000, len(data_link)
+            return job_link, st_link
+
+        kode, _, tolak_link = minta(
+            "http://127.0.0.1:18791/render-link",
+            {"milik": False, "url": "https://www.youtube.com/watch?v=VIDEO_UJI_01",
+             "opsi": {"mulai": 0, "selesai": 3}},
+            origin="https://studio-klip.pages.dev",
+            headers_tambahan={"Cf-Connecting-IP": "203.0.113.20"})
+        assert kode == 400, (kode, tolak_link)
+        kode, _, tolak_host = minta(
+            "http://127.0.0.1:18791/render-link",
+            {"milik": True, "url": "https://127.0.0.1/admin",
+             "opsi": {"milik": True, "mulai": 0, "selesai": 3}},
+            origin="https://studio-klip.pages.dev",
+            headers_tambahan={"Cf-Connecting-IP": "203.0.113.20"})
+        assert kode == 400 and "host link" in tolak_host["error"], (kode, tolak_host)
+        job_link_publik, _ = render_link_uji("203.0.113.20")
+        assert job_link_publik["sisaRenderHariIni"] == 1, job_link_publik
+        job_link_pemilik, _ = render_link_uji(
+            "203.0.113.20", {"Authorization": "Bearer token-tes-pemilik"})
+        assert job_link_pemilik["pemilik"] is True, job_link_pemilik
+        assert job_link_pemilik["sisaRenderHariIni"] is None, job_link_pemilik
+
         # Anti-penyalahgunaan: clip >180 detik ditolak sebelum upload diproses.
         opsi_panjang = {"milik": True, "mulai": 0, "selesai": 181}
         req = urllib.request.Request(
@@ -351,7 +434,7 @@ def main():
         kode, _, pair = minta("http://127.0.0.1:18791/pair", {"hash": _hash_baru},
                               origin="https://studio-klip.pages.dev", headers_tambahan=tunnel)
         assert kode == 403, (kode, pair)
-        print("tes agent VPS lulus: publik 5/hari tanpa token + kuota, token pemilik Bearer tanpa batas + token salah 401, pairing HP sekali (tertutup 403, hash terdaftar, tertutup lagi), satu antrean, batas clip 180dtk, health+tts+renderVps, analisis Ollama tiruan, CORS izin/tolak, tugas salah ditolak, render ffmpeg nyata audio terprobe+volume, file HMAC sig wajib (tanpa/palsu 403), hasil 720x1280, download attachment, sumber bisu audio senyap+peringatan, subtitle ASS %/Mandarin/panjang, VO ducking masuk file, VO tanpa TTS ditolak jujur (bila espeak-ng absen), cancel sintesis VO dibatalkan")
+        print("tes agent VPS lulus: publik 5/hari tanpa token + kuota, token pemilik Bearer tanpa batas + token salah 401, pairing HP sekali (tertutup 403, hash terdaftar, tertutup lagi), satu antrean, batas clip 180dtk, health+tts+renderVps, analisis Ollama tiruan, CORS izin/tolak, tugas salah ditolak, render ffmpeg nyata audio terprobe+volume, file HMAC sig wajib (tanpa/palsu 403), hasil 720x1280, download attachment, sumber bisu audio senyap+peringatan, subtitle ASS %/Mandarin/panjang, VO ducking masuk file, VO tanpa TTS ditolak jujur (bila espeak-ng absen), cancel sintesis VO dibatalkan, render link yt-dlp tiruan selesai+download, link tanpa milik/host internal ditolak, kuota publik link berkurang, token pemilik link tanpa batas")
     finally:
         proc.terminate()
         ollama.shutdown()

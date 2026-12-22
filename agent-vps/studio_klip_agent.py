@@ -14,9 +14,13 @@ Keamanan mode amal publik (keputusan pemilik 2026-12-22):
   429, bukan antre menumpuk), batas upload, batas durasi sumber/clip,
   rate limit per IP untuk render dan analisis, hasil kedaluwarsa
   otomatis, sumber dihapus sesudah render.
-- Analisis hanya JSON kecil. Render menerima file video milik pemilik yang
-  dikirim eksplisit dari aplikasi, dirender ffmpeg di VPS (tanpa shell),
-  sumber dihapus sesudah render, hasil kedaluwarsa otomatis.
+- Analisis hanya JSON kecil. Render menerima file video milik/berlisensi
+  yang dikirim eksplisit dari aplikasi ATAU link satu video platform
+  milik/berlisensi (checkbox wajib): agent VPS mengambilnya dengan
+  yt-dlp resmi (tanpa shell, tanpa login/cookie, tanpa bypass DRM),
+  lalu merender ffmpeg di VPS. Host link dibatasi daftar platform agar
+  endpoint publik tidak jadi proksi/SSRF ke jaringan internal. Sumber
+  hasil unduhan dihapus sesudah render, hasil kedaluwarsa otomatis.
 - Suara: stream audio terkeras dipilih (bukan asal stream pertama),
   hasil selalu punya stream audio AAC 48 kHz, sumber bisu/pelan
   dilaporkan jujur (peringatan di status job). Voice over mode
@@ -32,6 +36,7 @@ Keamanan mode amal publik (keputusan pemilik 2026-12-22):
 - Otak: Ollama lokal VPS (mis. model yang dipakai Hermes), gratis.
 """
 import base64
+import glob
 import hashlib
 import hmac
 import json
@@ -59,6 +64,25 @@ MAX_DURASI_SUMBER = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_SUMBER_DETIK", "3
 MAX_DURASI_CLIP = int(os.environ.get("STUDIO_KLIP_MAX_DURASI_CLIP_DETIK", "180"))
 RATE_RENDER_PER_HARI = int(os.environ.get("STUDIO_KLIP_RATE_RENDER_PER_HARI", "5"))
 RATE_CLIP_PER_JAM = int(os.environ.get("STUDIO_KLIP_RATE_CLIP_PER_JAM", "10"))
+YTDLP = os.environ.get("STUDIO_KLIP_YTDLP", "yt-dlp")
+MAX_LINK_BODY = 256 * 1024
+UNDUH_TIMEOUT = int(os.environ.get("STUDIO_KLIP_UNDUH_TIMEOUT_DETIK", "1200"))
+# Daftar tertutup host platform: endpoint amal publik tidak boleh jadi
+# proksi/SSRF ke alamat internal atau sembarang. Subdomain ikut diizinkan.
+HOST_LINK_IZIN = {".".join(x) for x in [
+    ("youtube", "com"), ("youtu", "be"), ("youtube-nocookie", "com"),
+    ("tiktok", "com"), ("instagram", "com"), ("instagr", "am"),
+    ("facebook", "com"), ("fb", "watch"), ("fb", "com"),
+    ("facebook", "watch"), ("x", "com"), ("twitter", "com"),
+    ("threads", "net"), ("threads", "com"), ("snackvideo", "com"),
+    ("snackvideo", "co", "id"), ("vimeo", "com"), ("twitch", "tv"),
+    ("rumble", "com"), ("bilibili", "com"), ("b23", "tv"),
+    ("dailymotion", "com"), ("dai", "ly"), ("reddit", "com"),
+    ("redd", "it"), ("drive", "google", "com"), ("dropbox", "com"),
+    ("onedrive", "live", "com"), ("1drv", "ms"),
+    ("sharepoint", "com"), ("mega", "nz"), ("mediafire", "com"),
+    ("archive", "org"),
+]}
 TOKEN_HASH_FILE = os.environ.get("STUDIO_KLIP_TOKEN_HASH_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "token-pemilik-hash.txt"))
 PAIRING_FILE = os.environ.get("STUDIO_KLIP_PAIRING_FILE", os.path.join(os.path.dirname(os.path.abspath(__file__)), "pairing-sampai.txt"))
 RENDER_DIR = os.environ.get("STUDIO_KLIP_RENDER_DIR", os.path.join(tempfile.gettempdir(), "studio-klip-render"))
@@ -376,7 +400,9 @@ def _render_job(job_id, sumber, opsi):
         with RENDER_SEMAPHORE:
             if _job_dibatalkan(job_id):
                 return
-            if not _job_update_aktif(job_id, status="rendering", persen=1,
+            persen_awal = int(opsi.get("_persenAwal") or 1)
+            persen_akhir = int(opsi.get("_persenAkhir") or 100)
+            if not _job_update_aktif(job_id, status="rendering", persen=persen_awal,
                                      detail="ffmpeg VPS mulai merender"):
                 return
             durasi_total, daftar_audio = _ffprobe(sumber)
@@ -519,7 +545,9 @@ def _render_job(job_id, sumber, opsi):
                 m = re.search(r"time=(\d+):(\d+):(\d+(?:\.\d+)?)", baris)
                 if m:
                     t = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
-                    persen = min(99, max(1, round(t / durasi_klip * 100)))
+                    persen_ffmpeg = min(99, max(1, round(t / durasi_klip * 100)))
+                    persen = persen_awal + round(
+                        persen_ffmpeg / 100 * max(1, persen_akhir - persen_awal))
                     _job_update_aktif(job_id, persen=persen,
                                       detail=f"ffmpeg VPS merender {persen}%")
             kode = proc.wait()
@@ -538,6 +566,193 @@ def _render_job(job_id, sumber, opsi):
                 try: os.unlink(f)
                 except OSError: pass
         _job_update(job_id, proc=None, sumber=None)
+
+
+def validasi_url_link(url):
+    """Validasi link platform untuk yt-dlp; kembalikan URL bersih."""
+    url = str(url or "").strip()
+    if not url or len(url) > 2048 or any(c.isspace() for c in url):
+        raise ValueError("link video tidak valid")
+    try:
+        u = urllib.parse.urlsplit(url)
+        port = u.port
+    except Exception:
+        raise ValueError("link video tidak valid")
+    if u.scheme not in ("http", "https") or not u.hostname:
+        raise ValueError("link harus http/https ke satu video platform")
+    if u.username or u.password:
+        raise ValueError("link berisi kredensial tidak diterima")
+    if port not in (None, 80, 443):
+        raise ValueError("port link tidak diizinkan")
+    host = u.hostname.lower().rstrip(".")
+    if not any(host == h or host.endswith("." + h) for h in HOST_LINK_IZIN):
+        raise ValueError(
+            "host link belum didukung render VPS (" + host + "). "
+            "Pakai link satu video platform terdaftar, atau insert "
+            "file video milik sendiri lewat 📎.")
+    return urllib.parse.urlunsplit((u.scheme, u.netloc, u.path, u.query, ""))
+
+
+def _yt_dlp_path():
+    return shutil.which(YTDLP) or (
+        YTDLP if os.path.isfile(YTDLP) and os.access(YTDLP, os.X_OK) else None)
+
+
+def _bersihkan_sumber_job(job_id):
+    for f in glob.glob(os.path.join(RENDER_DIR, job_id + "-sumber*")):
+        try: os.unlink(f)
+        except OSError: pass
+
+
+def _periksa_link_yt_dlp(job_id, url):
+    """Metadata ringan yt-dlp: durasi/live/judul, tanpa login/cookie."""
+    ytdlp = _yt_dlp_path()
+    if not ytdlp:
+        raise ValueError("yt-dlp belum terpasang di VPS — jalankan pasang-tunnel.sh terbaru di VPS")
+    cmd = [ytdlp, "--no-playlist", "--no-warnings", "--skip-download",
+           "--socket-timeout", "30", "--retries", "2",
+           "--print", "%(duration)s\t%(is_live)s\t%(title)s", url]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True)
+    _job_update(job_id, proc=proc)
+    try:
+        out, err = proc.communicate(timeout=120)
+    except subprocess.TimeoutExpired:
+        proc.kill()
+        raise ValueError("yt-dlp VPS timeout memeriksa link (120 detik); platform lambat/memblokir VPS")
+    finally:
+        _job_update(job_id, proc=None)
+    if _job_dibatalkan(job_id):
+        raise ValueError("render dibatalkan")
+    if proc.returncode != 0:
+        pesan = (err or out or "").strip().splitlines()
+        raise ValueError("yt-dlp VPS tidak bisa membaca link: " +
+                         (pesan[-1][:240] if pesan else "platform menolak VPS/login/DRM"))
+    baris = (out or "").strip().splitlines()
+    if not baris:
+        raise ValueError("yt-dlp VPS tidak menemukan video di link itu")
+    bagian = baris[0].split("\t", 2)
+    try:
+        durasi = float(bagian[0]) if bagian and bagian[0] not in ("NA", "None", "") else 0
+    except ValueError:
+        durasi = 0
+    is_live = len(bagian) > 1 and bagian[1].strip().lower() in ("true", "1", "yes")
+    judul = bagian[2].strip()[:160] if len(bagian) > 2 else ""
+    if is_live:
+        raise ValueError("link live belum bisa dirender; pakai VOD/rekaman video milik/berlisensi")
+    if durasi and durasi > MAX_DURASI_SUMBER:
+        raise ValueError(f"video sumber terlalu panjang (maks {MAX_DURASI_SUMBER//60} menit)")
+    return durasi, judul
+
+
+def _unduh_link_yt_dlp(job_id, url, mulai, selesai, pakai_section=True):
+    """Unduh rentang link dengan yt-dlp; progres masuk status job."""
+    ytdlp = _yt_dlp_path()
+    if not ytdlp:
+        raise ValueError("yt-dlp belum terpasang di VPS — jalankan pasang-tunnel.sh terbaru di VPS")
+    _bersihkan_sumber_job(job_id)
+    template = os.path.join(RENDER_DIR, job_id + "-sumber.%(ext)s")
+    format_video = ("bv*[height<=1080][ext=mp4]+ba[ext=m4a]/"
+                    "b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/"
+                    "b[height<=1080]/b")
+    cmd = [ytdlp, "--no-playlist", "--newline", "--progress",
+           "--no-warnings", "--restrict-filenames",
+           "--socket-timeout", "30", "--retries", "3",
+           "--fragment-retries", "3", "--concurrent-fragments", "4",
+           "--max-filesize", f"{MAX_UPLOAD // 1048576}M",
+           "-f", format_video, "--merge-output-format", "mp4"]
+    if pakai_section:
+        cmd += ["--download-sections", f"*{mulai:.3f}-{selesai:.3f}",
+                "--force-keyframes-at-cuts"]
+    cmd += ["-o", template, url]
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, text=True)
+    _job_update(job_id, proc=proc)
+    ekor = []
+    mulai_unduh = time.time()
+    try:
+        for baris in proc.stdout:
+            if _job_dibatalkan(job_id):
+                proc.terminate()
+                break
+            if time.time() - mulai_unduh > UNDUH_TIMEOUT:
+                proc.kill()
+                raise ValueError("unduh link di VPS melewati batas waktu; coba rentang lebih pendek")
+            teks = baris.strip()
+            if teks:
+                ekor = (ekor + [teks])[-40:]
+            m = re.search(r"\[download\]\s+(\d+(?:\.\d+)?)%", teks)
+            if m:
+                persen_unduh = min(100.0, float(m.group(1)))
+                _job_update_aktif(
+                    job_id, status="mengunduh",
+                    persen=2 + round(persen_unduh * 0.43),
+                    detail=f"yt-dlp VPS mengunduh potongan link {persen_unduh:.0f}%")
+        kode = proc.wait()
+    finally:
+        _job_update(job_id, proc=None)
+    if _job_dibatalkan(job_id):
+        _bersihkan_sumber_job(job_id)
+        raise ValueError("render dibatalkan")
+    kandidat = [f for f in glob.glob(os.path.join(RENDER_DIR, job_id + "-sumber.*"))
+                if not f.endswith((".part", ".ytdl", ".temp"))
+                and os.path.isfile(f) and os.path.getsize(f) > 0]
+    if kode != 0 or not kandidat:
+        _bersihkan_sumber_job(job_id)
+        pesan = [x for x in ekor if "error" in x.lower()]
+        raise ValueError("yt-dlp VPS gagal mengunduh link: " +
+                         ((pesan[-1] if pesan else (ekor[-1] if ekor else "platform menolak VPS/login/DRM"))[:260]))
+    sumber = max(kandidat, key=os.path.getsize)
+    if os.path.getsize(sumber) > MAX_UPLOAD:
+        _bersihkan_sumber_job(job_id)
+        raise ValueError(f"hasil unduh link lebih dari {MAX_UPLOAD//1048576} MB; pilih rentang lebih kecil")
+    return sumber
+
+
+def _render_link_job(job_id, url, opsi):
+    """Link platform -> yt-dlp VPS -> ffmpeg VPS, satu job/progres."""
+    try:
+        if not _job_update_aktif(job_id, status="mengunduh", persen=1,
+                                 detail="yt-dlp VPS memeriksa link milik/berlisensi"):
+            return
+        durasi_total, judul = _periksa_link_yt_dlp(job_id, url)
+        mulai = max(0.0, float(opsi.get("mulai") or 0))
+        selesai = float(opsi.get("selesai") or (mulai + 30))
+        if durasi_total:
+            if mulai >= durasi_total:
+                raise ValueError("titik mulai melewati durasi video dari link")
+            selesai = min(selesai, durasi_total)
+        if selesai <= mulai or selesai - mulai > MAX_DURASI_CLIP:
+            raise ValueError(f"rentang render tidak valid (maks {MAX_DURASI_CLIP} detik)")
+        if judul and not str(opsi.get("teks") or "").strip():
+            opsi["teks"] = judul
+        _job_update_aktif(job_id, persen=2,
+                          detail="yt-dlp VPS mengunduh potongan link milik/berlisensi")
+        try:
+            sumber = _unduh_link_yt_dlp(job_id, url, mulai, selesai, True)
+            opsi_render = dict(opsi, mulai=0, selesai=selesai - mulai,
+                               _persenAwal=45, _persenAkhir=100)
+        except ValueError as e_section:
+            if _job_dibatalkan(job_id) or "belum terpasang" in str(e_section):
+                raise
+            _job_update_aktif(
+                job_id, status="mengunduh", persen=3,
+                detail="potongan link ditolak platform; yt-dlp VPS mencoba unduh video terbatas")
+            sumber = _unduh_link_yt_dlp(job_id, url, mulai, selesai, False)
+            opsi_render = dict(opsi, mulai=mulai, selesai=selesai,
+                               _persenAwal=45, _persenAkhir=100)
+        if _job_dibatalkan(job_id):
+            _bersihkan_sumber_job(job_id)
+            return
+        _job_update_aktif(job_id, status="rendering", persen=45,
+                          detail="unduh link selesai, ffmpeg VPS mulai merender",
+                          sumber=sumber)
+        _render_job(job_id, sumber, opsi_render)
+    except Exception as e:
+        _bersihkan_sumber_job(job_id)
+        _job_update_aktif(job_id, status="gagal", detail=str(e)[:300])
+    finally:
+        _job_update(job_id, proc=None)
 
 
 def _kunci_tanda_file():
@@ -687,10 +902,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.kirim_json(401, {"error": "token pemilik tidak cocok"}); return
             with JOBS_LOCK:
                 aktif = sum(1 for j in JOBS.values()
-                            if j.get("status") in ("antre", "rendering"))
+                            if j.get("status") in ("antre", "mengunduh", "rendering"))
             self.kirim_json(200, {"ok": True, "layanan": "studio-klip-agent",
                                   "ollama": ollama_ok, "model": MODEL,
                                   "renderVps": bool(shutil.which("ffmpeg")),
+                                  "ytDlp": bool(_yt_dlp_path()),
+                                  "renderLink": bool(shutil.which("ffmpeg") and _yt_dlp_path()),
                                   "tts": mesin_tts(),
                                   "jobAktif": aktif, "maksAntre": 1,
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
@@ -712,6 +929,7 @@ class Handler(BaseHTTPRequestHandler):
                                   "tokenPemilikTerpasang": token_pemilik_terpasang(),
                                   "maksRenderPerHariPerIp": RATE_RENDER_PER_HARI,
                                   "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
+                                  "renderLink": bool(shutil.which("ffmpeg") and _yt_dlp_path()),
                                   "maksUploadMB": MAX_UPLOAD // 1048576,
                                   "maksDurasiClipDetik": MAX_DURASI_CLIP})
         elif self.path.startswith("/render/"):
@@ -818,7 +1036,7 @@ class Handler(BaseHTTPRequestHandler):
             self.kirim_json(400, {"error": "rentang render tidak valid"}); return
         _job_bersih_kedaluwarsa()
         with JOBS_LOCK:
-            sibuk = any(j.get("status") in ("antre", "rendering") for j in JOBS.values())
+            sibuk = any(j.get("status") in ("antre", "mengunduh", "rendering") for j in JOBS.values())
         pemilik = self.pemilik()
         if pemilik == "salah":
             self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI, atau kosongkan untuk render publik 5/hari"}); return
@@ -849,6 +1067,59 @@ class Handler(BaseHTTPRequestHandler):
         self.kirim_json(202, {"id": job_id, "status": "antre", "persen": 0, "pemilik": bool(pemilik),
                               "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
                               "detail": "file diterima VPS, antre render ffmpeg"})
+
+    def tangani_render_link_post(self):
+        if self.headers.get("Origin") and not origin_diizinkan(self.headers["Origin"]):
+            self.kirim_json(403, {"error": "origin tidak diizinkan"}); return
+        if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
+            self.kirim_json(503, {"error": "ffmpeg belum terpasang di VPS"}); return
+        if not _yt_dlp_path():
+            self.kirim_json(503, {"error": "yt-dlp belum terpasang di VPS — jalankan pasang-tunnel.sh terbaru di VPS"}); return
+        try:
+            panjang = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            panjang = 0
+        if panjang <= 0 or panjang > MAX_LINK_BODY:
+            self.kirim_json(413, {"error": "payload link kosong atau terlalu besar"}); return
+        try:
+            payload = json.loads(self.rfile.read(panjang).decode())
+            assert isinstance(payload, dict) and payload.get("milik") is True
+            url = validasi_url_link(payload.get("url"))
+            opsi = payload.get("opsi") or {}
+            assert isinstance(opsi, dict)
+            mulai = float(opsi.get("mulai") or 0)
+            selesai = float(opsi.get("selesai") or 0)
+            assert mulai >= 0 and selesai > mulai
+        except ValueError as e:
+            self.kirim_json(400, {"error": str(e)}); return
+        except Exception:
+            self.kirim_json(400, {"error": "opsi render link tidak valid / kepemilikan belum dicentang"}); return
+        if selesai - mulai > MAX_DURASI_CLIP:
+            self.kirim_json(400, {"error": f"clip maks {MAX_DURASI_CLIP} detik"}); return
+        _job_bersih_kedaluwarsa()
+        with JOBS_LOCK:
+            sibuk = any(j.get("status") in ("antre", "mengunduh", "rendering")
+                        for j in JOBS.values())
+        pemilik = self.pemilik()
+        if pemilik == "salah":
+            self.kirim_json(401, {"error": "token pemilik tidak cocok — periksa token di Dapur AI, atau kosongkan untuk render publik 5/hari"}); return
+        if sibuk:
+            self.kirim_json(429, {"error": "satu antrean render sedang jalan, coba lagi sebentar lagi", "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini()}); return
+        if not pemilik and not self.rate_ok("render", RATE_RENDER_PER_HARI, 86400):
+            self.kirim_json(429, {"error": f"jatah {RATE_RENDER_PER_HARI} render hari ini untuk alamat IP ini sudah habis, coba lagi besok",
+                                  "sisaRenderHariIni": 0}); return
+        os.makedirs(RENDER_DIR, exist_ok=True)
+        job_id = uuid.uuid4().hex
+        with JOBS_LOCK:
+            JOBS[job_id] = {"status": "mengunduh", "persen": 0,
+                            "dibuat": time.time(),
+                            "detail": "link diterima VPS, yt-dlp memeriksa video milik/berlisensi"}
+        threading.Thread(target=_render_link_job,
+                         args=(job_id, url, opsi), daemon=True).start()
+        self.kirim_json(202, {"id": job_id, "status": "mengunduh", "persen": 0,
+                              "pemilik": bool(pemilik),
+                              "sisaRenderHariIni": None if pemilik else self.sisa_render_hari_ini(),
+                              "detail": "link diterima VPS, yt-dlp memeriksa video milik/berlisensi"})
 
     def tangani_pair(self):
         """Daftarkan hash token pemilik dari HP pemilik, sekali saja.
@@ -899,6 +1170,8 @@ class Handler(BaseHTTPRequestHandler):
             self.tangani_pair(); return
         if self.path.rstrip("/") == "/render":
             self.tangani_render_post(); return
+        if self.path.rstrip("/") == "/render-link":
+            self.tangani_render_link_post(); return
         m = re.fullmatch(r"/render/([0-9a-f]{32})/cancel", self.path.rstrip("/"))
         if m:
             if self.headers.get("Origin") and not origin_diizinkan(self.headers["Origin"]):
@@ -906,7 +1179,7 @@ class Handler(BaseHTTPRequestHandler):
             with JOBS_LOCK:
                 job = JOBS.get(m.group(1))
                 proc = job.get("proc") if job else None
-                if job and job.get("status") in ("antre", "rendering"):
+                if job and job.get("status") in ("antre", "mengunduh", "rendering"):
                     job.update(status="dibatalkan", detail="render dibatalkan pemilik")
             if proc:
                 try: proc.terminate()

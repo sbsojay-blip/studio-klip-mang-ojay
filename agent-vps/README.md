@@ -36,7 +36,7 @@ Jalur utama (keputusan pemilik 2026-12-22, amal):
    belum ada, membersihkan sisa pairing/token lama, memasang systemd
    `studio-klip-agent` + `studio-klip-tunnel`, mencetak `TUNNEL_URL=.../clip`.
 3. Laporkan TUNNEL_URL; alamat itu diisi sebagai alamat bawaan aplikasi.
-4. Pengguna langsung: insert video → centang kepemilikan → AI Buat Clip.
+4. Pengguna langsung: insert video atau tempel link satu video platform → centang kepemilikan → AI Buat Clip. Link diambil yt-dlp di VPS, lalu ffmpeg merender.
    Tidak ada buat/pasang token.
 
 ## Batas jujur
@@ -44,6 +44,7 @@ Jalur utama (keputusan pemilik 2026-12-22, amal):
 - Quick Tunnel tanpa jaminan uptime, alamat berubah saat tunnel restart,
   maks 200 request bersamaan; satu render sekali jalan tetap dijaga agent.
 - Endpoint: `GET /health`, `GET /kuota`, `POST /clip`, `POST /render`,
+  `POST /render-link`,
   `GET /render/<id>`, `GET /render/<id>/file`, `POST /render/<id>/cancel`.
 
 ## Tes
@@ -52,7 +53,7 @@ Jalur utama (keputusan pemilik 2026-12-22, amal):
 python3 tes_agent.py
 ```
 
-Publik tanpa token lewat tunnel + kuota, token pemilik Bearer,
+Publik tanpa token lewat tunnel + kuota, render link yt-dlp tiruan lokal selesai+download, link tanpa kepemilikan/host internal ditolak, token pemilik Bearer,
 batas clip 180 detik, analisis Ollama tiruan, render ffmpeg nyata
 720×1280 terprobe audio+volume, file HMAC, sumber bisu, subtitle
 ASS %/Mandarin, VO ducking masuk file, cancel sintesis VO,
@@ -67,3 +68,18 @@ hanya hash SHA-256 dikirim ke `POST /pair`, agent menyimpan hash di
 `token-pemilik-hash.txt` (chmod 600) dan menutup jendela pairing.
 Token tersimpan di browser HP pemilik, tidak pernah lewat chat/repo/
 aplikasi publik, dan tidak ada file token plaintext di VPS.
+
+## Render dari link platform
+
+`POST /render-link` menerima JSON `{milik:true,url,opsi}` hanya sesudah
+checkbox milik/berlisensi di aplikasi. Agent memeriksa metadata dengan
+yt-dlp, mengunduh potongan rentang (`--download-sections`, fallback
+unduh penuh terbatas bila extractor menolak section), lalu render
+ffmpeg yang sama dengan upload file. Progres job: mengunduh 0–45%,
+render 45–100%, preview/download file bertanda tangan HMAC.
+
+Keamanan: host dibatasi daftar platform (anti-SSRF/proksi), tanpa
+login/cookie/bypass DRM, satu antrean, unduhan maks 100 MB, sumber
+maks 60 menit, klip maks 180 detik, publik 5 render/hari/IP, token
+pemilik tanpa batas. Installer memasang/memperbarui yt-dlp resmi dan
+mencetak `YTDLP_VERSION=...`; health/kuota melaporkan `renderLink`.

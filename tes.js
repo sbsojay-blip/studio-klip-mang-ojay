@@ -106,7 +106,7 @@ cek('deteksi situs umum jujur',d16.platform==='Situs umum'&&d16.jenis==='halaman
 let d17=e.deteksiLink('video-saya-sendiri.mp4');
 cek('deteksi file lokal',d17.platform==='File lokal'&&d17.jenis==='file video');
 cek('deteksi teks tanpa link ditolak jujur',e.deteksiLink('halo apa kabar').platform==='Belum dikenali');
-cek('teks deteksi menyebut batas CORS/DRM',e.teksDeteksi(d3).includes('CORS')&&e.teksDeteksi(d3).includes('DRM'));
+cek('teks deteksi menyebut gerbang milik dan batas DRM',e.teksDeteksi(d3).includes('checkbox milik/berlisensi')&&e.teksDeteksi(d3).includes('DRM'));
 cek('paket berisi sumber terdeteksi',p.teks.includes('SUMBER TERDETEKSI OTOMATIS')&&p.teks.includes('YouTube'));
 cek('UI deteksi otomatis ada',html.includes('hasilDeteksi')&&html.includes('dari mana saja'));
 // Bonus tahap 1: potong filler per kata (pola video-use, offline)
@@ -198,7 +198,7 @@ cek('video HP mime MP4 didahulukan',e.ekstensiEkspor(e.pilihMimeEkspor(()=>true)
 cek('video HP mime WebM bila MP4 tak didukung',e.pilihMimeEkspor(m=>m.includes('webm')).includes('webm'));
 cek('video HP nama hasil bersih + ekstensi',e.namaFileHasil('SK hasil/ku.mp4','video/webm')==='SK-hasil-ku.webm');
 cek('UI video HP upload+preview sumber+hasil+unduh',html.includes('id="fileVideo"')&&html.includes('id="videoSumber"')&&html.includes('id="videoHasil"')&&html.includes('Preview hasil — putar dulu sebelum unduh')&&html.includes('id="btnUnduhHasil"'));
-cek('UI video jujur CORS DRM render VPS MP4',html.includes('CORS, login, dan DRM')&&html.includes('Hasil render VPS berupa MP4'));
+cek('UI video jujur yt-dlp VPS DRM render MP4',html.includes('yt-dlp VPS')&&html.includes('DRM')&&html.includes('Hasil render VPS berupa MP4'));
 cek('render berat di VPS bukan HP',html.includes("alamat.url+'/render'")&&html.includes('HP tidak merender')&&html.includes('Render Manual di VPS')&&!html.includes("$('btnRenderHp').onclick=async function(){\n  if(sedangRender)return;\n  if(!videoSumber.src)"));
 cek('render VPS upload progress poll preview download',html.includes('xhr.upload.onprogress')&&html.includes("'/render/'+jobRenderVps+'/file'")&&html.includes('preview hasil siap diputar sebelum download'));
 cek('preview hasil streaming anti-blank durasi panjang',html.includes('streaming, durasi panjang tidak membebani HP')&&html.includes('vHasil.onloadeddata')&&html.includes("new Blob([blob],{type:'video/mp4'})")&&!html.includes('var blob=await respFile.blob()'));
@@ -212,7 +212,7 @@ let embIg=e.embedDariLink(e.deteksiLink(H+'www.instagram.com/reel/ABC123xyz/'),'
 cek('embed Instagram Reels',embIg.src.includes('instagram.com/reel/ABC123xyz/embed'));
 cek('link pendek TikTok tanpa embed jujur',e.embedDariLink(e.deteksiLink(H+'vt.tiktok.com/ZSGabc/'),'x')===null);
 cek('UI alur preview link + AI klip',html.includes('id="previewLink"')&&html.includes('Preview link — tonton dulu di sini')&&html.includes('id="btnAiKlip"')&&html.includes('🤖 AI Buat Clip'));
-cek('UI AI jujur batas link platform',html.includes('Link platform tidak bisa diekstrak browser (CORS/login/DRM)'));
+cek('UI AI jujur link platform diambil yt-dlp VPS',html.includes('Link platform milik/berlisensi diambil yt-dlp di VPS'));
 
 // Satu pintu: agent AI lokal, lima tahap di pengaturan lanjutan
 cek('satu pintu tombol AI Buat Clip + status agent',html.includes('id="btnAiKlip"')&&html.includes('id="statusAgent"')&&html.includes('Agent Pendeteksi')&&html.includes('Agent Pembuat Clip'));
@@ -415,5 +415,21 @@ cek('perbaikan reset bar abort upload dan cancel VPS',html.includes('xhrUploadVp
 cek('perbaikan gerak timeout tidak baca frame lama',html.includes('gagalBaca=true;resolve()')&&html.includes('if(gagalBaca){gerak.push(0);sebelum=null;}'));
 let segPolos=e.segmenVoiceOver('Kalimat pertama yang cukup panjang untuk dipecah. Kalimat kedua menyusul sesudahnya! Kalimat ketiga menutup transkrip polos ini.',0,30,'');
 cek('perbaikan transkrip polos dipecah per kalimat',segPolos.length>=2&&segPolos[1].offset>segPolos[0].offset);
+// Render dari link platform: link YouTube pemberian hanya dites
+// deteksi/alur, tanpa klaim lisensi dan tanpa mengunduh isinya.
+let linkPemberian=e.linkBisaRender('https://youtu.be/cR-qOKL_GiM?si=mRM5SJZgsH_66ksb');
+cek('link YouTube pemberian terdeteksi satu video bisa render VPS',
+  !!linkPemberian&&linkPemberian.platform==='YouTube'&&linkPemberian.id==='cR-qOKL_GiM');
+cek('link profil playlist tidak bisa render',
+  e.linkBisaRender('https://www.youtube.com/@contoh')===null&&
+  e.linkBisaRender('https://www.youtube.com/playlist?list=PL123')===null);
+cek('alur link checkbox milik ke render-link yt-dlp VPS',
+  html.includes("alamat.url+'/render-link'")&&
+  html.includes('milik:true,url:deteksiSumberLink.url,opsi:opsi')&&
+  html.includes('yt-dlp VPS mengambil potongan link')&&
+  html.includes('dataCek.renderLink!==true'));
+cek('tidak ada klaim lama link tidak bisa dirender',
+  !html.includes('link saja tidak bisa dirender')&&
+  !html.includes('link platform tidak bisa diekstrak browser'));
 console.log(lulus+'/'+(lulus+gagal)+' lulus');
 process.exit(gagal?1:0);

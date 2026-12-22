@@ -96,3 +96,14 @@ hasil 2 jam.
 - Merge ini belum di-deploy/push dari sesi merge; sesudah dipasang,
   agent VPS perlu direstart dan `espeak-ng` + `fonts-noto-cjk`
   terpasang di VPS (installer mencoba memasangnya best-effort).
+
+## Render dari link platform (2026-12-22 sore)
+
+Pemilik menegaskan render dari link harus bisa. Alur baru: tempel link
+satu video platform → preview → centang milik/berlisensi → AI Buat
+Clip → `POST /render-link` lewat Cloudflare tunnel → yt-dlp resmi di
+VPS LightVela mengunduh potongan rentang → ffmpeg VPS render 9:16 →
+preview hasil → download. Tanpa checkbox ditolak; profil/playlist
+ditolak; host di luar daftar platform ditolak anti-SSRF; tanpa
+login/cookie/bypass DRM. Filter amal 5 render/hari/IP dan token
+pemilik tanpa batas tetap berlaku untuk file maupun link.
