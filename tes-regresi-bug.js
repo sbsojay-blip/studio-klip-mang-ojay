@@ -100,13 +100,14 @@ cek('render 401 403 token dijelaskan agent lama',
 cek('Dapur AI tanpa teks jalur privat lama',
   !/Tailscale|hermes-wb|nama-tailnet|tailnet/i.test(html));
 cek('Dapur AI tunnel amal terisi + token pemilik opsional',
-  html.includes('value="https://basic-residence-works-vegas.trycloudflare.com/clip"') &&
+  html.includes('value="https://regulations-discovered-bobby-ethernet.trycloudflare.com/clip"') &&
   html.includes('gratis untuk umum (amal) tanpa token') &&
   html.includes('Token pemilik (opsional, 1 token untuk selamanya'));
 cek('tunnel lama tersimpan dimigrasikan ke tunnel baru',
   html.includes("_alamatTersimpan==='https://heel-insurance-scored-relaxation.trycloudflare.com/clip'") &&
   html.includes("_alamatTersimpan==='https://injection-connector-switched-observe.trycloudflare.com/clip'") &&
-  html.includes("localStorage.setItem('studioKlipAlamatAgent','https://basic-residence-works-vegas.trycloudflare.com/clip')"));
+  html.includes("_alamatTersimpan==='https://basic-residence-works-vegas.trycloudflare.com/clip'") &&
+  html.includes("localStorage.setItem('studioKlipAlamatAgent','https://regulations-discovered-bobby-ethernet.trycloudflare.com/clip')"));
 cek('tombol salin/kirim agent yang tidak kepakai sudah dihapus',
   !html.includes('btnSalinTugasAgent') && !html.includes('btnKirimAgent') &&
   !html.includes('jawabanAgent') && !html.includes('btnPakaiJawabanAgent'));

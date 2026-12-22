@@ -139,7 +139,7 @@ label.ikonMasuk{margin:0}
 <details id="agentSendiri"><summary>🤖 Render VPS amal + token pemilik — rendering di VPS, bukan di HP</summary>
 <p class="sub">Render berat dikerjakan <b>ffmpeg di VPS LightVela</b>, bukan di HP, dan <b>gratis untuk umum (amal) tanpa token</b>: maksimal 5 render per hari per alamat IP. <b>Pemilik</b> mengetuk tombol <b>Buat token pemilik selamanya</b> di bawah (sekali saja; token dibuat acak di HP ini dan tersimpan di HP ini) untuk render <b>tanpa batas</b> — tidak perlu mengambil file dari VPS dan token tidak lewat chat. Satu antrean sekali jalan, file/unduhan link maksimal 100 MB, hasil klip maksimal 3 menit, hasil kedaluwarsa 1 jam. Link platform diambil yt-dlp resmi di VPS (tanpa login/cookie/DRM bypass). Jalur: <b>Cloudflare Quick Tunnel gratis</b> (tanpa domain, tanpa port publik). Alamat tunnel di bawah sudah terisi — langsung AI Buat Clip.</p>
 <label for="alamatAgent">Alamat agent + render VPS (sudah terisi; publik gratis tanpa token)</label>
-<input id="alamatAgent" inputmode="url" autocomplete="off" value="https://basic-residence-works-vegas.trycloudflare.com/clip" placeholder="https://nama-acak.trycloudflare.com/clip">
+<input id="alamatAgent" inputmode="url" autocomplete="off" value="https://regulations-discovered-bobby-ethernet.trycloudflare.com/clip" placeholder="https://nama-acak.trycloudflare.com/clip">
 <pre id="statusKuotaRender" aria-live="polite">Sisa jatah render hari ini: mengecek ke VPS… (publik maks 5 render/hari/IP; token pemilik tanpa batas)</pre>
 <label for="tokenPemilik">Token pemilik (opsional, 1 token untuk selamanya — publik kosongkan saja)</label>
 <button type="button" id="btnBuatTokenPemilik" class="salin">👑 Buat token pemilik selamanya</button>
@@ -1980,7 +1980,7 @@ if(typeof document!=='undefined'&&document.getElementById){
       }).join('\n')+'</pre>':'');
  }
  var sorotanTerakhir=null;
- try{var _alamatTersimpan=localStorage.getItem('studioKlipAlamatAgent');if(_alamatTersimpan==='https://heel-insurance-scored-relaxation.trycloudflare.com/clip'||_alamatTersimpan==='https://injection-connector-switched-observe.trycloudflare.com/clip'){localStorage.setItem('studioKlipAlamatAgent','https://basic-residence-works-vegas.trycloudflare.com/clip');$('alamatAgent').value='https://basic-residence-works-vegas.trycloudflare.com/clip';}else if(_alamatTersimpan&&/trycloudflare\.com/.test(_alamatTersimpan))$('alamatAgent').value=_alamatTersimpan;}catch(e){} // tunnel lama dimigrasikan; alamat non-tunnel tidak menimpa bawaan
+ try{var _alamatTersimpan=localStorage.getItem('studioKlipAlamatAgent');if(_alamatTersimpan==='https://heel-insurance-scored-relaxation.trycloudflare.com/clip'||_alamatTersimpan==='https://injection-connector-switched-observe.trycloudflare.com/clip'||_alamatTersimpan==='https://basic-residence-works-vegas.trycloudflare.com/clip'){localStorage.setItem('studioKlipAlamatAgent','https://regulations-discovered-bobby-ethernet.trycloudflare.com/clip');$('alamatAgent').value='https://regulations-discovered-bobby-ethernet.trycloudflare.com/clip';}else if(_alamatTersimpan&&/trycloudflare\.com/.test(_alamatTersimpan))$('alamatAgent').value=_alamatTersimpan;}catch(e){} // tunnel lama dimigrasikan; alamat non-tunnel tidak menimpa bawaan
  $('alamatAgent').addEventListener('change',function(){
   try{localStorage.setItem('studioKlipAlamatAgent',this.value.trim());}catch(e){}
  });
